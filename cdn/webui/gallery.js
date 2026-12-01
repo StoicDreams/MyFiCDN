@@ -30,12 +30,16 @@
         const name = el.getAttribute('title') || el.getAttribute('alt') || el.getAttribute('aria-label') || fileName(src);
         return { name, src, poster: el.getAttribute('poster') || '', video: tag !== 'img' };
     };
+    // The tallest the viewer gets, and the height an image stack is shown at.
+    const viewerCap = 'calc(0.65 * var(--main-height))';
     const nextFrame = () => new Promise(resolve => requestAnimationFrame(() => resolve()));
     webui.define("webui-gallery", {
         preload: 'flex cards card',
         attr: ['src', 'card-width'],
         constructor() {
             const t = this;
+            // The viewer (the shown item and its name) stays in view while the cards below it are scrolled through.
+            t.viewer = webui.create('div', { class: 'gallery-viewer' });
             t.flexImage = webui.create('webui-flex');
             t.flexName = webui.create('webui-flex');
             t.cards = webui.create('webui-cards');
@@ -74,6 +78,8 @@
         show(item) {
             const t = this;
             t.currentImage = item;
+            // An image stack fills the room it is given, so it gets the whole cap.
+            t.flexImage.style.height = item.stack ? viewerCap : '';
             t._img.hidden = item.video || !!item.stack;
             t._video.hidden = !item.video;
             // Only the shown stack is in the viewer.
@@ -116,13 +122,17 @@
                 return;
             }
             t.style.display = 'block';
+            // The viewer covers the cards that scroll under it, so it takes the background the gallery sits on.
+            t.style.background = 'inherit';
+            Object.assign(t.viewer.style, { position: 'sticky', top: '0', zIndex: '1', background: 'inherit' });
 
             t.flexImage.setAttribute('justify', 'center');
             t.flexImage.setAttribute('align', 'center');
             t.flexImage.setAttribute('column', 'true');
             t.flexImage.classList.add('pa-2');
-            t.flexImage.style.height = 'calc(0.8 * var(--main-height))';
-            const fit = 'max-width:100%;max-height:100%;object-fit:contain;';
+            // Images and videos set the viewer's height, so it has no empty bands above and below them, up to a cap that
+            // leaves room below the viewer for a row of cards to choose from.
+            const fit = `max-width:100%;max-height:${viewerCap};object-fit:contain;`;
             // height:auto overrides img:not(:only-child) in webui.css, which sizes images in text to 1em, since
             // the viewer's image sits beside its video.
             t._img = webui.create('img', { style: `${fit}height:auto;`, alt: '' });
@@ -173,7 +183,8 @@
 
             // Built off the page, then put in place of the items it was given, at once.
             const content = document.createDocumentFragment();
-            content.append(t.flexImage, t.flexName, t.cards);
+            t.viewer.append(t.flexImage, t.flexName);
+            content.append(t.viewer, t.cards);
             t.replaceChildren(content);
             t.show(items[0]);
         },
