@@ -62,7 +62,7 @@ You can ask us to:
 
 Browser and log data are used only for security and aggregate reporting, and are not linked to accounts, so we can't look them up by person.
 
-**How to ask:** email [support@stoicdreams.com](mailto:support@stoicdreams.com) from the email address on your account, or tell us how to confirm the request is yours. We answer within 30 days. We won't treat you differently for using these rights.
+**How to ask:** email [{APP_SUPPORT_EMAIL}](mailto:{APP_SUPPORT_EMAIL}) from the email address on your account, or tell us how to confirm the request is yours. We answer within 30 days. We won't treat you differently for using these rights.
 
 </webui-page-segment>
 
@@ -148,7 +148,7 @@ From time-to-time we may request information via surveys. Participation in these
 
 <webui-page-segment elevation="10">
 
-Our sites are not directed to children under 13, and we don't knowingly collect personal information from them. Some sites set a higher age in their own sections. If you believe a child under 13 has given us personal information, email [support@stoicdreams.com](mailto:support@stoicdreams.com) and we will delete it.
+Our sites are not directed to children under 13, and we don't knowingly collect personal information from them. Some sites set a higher age in their own sections. If you believe a child under 13 has given us personal information, email [{APP_SUPPORT_EMAIL}](mailto:{APP_SUPPORT_EMAIL}) and we will delete it.
 
 </webui-page-segment>
 

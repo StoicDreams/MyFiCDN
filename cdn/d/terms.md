@@ -106,7 +106,7 @@ We may suspend or close an account, or stop providing a feature, if it is used i
 
 If any part of these terms is found unenforceable, the rest stays in effect. These terms, together with our [Privacy Policy](/privacy) and any sections a site adds, are the whole agreement between you and {APP_COMPANY_SINGULAR} about {APP_NAME}. If we don't enforce a part of these terms, we haven't waived it.
 
-Questions or legal notices about these terms can be sent to [support@stoicdreams.com](mailto:support@stoicdreams.com).
+Questions or legal notices about these terms can be sent to [{APP_SUPPORT_EMAIL}](mailto:{APP_SUPPORT_EMAIL}).
 
 </webui-page-segment>
 
@@ -118,6 +118,6 @@ Questions or legal notices about these terms can be sent to [support@stoicdreams
 
 We may review content and delete, hide, or alter content we believe to be unlawful, inappropriate, offensive, or disrespectful. This is at our discretion, and we make no guarantees regarding the safety or accuracy of user generated content.
 
-**Copyright complaints:** if you believe something on our sites infringes your copyright, email [support@stoicdreams.com](mailto:support@stoicdreams.com) with: your contact details; the work you believe is infringed; the address of the content on our site; a statement that you have a good faith belief the use isn't authorized by the owner, its agent, or the law; a statement under penalty of perjury that your notice is accurate and that you are the owner or authorized to act for the owner; and your physical or electronic signature. We remove content when the law requires it, and we close the accounts of repeat infringers.
+**Copyright complaints:** if you believe something on our sites infringes your copyright, email [{APP_SUPPORT_EMAIL}](mailto:{APP_SUPPORT_EMAIL}) with: your contact details; the work you believe is infringed; the address of the content on our site; a statement that you have a good faith belief the use isn't authorized by the owner, its agent, or the law; a statement under penalty of perjury that your notice is accurate and that you are the owner or authorized to act for the owner; and your physical or electronic signature. We remove content when the law requires it, and we close the accounts of repeat infringers.
 
 </webui-page-segment>

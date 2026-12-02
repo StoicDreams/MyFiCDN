@@ -117,6 +117,7 @@ const webui = (() => {
         "app-company-singular",
         "app-company-possessive",
         "app-domain",
+        "app-support-email",
         "app-api",
         "app-not-found-html",
         "app-data-endpoint",
@@ -190,6 +191,8 @@ const webui = (() => {
             "app-company-possessive": `Company's`,
             "app-content-endpoint": "/d",
             "app-domain": domain.toLowerCase(),
+            // The address the shared contact, privacy, terms, and refund pages give. A site sets `appSupportEmail` in appConfig.json to use its own.
+            "app-support-email": "support@stoicdreams.com",
             "page-title": "",
             "page-subtitle": "",
             "page-path": location.pathname,

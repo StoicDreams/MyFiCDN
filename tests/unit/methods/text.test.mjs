@@ -160,6 +160,15 @@ test('webui.replaceAppData fills placeholders from data', async ({ page }) => {
     });
     expect(result).toEqual(['My Fidelity CDN|My Fidelity CDN', 'T|S', '{UNKNOWN} {"a":1}', 'row']);
 });
+test('webui.replaceAppData gives the shared pages a support email a site can set once', async ({ page }) => {
+    const result = await page.evaluate(() => {
+        const before = webui.replaceAppData('{APP_SUPPORT_EMAIL}');
+        webui.setData('appSupportEmail', 'support@example.com');
+        webui.setData('appSupportEmail', 'later@example.com');
+        return [before, webui.replaceAppData('{APP_SUPPORT_EMAIL}|{SUPPORT_EMAIL}')];
+    });
+    expect(result).toEqual(['support@stoicdreams.com', 'support@example.com|support@example.com']);
+});
 test('webui.replaceAppData keeps $ literal and expands nested placeholders', async ({ page }) => {
     const result = await page.evaluate(() => {
         webui.setData('price', '$& x');

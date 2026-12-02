@@ -4,6 +4,6 @@
     Subscription services may be cancelled at any time.
     1. **Full Refund**: If you cancel your subscription within the first 60 days from the subscriptions start date, you are eligible for a full refund of the subscription fee.
     2. **Partial Refund**: If you cancel your subscription after the first 60 days, you will be refunded for any remaining balance, starting from the beginning of the current monthly period.
-    To initiate a cancellation and request a refund, please contact our customer support team at [support@stoicdreams.com](mailto:support@stoicdreams.com?subject=Refund_Request).
+    To initiate a cancellation and request a refund, please contact our customer support team at [{APP_SUPPORT_EMAIL}](mailto:{APP_SUPPORT_EMAIL}?subject=Refund_Request).
     We appreciate your business and aim to provide you with the best possible service.
 </webui-page-segment>
