@@ -25,6 +25,18 @@ test('text is not highlighted', async ({ page }) => {
     await expect(code.locator('code')).toHaveText("Don't guess. I haven't said # 2 -- yet.");
     await expect(code.locator('code span')).toHaveCount(0);
 });
+test('code with & < and > shows them as typed, in every language', async ({ page }) => {
+    // The highlighter works on escaped text (&amp; &lt; &gt;): an operator pattern matching only the "&" of
+    // one showed it as "&amp;" (2026-12-01, Rust code on wyrdloom.com).
+    const root = await mount(page, '<webui-code></webui-code>');
+    const code = root.locator('webui-code');
+    const text = 'let r = &mut a && b < c >> d; // <tag> & "x & y"';
+    for (const lang of ['rust', 'python', 'csharp', 'css', 'javascript', 'html', 'default', 'text']) {
+        await code.evaluate((el, lang) => { el.setAttribute('lang', lang); el.setValue(''); }, lang);
+        await code.evaluate((el, text) => el.setValue(text), text);
+        await expect(code.locator('code'), lang).toHaveText(text);
+    }
+});
 test('highlights html tags and attributes', async ({ page }) => {
     const root = await mount(page, '<webui-code lang="html"></webui-code>');
     const code = root.locator('webui-code');

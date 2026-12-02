@@ -148,12 +148,17 @@
      * @param {string} languageName The name of the language to use for highlighting.
      * @returns {string} The HTML string with syntax highlighting applied.
      */
+    const entity = /&(?:[a-z]+|#\d+|#x[0-9a-f]+);/iy;
     function highlightCode(safeCode, languageName) {
         const langRules = languages[languageName] || languages.default;
         let result = '';
         let lastIndex = 0;
         let patterns = langRules.patterns;
         while (lastIndex < safeCode.length) {
+            // An escaped character (&amp; &lt; &gt; ...) is one character to the patterns: a pattern that matches
+            // only part of it, such as an operator matching its "&", would split it and show its text.
+            entity.lastIndex = lastIndex;
+            const entityMatch = entity.exec(safeCode);
             let bestMatch = null;
             let bestPattern = null;
             for (const pattern of patterns) {
@@ -170,7 +175,12 @@
                     }
                 }
             }
-            if (bestMatch) {
+            if (entityMatch && (!bestMatch || bestMatch[0].length < entityMatch[0].length)) {
+                // Highlighted as the pattern that matched its start would be, kept whole
+                const css = bestPattern && typeof bestPattern.class === 'string' ? bestPattern.class : '';
+                result += css ? `<span class="${css}">${entityMatch[0]}</span>` : entityMatch[0];
+                lastIndex += entityMatch[0].length;
+            } else if (bestMatch) {
                 if (typeof bestPattern.class === 'function') {
                     result += bestPattern.class(bestPattern.regex, bestMatch[0]);
                 } else {
