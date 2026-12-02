@@ -1,6 +1,6 @@
 # My Fidelity CDN
 
-[Version: 0.11.154](https://github.com/StoicDreams/MyFiCDN)
+[Version: 0.11.155](https://github.com/StoicDreams/MyFiCDN)
 
 CDN Services for Stoic Dreams
 
@@ -69,4 +69,9 @@ Any uncaught error during a test fails that test, even if its checks pass. A uni
 
 ## License
 
-[MIT](LICENSE)
+Licensed under either of, at your option:
+
+- the MIT License ([LICENSE-MIT](LICENSE-MIT))
+- the Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
+
+Unless you say otherwise, any contribution you submit for inclusion in this work, as defined in the Apache-2.0 license, is dual licensed as above, without any additional terms or conditions.

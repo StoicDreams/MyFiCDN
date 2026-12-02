@@ -4,7 +4,7 @@
  * panel leaves the page usable, so it can stay open as a reference.
  * Authored by Erik Gassler - Stoic Dreams
  * Copyright © 2025 Stoic Dreams - https://www.stoicdreams.com
- * Licensed under the MIT license - https://github.com/StoicDreams/MyFiCDN/blob/main/LICENSE
+ * Licensed under the MIT license or the Apache License 2.0, at your option - https://github.com/StoicDreams/MyFiCDN#license
  */
 "use strict"
 {

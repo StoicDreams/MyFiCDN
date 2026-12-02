@@ -3,7 +3,7 @@
  * A component for displaying the "Powered By" information within the web UI.
  * Authored by Erik Gassler - Stoic Dreams
  * Copyright © 2024-2025 Stoic Dreams - https://www.stoicdreams.com
- * Licensed under the MIT license - https://github.com/StoicDreams/MyFiCDN/blob/main/LICENSE
+ * Licensed under the MIT license or the Apache License 2.0, at your option - https://github.com/StoicDreams/MyFiCDN#license
  */
 "use strict"
 webui.define('webui-poweredby', {
@@ -26,7 +26,7 @@ webui.define('webui-poweredby', {
     connected() {
         const t = this;
         if (!t.version) {
-            t.setAttribute("version", "0.11.154");
+            t.setAttribute("version", "0.11.155");
             webui.setData('webui-version', t.getAttribute('version'));
         }
     },

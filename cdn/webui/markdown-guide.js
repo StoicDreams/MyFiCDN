@@ -3,7 +3,7 @@
  * A short cheat sheet for people writing Markdown in a site or tool: what to type for each kind of formatting.
  * Authored by Erik Gassler - Stoic Dreams
  * Copyright © 2026 Stoic Dreams - https://www.stoicdreams.com
- * Licensed under the MIT license - https://github.com/StoicDreams/MyFiCDN/blob/main/LICENSE
+ * Licensed under the MIT license or the Apache License 2.0, at your option - https://github.com/StoicDreams/MyFiCDN#license
  */
 "use strict"
 {
