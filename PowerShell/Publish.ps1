@@ -21,7 +21,7 @@ Do not regenerate the .min.js and .min.css files.
 Do not rebuild sitemap.xml.
 
 .PARAMETER SkipPrerender
-Do not rewrite the prerendered pages in webapp/pages. Publish only writes them when the site has pages in webapp/d.
+Do not rewrite the prerendered pages in webapp/pages, or the search index. Publish only writes them when the site has pages in webapp/d.
 
 .PARAMETER SkipScreenshots
 Do not run PowerShell/screenshots.ps1. Publish only runs it when the project has one.
@@ -95,6 +95,15 @@ function Build-Pages {
         webapp_post_build prerender
         if ($LASTEXITCODE) {
             throw "Prerender the pages failed with exit code $LASTEXITCODE. If webapp_post_build has no prerender command, update it with: cargo install webapp_post_build --git https://github.com/StoicDreams/WebUI --force"
+        }
+        # The index webui-site-search searches, for sites whose shell has the Search bubble.
+        if ((Get-Content 'index.html' -Raw) -match '<webui-site-search') {
+            $global:LASTEXITCODE = 0
+            Write-Host '== Build the search index' -ForegroundColor Cyan
+            webapp_post_build search-index
+            if ($LASTEXITCODE) {
+                throw "Building the search index failed with exit code $LASTEXITCODE. If webapp_post_build has no search-index command, update it with: cargo install webapp_post_build --git https://github.com/StoicDreams/WebUI --force"
+            }
         }
     }
     finally {

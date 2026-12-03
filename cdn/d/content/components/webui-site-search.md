@@ -1,12 +1,15 @@
 <webui-page-segment elevation="10">
-    The `<webui-site-search>` component puts a **Search** bubble on every page, for searching the whole site. Place it once in the app's shell (`index.html`), not on a page. It starts on the title bar, just left of the bar's icons, and otherwise works like [webui-page-help](/components#webui-page-help), which it is built on: clicking it opens a panel that leaves the page usable, and both the bubble and the panel can be dragged anywhere, with the panel resizable, and where they were left is remembered.
+    The `<webui-site-search>` component puts a **Search** bubble on every page, for searching the whole site. Place it once in the app's shell (`index.html`), inside the title bar's `<header slot="header">`, not on a page: `webui-app` clears its main area on every page change, which would remove it. It starts on the title bar, just left of the bar's icons, and otherwise works like [webui-page-help](/components#webui-page-help), which it is built on: clicking it opens a panel that leaves the page usable, and both the bubble and the panel can be dragged anywhere, with the panel resizable, and where they were left is remembered.
 
     Typing in the panel searches the site's **search index**, a JSON file the site's publish builds from its pages (`webapp_post_build search-index`), and shows the passages that best answer it, with their page and heading, the matching words marked, and a link to the page. Words in titles and headings count most, rarer words count more than common ones, and the last word matches the start of a word while it is still being typed. The index is loaded the first time the panel opens, and everything runs in the visitor's browser.
 </webui-page-segment>
 
 <webui-side-by-side>
     ```html:Code Snippet
-        <webui-site-search src="/search-index.json"></webui-site-search>
+        <header slot="header">
+            <!-- The menu button, page title, and icons -->
+            <webui-site-search src="/search-index.json"></webui-site-search>
+        </header>
     ```
     <webui-page-segment elevation="10">
         Look for the **Search** bubble on the title bar. This one searches a small sample index of these docs.
