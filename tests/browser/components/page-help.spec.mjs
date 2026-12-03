@@ -349,3 +349,53 @@ test('leaving the page removes an open panel', async ({ page }) => {
     await expect.poll(() => help.count()).toBe(0);
     await expect.poll(() => page.evaluate(() => document.querySelectorAll(':popover-open').length)).toBe(0);
 });
+
+const TITLE_BAR = `<header slot="header"><button class="menu" aria-label="Menu">≡</button><h1>Title</h1><webui-flex grow></webui-flex>
+<button class="alerts" aria-label="Alerts">A</button><button class="account" aria-label="Account">B</button></header>
+<webui-page-help place="title-bar" label="Search" icon="search" storage-key="title-bar-test"><p class="content">Search here.</p></webui-page-help>`;
+// What a visitor would click at the middle of an element: the element itself when nothing covers it.
+const uncovered = locator => locator.evaluate(el => {
+    const r = el.getBoundingClientRect();
+    return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === el;
+});
+
+test('place="title-bar" shows the bubble on the title bar without covering its buttons', async ({ page }) => {
+    const help = await ready(page, TITLE_BAR);
+    const bubble = help.locator('button.bubble');
+    await inWindow(bubble);
+    await expect.poll(() => uncovered(page.locator('header .account'))).toBe(true);
+    await expect.poll(() => uncovered(page.locator('header .alerts'))).toBe(true);
+    await expect.poll(() => uncovered(page.locator('header .menu'))).toBe(true);
+});
+
+test('place="title-bar" opens the panel inside the window, and growing content keeps it there', async ({ page }) => {
+    const help = await ready(page, TITLE_BAR.replace('<p class="content">Search here.</p>', '<p class="content">Search here.</p><div class="late"></div>'));
+    await help.locator('button.bubble').click();
+    await expect.poll(() => isOpen(help)).toBe(true);
+    await inWindow(panel(help));
+    await help.evaluate(el => { el.querySelector('.late').style.height = '2000px'; });
+    await expect(panel(help).locator('header button.close')).toBeInViewport();
+    await inWindow(panel(help));
+});
+
+test('place="title-bar" keeps only the icon on a narrow window, still named for screen readers', async ({ page }) => {
+    await page.setViewportSize({ width: 400, height: 700 });
+    const help = await ready(page, TITLE_BAR);
+    await inWindow(help.locator('button.bubble'));
+    await expect(help.locator('button.bubble .label')).toBeHidden();
+    await expect(help.locator('button.bubble')).toHaveAttribute('aria-label', 'Search');
+    await expect.poll(() => uncovered(page.locator('header .account'))).toBe(true);
+});
+
+test('page-help-open and page-help-close tell the page when the panel opens and closes', async ({ page }) => {
+    const help = await ready(page);
+    await page.evaluate(() => {
+        window.__helpEvents = [];
+        document.addEventListener('page-help-open', () => window.__helpEvents.push('open'));
+        document.addEventListener('page-help-close', () => window.__helpEvents.push('close'));
+    });
+    await help.locator('button.bubble').click();
+    await expect.poll(() => page.evaluate(() => window.__helpEvents)).toEqual(['open']);
+    await help.locator('button.close').click();
+    await expect.poll(() => page.evaluate(() => window.__helpEvents)).toEqual(['open', 'close']);
+});

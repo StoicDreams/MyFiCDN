@@ -1,0 +1,9 @@
+{
+    "version": 1,
+    "passages": [
+        { "url": "/components", "page": "Components", "heading": "", "text": "Browse every Web UI component, with a live example and the code beside it." },
+        { "url": "/components#webui-page-help", "page": "Components", "heading": "Page Help", "text": "A floating help bubble opens the page's help in a panel that can be dragged and resized, and stays open as a reference." },
+        { "url": "/components#webui-site-search", "page": "Components", "heading": "Site Search", "text": "A Search bubble on the title bar finds the passages of the site that answer what a visitor types." },
+        { "url": "/components#webui-icon", "page": "Components", "heading": "Icon", "text": "Icons morph between shapes, and take options such as rotate, flip, ban, bordered, backing, and a theme color." }
+    ]
+}

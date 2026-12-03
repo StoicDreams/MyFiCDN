@@ -1,7 +1,8 @@
 /*!
  * Web UI Page Help - https://webui.stoicdreams.com/components#webui-page-help
  * A floating help bubble that opens the page's help in a panel. Both can be dragged anywhere, and the
- * panel leaves the page usable, so it can stay open as a reference.
+ * panel leaves the page usable, so it can stay open as a reference. It starts above the footer, or with
+ * place="title-bar" on the title bar, left of its icons, as webui-site-search does.
  * Authored by Erik Gassler - Stoic Dreams
  * Copyright © 2025 Stoic Dreams - https://www.stoicdreams.com
  * Licensed under the MIT license or the Apache License 2.0, at your option - https://github.com/StoicDreams/MyFiCDN#license
@@ -28,6 +29,20 @@
             if (footer) return footer;
         }
         return null;
+    }
+    /** The app's title bar, which the bubble sits on with place="title-bar". */
+    function findTitleBar() {
+        return document.querySelector('webui-app > header, header[slot="header"]');
+    }
+    /**
+     * Where the title bar's icons start: the first element after the bar's last spacer (webui-flex grow), or its last
+     * element. The bubble sits just left of it, so it never covers the icons.
+     */
+    function findTitleBarIcons(bar, host) {
+        const children = [...bar.children].filter(el => el !== host && !el.contains(host) && el.getBoundingClientRect().width > 0);
+        const spacer = children.findLastIndex(el => el.localName === 'webui-flex' && el.hasAttribute('grow'));
+        if (spacer !== -1 && spacer < children.length - 1) return children[spacer + 1];
+        return children.at(-1) || null;
     }
     function readSaved(key, fields) {
         try {
@@ -125,15 +140,15 @@
             // The footer can change height, such as when its content wraps.
             // Positions are written in the next frame, since writing them in an observer's callback is reported as a
             // ResizeObserver loop error.
-            t._footerObserver = new ResizeObserver(() => requestAnimationFrame(() => t.placeAboveFooter()));
+            t._footerObserver = new ResizeObserver(() => requestAnimationFrame(() => t.placeDefault()));
             t._onResize = () => {
-                t.placeAboveFooter();
+                t.placeDefault();
                 t.keepInView();
                 t.keepPanelInView();
             };
             // Docking, moving, or closing a drawer changes what is in the corner without resizing the window.
             t._onDrawerMoved = ev => {
-                if (ev.target?.localName === 'webui-drawer') t.placeAboveFooter();
+                if (ev.target?.localName === 'webui-drawer') t.placeDefault();
             };
             trackDrag(t._bubble, {
                 getRect: () => t._float.getBoundingClientRect(),
@@ -188,7 +203,7 @@
             t._close.addEventListener('click', () => t.close());
             t._slot.addEventListener('slotchange', () => t.checkContent());
         },
-        attr: ['label', 'heading', 'icon', 'storage-key', 'right', 'bottom'],
+        attr: ['label', 'heading', 'icon', 'storage-key', 'right', 'bottom', 'place'],
         flags: [],
         attrChanged(property, value) {
             const t = this;
@@ -213,6 +228,10 @@
                 case 'bottom':
                     t._float.style.setProperty('--page-help-bottom', webui.pxIfNumber(value));
                     break;
+                case 'place':
+                    t._float.classList.toggle('title-bar', t.onTitleBar());
+                    if (t.isConnected) t.placeDefault();
+                    break;
             }
         },
         connected() {
@@ -222,9 +241,9 @@
             showOnTop(t._float);
             t.restorePosition();
             t.checkContent();
-            // The app's footer can render after this, so look for it again shortly.
-            t.placeAboveFooter();
-            t._footerTimers = [100, 500, 1500, 3000].map(ms => setTimeout(() => t.placeAboveFooter(), ms));
+            // The app's footer and title bar can render after this, so look for them again shortly.
+            t.placeDefault();
+            t._footerTimers = [100, 500, 1500, 3000].map(ms => setTimeout(() => t.placeDefault(), ms));
         },
         disconnected() {
             const t = this;
@@ -232,7 +251,7 @@
             document.removeEventListener('transitionend', t._onDrawerMoved);
             (t._footerTimers || []).forEach(clearTimeout);
             t._footerObserver.disconnect();
-            t._footer = null;
+            t._watched = null;
             hideFromTop(t._panel);
             t.classList.remove('open');
         },
@@ -252,14 +271,45 @@
             t.classList.toggle('has-content', hasContent);
             t._float.classList.toggle('has-content', hasContent);
         },
+        onTitleBar() {
+            return this.getAttribute('place') === 'title-bar';
+        },
+        /** Where the bubble starts until it is moved: above the footer, or on the title bar. */
+        placeDefault() {
+            const t = this;
+            if (t.onTitleBar()) t.placeOnTitleBar();
+            else t.placeAboveFooter();
+        },
+        /** Watches what the bubble is placed by, so it follows when that changes size. */
+        watchPlacement(elements) {
+            const t = this;
+            if (t._watched && t._watched.length === elements.length && t._watched.every((el, i) => el === elements[i])) return;
+            t._footerObserver.disconnect();
+            t._watched = elements;
+            elements.forEach(el => el && t._footerObserver.observe(el));
+        },
+        placeOnTitleBar() {
+            const t = this;
+            const bar = findTitleBar();
+            const icons = bar ? findTitleBarIcons(bar, t) : null;
+            t.watchPlacement([bar, icons]);
+            const bubble = t._float.getBoundingClientRect();
+            const height = bubble.height || 0;
+            let right = edgeGap, bottom = window.innerHeight - edgeGap - height;
+            if (bar) {
+                const barRect = bar.getBoundingClientRect();
+                bottom = window.innerHeight - (barRect.top + barRect.height / 2) - height / 2;
+                right = icons ? window.innerWidth - icons.getBoundingClientRect().left + edgeGap / 2 : edgeGap;
+            }
+            // A title bar shorter than the bubble would push it off the top of the window.
+            bottom = Math.min(bottom, window.innerHeight - height);
+            t._float.style.setProperty('--page-help-title-right', `${Math.max(0, Math.round(right))}px`);
+            t._float.style.setProperty('--page-help-title-bottom', `${Math.max(0, Math.round(bottom))}px`);
+        },
         placeAboveFooter() {
             const t = this;
             const footer = findFooter(t);
-            if (footer !== t._footer) {
-                t._footerObserver.disconnect();
-                t._footer = footer;
-                if (footer) t._footerObserver.observe(footer);
-            }
+            t.watchPlacement([footer]);
             const footerTop = footer ? footer.getBoundingClientRect().top : window.innerHeight;
             t._float.style.setProperty('--page-help-footer', `${Math.max(0, Math.round(window.innerHeight - footerTop))}px`);
         },
@@ -295,14 +345,14 @@
             webui.storage.removeItem(t.getPanelStorageKey());
             ['right', 'bottom'].forEach(side => t._float.style.removeProperty(side));
             ['left', 'top', 'right', 'bottom', 'width', 'height', 'max-height'].forEach(prop => t._panel.style.removeProperty(prop));
-            t._panel.classList.remove('anchored');
+            t._panel.classList.remove('anchored', 'anchored-top');
             t._float.classList.remove('placed');
-            t.placeAboveFooter();
+            t.placeDefault();
             if (t.isOpen()) t.placePanel();
         },
         setPanelPlace(left, top) {
             const t = this;
-            t._panel.classList.remove('anchored');
+            t._panel.classList.remove('anchored', 'anchored-top');
             ['right', 'bottom', 'max-height'].forEach(prop => t._panel.style.removeProperty(prop));
             // A panel against the right or bottom edge rounds down, so a fractional size never passes the edge.
             const rect = t._panel.getBoundingClientRect();
@@ -319,12 +369,29 @@
             const t = this;
             right = Math.max(0, Math.round(right));
             bottom = Math.max(0, Math.round(bottom));
+            t._panel.classList.remove('anchored-top');
             t._panel.classList.add('anchored');
             t._panel.style.left = 'auto';
             t._panel.style.top = 'auto';
             t._panel.style.right = `${right}px`;
             t._panel.style.bottom = `${bottom}px`;
             t._panel.style.maxHeight = `${Math.max(minPanelHeight, window.innerHeight - bottom - edgeGap)}px`;
+        },
+        /**
+         * Places the panel by its top right corner, for a bubble near the top of the window, so the panel opens
+         * downward and content that renders later grows it down and to the left.
+         */
+        anchorPanelTop(right, top) {
+            const t = this;
+            right = Math.max(0, Math.round(right));
+            top = Math.max(0, Math.round(top));
+            t._panel.classList.remove('anchored');
+            t._panel.classList.add('anchored-top');
+            t._panel.style.left = 'auto';
+            t._panel.style.bottom = 'auto';
+            t._panel.style.right = `${right}px`;
+            t._panel.style.top = `${top}px`;
+            t._panel.style.maxHeight = `${Math.max(minPanelHeight, window.innerHeight - top - edgeGap)}px`;
         },
         /** Lets a handle on an edge or corner resize the panel, keeping the opposite edges where they are. */
         trackResize(handle, edge) {
@@ -388,7 +455,11 @@
                 t.setPanelPlace(saved.left, saved.top);
             } else {
                 const bubble = t._float.getBoundingClientRect();
-                t.anchorPanel(window.innerWidth - bubble.right, window.innerHeight - bubble.bottom);
+                if (bubble.top + bubble.height / 2 < window.innerHeight / 2) {
+                    t.anchorPanelTop(window.innerWidth - bubble.right, bubble.top);
+                } else {
+                    t.anchorPanel(window.innerWidth - bubble.right, window.innerHeight - bubble.bottom);
+                }
             }
             t.keepPanelInView();
         },
@@ -401,14 +472,17 @@
                 // The space above the corner changes with the window.
                 const bottom = parseFloat(t._panel.style.bottom) || 0;
                 t._panel.style.maxHeight = `${Math.max(minPanelHeight, window.innerHeight - bottom - edgeGap)}px`;
+            } else if (t._panel.classList.contains('anchored-top')) {
+                const top = parseFloat(t._panel.style.top) || 0;
+                t._panel.style.maxHeight = `${Math.max(minPanelHeight, window.innerHeight - top - edgeGap)}px`;
             }
             let rect = t._panel.getBoundingClientRect();
             if (!rect.width) return;
             if (rect.width > window.innerWidth) t._panel.style.width = `${Math.max(minPanelWidth, window.innerWidth)}px`;
             if (rect.height > window.innerHeight) t._panel.style.height = `${Math.max(minPanelHeight, window.innerHeight)}px`;
             rect = t._panel.getBoundingClientRect();
-            // A panel held by its bottom corner keeps it while it fits in the window.
-            if (t._panel.classList.contains('anchored') && rect.left >= 0 && rect.top >= 0 && rect.right <= window.innerWidth && rect.bottom <= window.innerHeight) return;
+            // A panel held by its corner keeps it while it fits in the window.
+            if ((t._panel.classList.contains('anchored') || t._panel.classList.contains('anchored-top')) && rect.left >= 0 && rect.top >= 0 && rect.right <= window.innerWidth && rect.bottom <= window.innerHeight) return;
             t.setPanelPlace(
                 clamp(rect.left, 0, Math.max(0, window.innerWidth - rect.width)),
                 clamp(rect.top, 0, Math.max(0, window.innerHeight - rect.height)));
@@ -448,6 +522,7 @@
             t.placePanel();
             t.classList.add('open');
             t._close.focus({ preventScroll: true });
+            t.dispatchEvent(new CustomEvent('page-help-open', { bubbles: true, composed: true }));
             // Content can render during the animation, which keeps the panel in view only once it ends.
             t.animateFromBubble(false).then(() => t.keepPanelInView());
         },
@@ -461,6 +536,7 @@
             hideFromTop(t._panel);
             t.classList.remove('open');
             t._closing = false;
+            t.dispatchEvent(new CustomEvent('page-help-close', { bubbles: true, composed: true }));
             if (hadFocus) t._bubble.focus({ preventScroll: true });
         },
         toggle() {
@@ -509,6 +585,10 @@ padding: 0;
 border: none;
 overflow: visible;
 background: none;
+}
+.float.title-bar {
+right: var(--page-help-title-right, ${edgeGap}px);
+bottom: var(--page-help-title-bottom, auto);
 }
 .float:not(.has-content) {
 display: none;
@@ -631,6 +711,15 @@ opacity: 0.6;
 }
 :host(.resizing) .resize[data-edge="se"] {
 opacity: 1;
+}
+/* On a narrow title bar the bubble keeps only its icon, so it covers less of the title. */
+@media (max-width: 600px) {
+.float.title-bar .bubble {
+padding: 0.5em;
+}
+.float.title-bar .label {
+display: none;
+}
 }
 @media (prefers-reduced-motion: reduce) {
 .bubble {

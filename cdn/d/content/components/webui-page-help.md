@@ -40,6 +40,7 @@
 | `theme` | Color theme of the bubble and the dialog's header. |
 | `storage-key` | Where the bubble's position is saved. The panel's position and size are saved under the same key followed by `-panel`. Pages sharing a key share a position, which is the default so the help stays put from page to page. |
 | `right`, `bottom` | Starting distance from the window's edges, instead of just above the footer. |
+| `place` | `title-bar` starts the bubble on the app's title bar, just left of its icons, instead of above the footer, and the panel then opens downward. On a narrow window the bubble there shows only its icon. [webui-site-search](/components#webui-site-search) uses it. |
 
 ### Methods
 
@@ -50,6 +51,13 @@
 | `toggle()` | Opens the help panel when it is closed, and closes it when it is open. |
 | `isOpen()` | Whether the help panel is open. |
 | `resetPosition()` | Forgets where the bubble and panel were moved and the panel's size, and returns them to the bottom right. |
+
+### Events
+
+| Event | Description |
+|:---|:---|
+| `page-help-open` | The panel opened. It bubbles and crosses shadow roots. |
+| `page-help-close` | The panel closed. It bubbles and crosses shadow roots. |
 
 ### CSS Variables
 
