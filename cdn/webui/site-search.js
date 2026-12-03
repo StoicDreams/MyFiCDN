@@ -1,7 +1,9 @@
 /*!
  * Web UI Site Search - https://webui.stoicdreams.com/components#webui-site-search
  * A Search bubble on the title bar that finds the passages of the site that answer what a visitor types, from the
- * search index the site's publish builds. It works like webui-page-help, which it is built on.
+ * search index the site's publish builds. It works like webui-page-help, which it is built on. Passages are ranked by
+ * their words and, once the small model in webui/search/ has loaded and given each passage a meaning vector, by their
+ * meaning too.
  * Authored by Erik Gassler - Stoic Dreams
  * Copyright © 2026 Stoic Dreams - https://www.stoicdreams.com
  * Licensed under the MIT license or the Apache License 2.0, at your option - https://github.com/StoicDreams/MyFiCDN#license
@@ -14,6 +16,12 @@
     const maxResults = 10;
     const snippetLength = 180;
     const typingDelayMs = 150;
+    // Meaning matches below this similarity are noise: unrelated questions reach about 0.37 on real sites, while the
+    // right passage for a real question is almost always above it.
+    const meaningFloor = 0.4;
+    const meaningCandidates = 30;
+    // Reciprocal rank fusion: each ranking adds 1 / (fusionK + position), so a passage high in both comes first.
+    const fusionK = 60;
     // Words too common to tell passages apart.
     const stopWords = new Set(['a', 'an', 'and', 'are', 'as', 'at', 'be', 'by', 'can', 'do', 'for', 'from', 'how', 'i',
         'if', 'in', 'is', 'it', 'me', 'my', 'of', 'on', 'or', 'so', 'that', 'the', 'this', 'to', 'was', 'what', 'when',
@@ -22,6 +30,36 @@
     const words = text => (`${text || ''}`.toLowerCase().match(wordPattern) || []);
     const terms = text => words(text).filter(word => !stopWords.has(word));
     const indexes = new Map();
+    let modelLoading = null;
+    /**
+     * Loads the meaning model from the CDN once per page: the search crate built for the browser, and the model file
+     * beside it. Resolves to embed(text), giving a Float32Array of length 1, or rejects.
+     */
+    function loadModel() {
+        if (!modelLoading) {
+            const root = `${webui.cdnRoot}webui/search/`;
+            modelLoading = (async () => {
+                const engine = await import(`${root}webui_search.min.js`);
+                await engine.default({ module_or_path: `${root}webui_search_bg.wasm` });
+                const resp = await fetch(`${root}${engine.modelName()}.wuie`);
+                if (!resp.ok) throw new Error(`Search model answered ${resp.status}`);
+                const model = new engine.SearchModel(new Uint8Array(await resp.arrayBuffer()));
+                return text => model.embed(text);
+            })();
+            modelLoading.catch(ex => webui.log.warn('Site search will match words only', ex));
+        }
+        return modelLoading;
+    }
+    /** Gives every passage of an index its meaning vector, once. Resolves to embed, ready to rank by meaning. */
+    function prepareMeaning(index) {
+        if (!index.meaning) {
+            index.meaning = loadModel().then(embed => {
+                index.passages.forEach(p => { p.vector = embed(`${p.page} ${p.heading}: ${p.text}`); });
+                return embed;
+            });
+        }
+        return index.meaning;
+    }
     /** Loads and prepares a site's index once per page, however many search bubbles use it. */
     function loadIndex(src) {
         if (!indexes.has(src)) {
@@ -47,17 +85,55 @@
             terms(p.text).forEach(word => count(word, 1));
             // Words in a page title or heading say more about a passage than words in its text.
             terms(`${p.page || ''} ${p.heading || ''}`).forEach(word => count(word, 3));
-            return { url: p.url, page: `${p.page || ''}`, heading: `${p.heading || ''}`, text: p.text, counts };
+            return { url: p.url, page: `${p.page || ''}`, heading: `${p.heading || ''}`, text: p.text, counts, vector: null };
         });
         const documents = new Map();
         passages.forEach(p => p.counts.forEach((_, word) => documents.set(word, (documents.get(word) || 0) + 1)));
         const vocabulary = [...documents.keys()];
-        return { passages, documents, vocabulary };
+        return { passages, documents, vocabulary, meaning: null };
     }
-    /** Ranks passages for a query: rarer words count more, and the last word also matches as the start of a word. */
-    function rank(index, query) {
+    /**
+     * Ranks passages for a query: by words, where rarer words count more and the last word also matches as the start of
+     * a word, and, given embed, by meaning too, the two joined by rank.
+     */
+    function rank(index, query, embed) {
         const wanted = terms(query);
-        if (!wanted.length) return [];
+        const byWords = wanted.length ? rankWords(index, wanted) : [];
+        const byMeaning = embed ? rankMeaning(index, embed(query)) : [];
+        let ranked = byWords;
+        if (byMeaning.length) {
+            const fused = new Map();
+            [byWords, byMeaning].forEach(list => list.forEach(({ passage }, position) => {
+                fused.set(passage, (fused.get(passage) || 0) + 1 / (fusionK + position + 1));
+            }));
+            ranked = [...fused].map(([passage, score]) => ({ passage, score })).sort((a, b) => b.score - a.score);
+        }
+        return ranked.slice(0, maxResults).map(({ passage, score }) => ({
+            url: passage.url,
+            page: passage.page,
+            heading: passage.heading,
+            text: passage.text,
+            score,
+            snippet: snippetFor(passage.text, wanted),
+        }));
+    }
+    /** Passages whose meaning is closest to the query's, closest first, leaving out those too far to be related. */
+    function rankMeaning(index, query) {
+        if (!query || !query.some(v => v !== 0)) return [];
+        // Both vectors have length 1, so their dot product is how alike they are.
+        return index.passages
+            .filter(passage => passage.vector)
+            .map(passage => {
+                const vector = passage.vector;
+                let dot = 0;
+                for (let i = 0; i < vector.length; i++) dot += vector[i] * query[i];
+                return { passage, score: dot };
+            })
+            .filter(({ score }) => score >= meaningFloor)
+            .sort((a, b) => b.score - a.score)
+            .slice(0, meaningCandidates);
+    }
+    function rankWords(index, wanted) {
         const total = index.passages.length;
         const weight = word => Math.log(1 + total / (index.documents.get(word) || total));
         const expanded = wanted.map((term, i) => {
@@ -91,14 +167,7 @@
             if (wanted.length > 1 && words(passage.text).join(' ').includes(phrase)) score *= 1.5;
             scored.push({ passage, score });
         });
-        return scored.sort((a, b) => b.score - a.score).slice(0, maxResults).map(({ passage, score }) => ({
-            url: passage.url,
-            page: passage.page,
-            heading: passage.heading,
-            text: passage.text,
-            score,
-            snippet: snippetFor(passage.text, wanted),
-        }));
+        return scored.sort((a, b) => b.score - a.score);
     }
     /** The part of a passage around its first matching word, split into plain and matched pieces. */
     function snippetFor(text, wanted) {
@@ -166,7 +235,12 @@
                 t._typing = setTimeout(() => t.runSearch(), typingDelayMs);
             });
             t._help.addEventListener('page-help-open', () => {
-                t.prepare();
+                t.prepare().then(index => t.prepareMeaning(index).then(embed => {
+                    if (!embed) return;
+                    t._embed = embed;
+                    // Results shown while the model loaded were by words only; show them again with meaning.
+                    if (t._input.value.trim()) t.runSearch();
+                })).catch(() => { });
                 // The panel gives its close button focus as it opens; the search box is what a visitor wants, from the
                 // first key they type.
                 t._input.focus({ preventScroll: true });
@@ -210,13 +284,21 @@
             }
             return t._index;
         },
+        /** Starts loading the meaning model and giving the index's passages their vectors. Resolves to embed, or null. */
+        prepareMeaning(index) {
+            return prepareMeaning(index).catch(() => null);
+        },
         /**
-         * Finds the passages that best answer the query.
+         * Finds the passages that best answer the query, by words and, when the model has loaded, by meaning.
          * Resolves to [{url, page, heading, text, score, snippet: [{text, match}]}], best first.
          */
-        async search(query) {
-            const index = await this.prepare();
-            return rank(index, query);
+        async search(query, { waitForMeaning = true } = {}) {
+            const t = this;
+            const index = await t.prepare();
+            const meaning = t.prepareMeaning(index);
+            const embed = waitForMeaning ? await meaning : t._embed;
+            if (embed) t._embed = embed;
+            return rank(index, query, embed || null);
         },
         async runSearch() {
             const t = this;
@@ -232,7 +314,8 @@
             let results;
             try {
                 if (!t._ready) t._status.textContent = 'Loading search…';
-                results = await t.search(query);
+                // Words answer straight away; meaning joins in once its model has loaded.
+                results = await t.search(query, { waitForMeaning: false });
                 t._ready = true;
             } catch (ex) {
                 if (run !== t._run) return;

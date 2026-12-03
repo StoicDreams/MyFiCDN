@@ -1,0 +1,20 @@
+[package]
+name = "webui_search"
+version = "0.1.0"
+edition = "2024"
+description = "The meaning search behind webui-site-search: a small static embedding model turned into WebAssembly."
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+unicode-general-category = "1"
+unicode-normalization = "0.1"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+
+[dev-dependencies]
+serde_json = "1"

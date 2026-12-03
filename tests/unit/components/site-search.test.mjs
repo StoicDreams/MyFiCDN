@@ -138,3 +138,11 @@ test('search() resolves the ranked passages, and src picks the index', async ({ 
     await expect(el.locator('input')).toHaveAttribute('aria-label', 'Find a page');
     await expect.poll(() => el.evaluate(async node => (await node.search('photos device')).map(r => r.url))).toEqual(['/tools/compress']);
 });
+
+test('searches by words while the meaning model cannot load', async ({ page }) => {
+    // jsdom cannot run the WebAssembly model, so this is the search a visitor gets before it has loaded, or without it.
+    await serveIndex(page);
+    const el = await openSearch(page);
+    await searchFor(el, 'refund');
+    await expect(titles(el)).toHaveText(['Pricing › Refunds', 'About']);
+});

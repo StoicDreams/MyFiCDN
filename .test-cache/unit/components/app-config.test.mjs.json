@@ -1,4 +1,4 @@
 {
-  "attributes become config and data": {"hash":"c72844e4e71029257515218c134a2aec36ad33336486e57c39a256f78423d6ca","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/loader.min.js"]},
-  "src loads config and data from json": {"hash":"c72844e4e71029257515218c134a2aec36ad33336486e57c39a256f78423d6ca","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/loader.min.js"]}
+  "attributes become config and data": {"hash":"73bfd44c0112cbddbe8efdb5f8c0dbad1c54c87a834802412507edf2dacc91d7","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/loader.min.js"]},
+  "src loads config and data from json": {"hash":"73bfd44c0112cbddbe8efdb5f8c0dbad1c54c87a834802412507edf2dacc91d7","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/loader.min.js"]}
 }

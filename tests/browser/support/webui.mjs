@@ -7,6 +7,8 @@ const CDN_ROOT = fileURLToPath(new URL('../../../cdn', import.meta.url));
 const MIME = {
     '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.html': 'text/html',
     '.svg': 'image/svg+xml', '.png': 'image/png', '.md': 'text/plain', '.webui': 'text/plain', '.txt': 'text/plain',
+    // As web.config serves them: webui-site-search's model and its WebAssembly.
+    '.wasm': 'application/wasm', '.wuie': 'application/octet-stream',
 };
 
 // A bare page with the framework loaded. Without webui-app no page content loads, so anything mounted stays put.
