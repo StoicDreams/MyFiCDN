@@ -39,10 +39,17 @@
      * element. The bubble sits just left of it, so it never covers the icons.
      */
     function findTitleBarIcons(bar, host) {
-        const children = [...bar.children].filter(el => el !== host && !el.contains(host) && el.getBoundingClientRect().width > 0);
-        const spacer = children.findLastIndex(el => el.localName === 'webui-flex' && el.hasAttribute('grow'));
-        if (spacer !== -1 && spacer < children.length - 1) return children[spacer + 1];
-        return children.at(-1) || null;
+        const all = [...bar.children].filter(el => el !== host && !el.contains(host));
+        // The spacer itself can be any width, even none, so find it before leaving out what isn't drawn.
+        const spacer = all.findLastIndex(el => el.localName === 'webui-flex' && el.hasAttribute('grow'));
+        // Leaves out what isn't drawn, and visually hidden text, which is 1 pixel wide.
+        const after = all.slice(spacer + 1).filter(isShown);
+        if (spacer !== -1 && after.length) return after[0];
+        return all.filter(isShown).at(-1) || null;
+    }
+    function isShown(el) {
+        const rect = el.getBoundingClientRect();
+        return rect.width > 1 && rect.height > 1;
     }
     function readSaved(key, fields) {
         try {
@@ -203,7 +210,7 @@
             t._close.addEventListener('click', () => t.close());
             t._slot.addEventListener('slotchange', () => t.checkContent());
         },
-        attr: ['label', 'heading', 'icon', 'storage-key', 'right', 'bottom', 'place'],
+        attr: ['label', 'heading', 'icon', 'storage-key', 'right', 'bottom', 'place', 'beside'],
         flags: [],
         attrChanged(property, value) {
             const t = this;
@@ -230,6 +237,9 @@
                     break;
                 case 'place':
                     t._float.classList.toggle('title-bar', t.onTitleBar());
+                    if (t.isConnected) t.placeDefault();
+                    break;
+                case 'beside':
                     if (t.isConnected) t.placeDefault();
                     break;
             }
@@ -288,15 +298,32 @@
             t._watched = elements;
             elements.forEach(el => el && t._footerObserver.observe(el));
         },
+        /**
+         * Places the bubble on the title bar: just left of the element `beside` names, such as a site's first menu link,
+         * or else just left of the bar's icons. When the `beside` element isn't shown, such as a menu hidden on a narrow
+         * screen, the bubble sits at the bar's right end.
+         */
         placeOnTitleBar() {
             const t = this;
             const bar = findTitleBar();
-            const icons = bar ? findTitleBarIcons(bar, t) : null;
-            t.watchPlacement([bar, icons]);
+            const besideSelector = t.getAttribute('beside');
+            const beside = besideSelector ? document.querySelector(besideSelector) : null;
+            const besideShown = beside && isShown(beside);
+            const icons = bar && !besideSelector ? findTitleBarIcons(bar, t) : null;
+            t.watchPlacement([bar, besideSelector ? beside : icons]);
+            let room = Infinity;
+            if (besideShown) room = beside.getBoundingClientRect().left - edgeGap * 1.5;
+            // Without room for its label beside the element, the bubble keeps only its icon; without room for that, it
+            // goes to the bar's right end.
+            const fits = t.fitBubble(room);
             const bubble = t._float.getBoundingClientRect();
             const height = bubble.height || 0;
             let right = edgeGap, bottom = window.innerHeight - edgeGap - height;
-            if (bar) {
+            if (besideShown && fits) {
+                const rect = beside.getBoundingClientRect();
+                bottom = window.innerHeight - (rect.top + rect.height / 2) - height / 2;
+                right = window.innerWidth - rect.left + edgeGap;
+            } else if (bar) {
                 const barRect = bar.getBoundingClientRect();
                 bottom = window.innerHeight - (barRect.top + barRect.height / 2) - height / 2;
                 right = icons ? window.innerWidth - icons.getBoundingClientRect().left + edgeGap / 2 : edgeGap;
@@ -305,6 +332,15 @@
             bottom = Math.min(bottom, window.innerHeight - height);
             t._float.style.setProperty('--page-help-title-right', `${Math.max(0, Math.round(right))}px`);
             t._float.style.setProperty('--page-help-title-bottom', `${Math.max(0, Math.round(bottom))}px`);
+        },
+        /** Shows the bubble's label only when it fits the room given. Returns whether the bubble fits at all. */
+        fitBubble(room) {
+            const t = this;
+            t._float.classList.remove('compact');
+            if (!Number.isFinite(room)) return true;
+            if (t._float.getBoundingClientRect().width <= room) return true;
+            t._float.classList.add('compact');
+            return t._float.getBoundingClientRect().width <= room;
         },
         placeAboveFooter() {
             const t = this;
@@ -711,6 +747,13 @@ opacity: 0.6;
 }
 :host(.resizing) .resize[data-edge="se"] {
 opacity: 1;
+}
+/* Without room for its label, the bubble keeps only its icon; it still has its name for screen readers. */
+.float.compact .bubble {
+padding: 0.5em;
+}
+.float.compact .label {
+display: none;
 }
 /* On a narrow title bar the bubble keeps only its icon, so it covers less of the title. */
 @media (max-width: 600px) {

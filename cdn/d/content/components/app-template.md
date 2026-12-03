@@ -138,6 +138,7 @@ The `linkCss` option, which added the whole stylesheet to every instance, is dep
 | `--color-field`, `--color-field-offset` | Where visitors type. |
 | `--color-line`, `--color-line-strong` | Borders and dividers. |
 | `--color-muted`, `--color-link`, `--color-hover` | Secondary text, links in running text, and the highlight behind hovered items. |
+| `--color-highlight` | Behind matched words in search results. |
 | `--focus-outline`, `--focus-offset`, `--color-focus` | The keyboard focus ring. |
 | `--color-backdrop`, `--backdrop-blur` | Behind dialogs and panels. |
 | `--color-overlay`, `--color-overlay-offset` | Controls drawn over images and video. |

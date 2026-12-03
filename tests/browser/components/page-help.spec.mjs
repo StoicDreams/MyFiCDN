@@ -399,3 +399,39 @@ test('page-help-open and page-help-close tell the page when the panel opens and 
     await help.locator('button.close').click();
     await expect.poll(() => page.evaluate(() => window.__helpEvents)).toEqual(['open', 'close']);
 });
+
+const MENU_BAR = `<header slot="header"><button class="menu" aria-label="Menu">≡</button><img class="logo" alt="Logo" style="display:block;width:200px;height:60px">
+<nav class="site-nav" style="display:flex;justify-content:center;gap:40px"><a class="home" href="/">Home</a><a class="about" href="/about">About</a></nav></header>
+<webui-page-help place="title-bar" beside=".site-nav .home" label="Search" icon="search" storage-key="beside-test"><p class="content">Search here.</p></webui-page-help>`;
+
+test('beside puts the bubble on the title bar without covering the element it names or the menu', async ({ page }) => {
+    const help = await ready(page, MENU_BAR);
+    await inWindow(help.locator('button.bubble'));
+    await expect.poll(() => uncovered(page.locator('header .home'))).toBe(true);
+    await expect.poll(() => uncovered(page.locator('header .about'))).toBe(true);
+    await expect.poll(() => uncovered(page.locator('header .menu'))).toBe(true);
+});
+
+test('beside keeps the bubble on the title bar when the element it names is hidden', async ({ page }) => {
+    const help = await ready(page, MENU_BAR);
+    await page.locator('header .site-nav').evaluate(nav => { nav.style.display = 'none'; });
+    await page.setViewportSize({ width: 999, height: 700 });
+    await inWindow(help.locator('button.bubble'));
+    await expect.poll(() => uncovered(page.locator('header .menu'))).toBe(true);
+    await expect.poll(() => uncovered(page.locator('header .logo'))).toBe(true);
+});
+
+test('beside keeps only the icon when there is no room for the label, and moves along the bar when there is no room at all', async ({ page }) => {
+    // The menu starts near the left edge: room for the icon beside Home, but not the label.
+    const crowded = MENU_BAR.replace('style="display:block;width:200px;height:60px"', 'style="display:none"')
+        .replace('justify-content:center', 'justify-content:flex-start;padding-left:70px');
+    const help = await ready(page, crowded);
+    await inWindow(help.locator('button.bubble'));
+    await expect(help.locator('button.bubble .label')).toBeHidden();
+    await expect(help.locator('button.bubble')).toHaveAttribute('aria-label', 'Search');
+    await expect.poll(() => uncovered(page.locator('header .home'))).toBe(true);
+    await page.locator('header .site-nav').evaluate(nav => { nav.style.paddingLeft = '0'; });
+    await page.setViewportSize({ width: 998, height: 700 });
+    await inWindow(help.locator('button.bubble'));
+    await expect.poll(() => uncovered(page.locator('header .home'))).toBe(true);
+});

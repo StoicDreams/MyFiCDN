@@ -26,6 +26,20 @@
 | `heading` | Title of the panel. Defaults to `Search`. |
 | `placeholder` | Text in the empty search box, also its accessible name. Defaults to `Search this site`. |
 | `storage-key` | Where the bubble's and panel's positions are saved, apart from the Help bubble's. Defaults to `webui-site-search-position`. |
+| `beside` | A CSS selector for the element the bubble sits just left of on the title bar, such as `.site-nav webui-nav-link:first-child`, for a site whose title bar has a menu rather than icons. While it isn't shown, the bubble sits at the bar's right end. |
+
+### Styling
+
+The bubble takes the title color (`--color-title`) by default. Matched words are marked with `--color-highlight`, a tint of the title color by default. A site restyles the bubble, and the panel, from its own stylesheet through the parts `bubble` and `panel`:
+
+```css:app.css
+webui-site-search::part(bubble) {
+    background-color: transparent;
+    color: var(--color-title);
+    border: 1px solid var(--color-title);
+    border-radius: 0;
+}
+```
 
 ### Methods
 

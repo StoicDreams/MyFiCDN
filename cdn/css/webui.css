@@ -177,6 +177,8 @@
     --color-link: color-mix(in srgb, var(--color-info) 55%, var(--color-background-offset));
     --color-heading: color-mix(in srgb, var(--color-title) 72%, var(--color-background-offset));
     --color-hover: color-mix(in srgb, currentColor 10%, transparent);
+    /* Behind matched words in search results (webui-site-search). */
+    --color-highlight: color-mix(in srgb, var(--color-title) 22%, transparent);
     /*
      * The page header is a blend of the title color, a little darker so the title reads as a heading over the page.
      * A site keeps its title color and sets this to blend more or less, such as

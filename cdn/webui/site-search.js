@@ -249,7 +249,7 @@
                 if (ev.target.closest?.('a')) t.close();
             });
         },
-        attr: ['src', 'label', 'heading', 'placeholder', 'storage-key'],
+        attr: ['src', 'label', 'heading', 'placeholder', 'storage-key', 'beside'],
         attrChanged(property, value) {
             const t = this;
             switch (property) {
@@ -268,6 +268,10 @@
                     break;
                 case 'src':
                     t._index = null;
+                    break;
+                case 'beside':
+                    if (value) t._help.setAttribute('beside', value);
+                    else t._help.removeAttribute('beside');
                     break;
             }
         },

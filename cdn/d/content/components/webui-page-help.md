@@ -41,6 +41,7 @@
 | `storage-key` | Where the bubble's position is saved. The panel's position and size are saved under the same key followed by `-panel`. Pages sharing a key share a position, which is the default so the help stays put from page to page. |
 | `right`, `bottom` | Starting distance from the window's edges, instead of just above the footer. |
 | `place` | `title-bar` starts the bubble on the app's title bar, just left of its icons, instead of above the footer, and the panel then opens downward. On a narrow window the bubble there shows only its icon. [webui-site-search](/components#webui-site-search) uses it. |
+| `beside` | With `place="title-bar"`, a CSS selector for the element the bubble sits just left of, such as a site's first menu link, instead of left of the bar's icons. While that element isn't shown, such as a menu hidden on a narrow screen, the bubble sits at the right end of the title bar. |
 
 ### Methods
 
