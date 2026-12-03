@@ -311,8 +311,10 @@
             const besideShown = beside && isShown(beside);
             const icons = bar && !besideSelector ? findTitleBarIcons(bar, t) : null;
             t.watchPlacement([bar, besideSelector ? beside : icons]);
+            // The space between the bubble and the element, which a site sets to match its menu's own spacing.
+            const gap = parseFloat(getComputedStyle(t).getPropertyValue('--page-help-beside-gap')) || edgeGap;
             let room = Infinity;
-            if (besideShown) room = beside.getBoundingClientRect().left - edgeGap * 1.5;
+            if (besideShown) room = beside.getBoundingClientRect().left - gap - edgeGap / 2;
             // Without room for its label beside the element, the bubble keeps only its icon; without room for that, it
             // goes to the bar's right end.
             const fits = t.fitBubble(room);
@@ -322,7 +324,7 @@
             if (besideShown && fits) {
                 const rect = beside.getBoundingClientRect();
                 bottom = window.innerHeight - (rect.top + rect.height / 2) - height / 2;
-                right = window.innerWidth - rect.left + edgeGap;
+                right = window.innerWidth - rect.left + gap;
             } else if (bar) {
                 const barRect = bar.getBoundingClientRect();
                 bottom = window.innerHeight - (barRect.top + barRect.height / 2) - height / 2;
@@ -648,6 +650,10 @@ touch-action: none;
 -webkit-user-select: none;
 user-select: none;
 transition: opacity 150ms, transform 150ms;
+}
+/* The icon draws in the bubble's text color, so a site that restyles the bubble through ::part(bubble) restyles both. */
+.bubble webui-icon {
+--theme-color-offset: currentColor;
 }
 .bubble:hover {
 transform: scale(1.05);

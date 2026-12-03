@@ -435,3 +435,27 @@ test('beside keeps only the icon when there is no room for the label, and moves 
     await inWindow(help.locator('button.bubble'));
     await expect.poll(() => uncovered(page.locator('header .home'))).toBe(true);
 });
+
+test('the bubble icon follows the bubble text color when a site restyles it', async ({ page }) => {
+    // The icon's color is checked because a mismatched one is invisible: white on a light restyled bubble.
+    const help = await ready(page, `<style>webui-page-help::part(bubble) { background: rgb(250, 247, 242); color: rgb(51, 56, 47); }</style>${HELP}`);
+    const bubble = help.locator('button.bubble');
+    await inWindow(bubble);
+    const colors = () => bubble.evaluate(el => {
+        const icon = el.querySelector('webui-icon');
+        // The icon's outline and fill take the svg's color; its first paths are a mask, drawn in black.
+        const svg = icon.shadowRoot?.querySelector('svg');
+        return { text: getComputedStyle(el).color, icon: svg ? getComputedStyle(svg).fill : null };
+    });
+    await expect.poll(async () => { const c = await colors(); return c.icon === c.text; }).toBe(true);
+});
+
+test('--page-help-beside-gap sets the space between the bubble and the element beside it', async ({ page }) => {
+    // The space is the setting under test, the way a site matches the bubble to its menu's spacing.
+    const help = await ready(page, `<style>webui-page-help { --page-help-beside-gap: 44px; }</style>${MENU_BAR}`);
+    const space = () => page.evaluate(() => {
+        const bubble = document.querySelector('webui-page-help[beside]').shadowRoot.querySelector('button.bubble').getBoundingClientRect();
+        return Math.round(document.querySelector('.home').getBoundingClientRect().left - bubble.right);
+    });
+    await expect.poll(space).toBe(44);
+});

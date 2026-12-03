@@ -65,6 +65,7 @@
 | Variable | Description |
 |:---|:---|
 | `--page-help-width` | Starting width of the panel, until it is resized. Defaults to `600px`, or less in a narrow window. |
+| `--page-help-beside-gap` | The space between the bubble and the element `beside` names. Defaults to `16px`; a site sets it to match its menu's spacing. |
 
 ### Source Code
 
