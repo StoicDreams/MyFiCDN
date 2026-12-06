@@ -113,6 +113,8 @@ function Build-Pages {
 
 # The same tests the deploy workflow runs, found from the project, so a push that would fail CI is caught here first.
 function Invoke-Tests {
+    # The PowerShell scripts' tests, with Pester (TestScripts.ps1).
+    if (Test-Path 'tests/powershell') { Invoke-Step "Run the scripts' tests" 'TestScripts.ps1' }
     if (Test-Path 'src-tauri') {
         # The backend embeds dist/, so it has to exist before the Rust tests compile.
         if (-not (Test-Path 'dist')) { Invoke-Check 'Build the frontend' { trunk build } }
