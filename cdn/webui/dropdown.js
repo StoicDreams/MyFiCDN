@@ -593,7 +593,9 @@
         },
         setValue(value) {
             const t = this;
-            if (!t._isConnected || !t._optionsSet) {
+            // Once connected, it takes values even while moved out of the page, as webui-content does with content out of
+            // view: only connected() applies a pending value, and it runs once.
+            if ((!t._isConnected && !t._connectedInit) || !t._optionsSet) {
                 // Attributes and data can arrive before options or connection, so apply this once ready.
                 t._pendingValue = value;
                 return;

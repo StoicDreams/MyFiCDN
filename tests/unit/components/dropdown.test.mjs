@@ -19,3 +19,17 @@ test('removing api stops loading from it, and removing newid and newlabel drops 
     expect(calls).toHaveLength(1);
     await expect.poll(() => el.evaluate(c => [c.apiUrl, c.apiMethod])).toEqual([undefined, 'GET']);
 });
+test('a dropdown moved out of the page, as webui-content holds hidden content, still writes its keys when its options load', async ({ page }) => {
+    // Its change event can't reach the page's listeners from outside the document, so the data is written directly.
+    await page.evaluate(() => webui.setData('session-dd-held', '2'));
+    const root = await mount(page, '<div id="holder"><webui-dropdown data-subscribe="session-dd-held" data-trigger="session-dd-held|dd-held-filter.newsletterId"></webui-dropdown></div>');
+    await expect.poll(() => root.locator('webui-dropdown').evaluate(d => d._connectedInit === true)).toBe(true);
+    await page.evaluate(() => {
+        const dropdown = document.querySelector('#holder webui-dropdown');
+        window.__held = document.createDocumentFragment();
+        window.__held.appendChild(dropdown);
+        dropdown.setOptions('One|1,Two|2');
+    });
+    await expect.poll(() => page.evaluate(() => webui.getData('dd-held-filter.newsletterId'))).toBe('2');
+    expect(await page.evaluate(() => webui.getData('session-dd-held'))).toBe('2');
+});

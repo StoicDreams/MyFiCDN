@@ -976,6 +976,9 @@ const webui = (() => {
                         this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
                     }
                     this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+                    // Content webui-content holds while it is out of view is outside the document, where the page's
+                    // input and change listeners never hear its events, so its data is written directly.
+                    if (!this.isConnected) handleDataTrigger(this);
                 }
                 get hasChanges() {
                     let a = this._snapshot;
@@ -2800,7 +2803,9 @@ const webui = (() => {
             while (el._isConnected === undefined && ++tick < 100) {
                 await webui.wait(10);
             }
-            if (!el._isConnected) {
+            // A component that was connected and has since been moved out of the page, as webui-content does with
+            // content out of view, is still ready, and its data still belongs to the page.
+            if (!el._isConnected && !el._connectedInit) {
                 webui.log.warn(
                     "Unexpected: Element is not connected",
                     tick,
