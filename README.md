@@ -1,6 +1,6 @@
 # My Fidelity CDN
 
-[Version: 0.11.165](https://github.com/StoicDreams/MyFiCDN)
+[Version: 0.11.166](https://github.com/StoicDreams/MyFiCDN)
 
 CDN Services for Stoic Dreams
 
