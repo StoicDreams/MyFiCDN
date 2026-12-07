@@ -19,3 +19,5 @@ apps
 node_modules
 test-results
 playwright-report
+# What a failed Publish printed (PowerShell/Publish.ps1)
+/.logs/
