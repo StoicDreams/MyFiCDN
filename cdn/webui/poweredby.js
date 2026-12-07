@@ -26,7 +26,7 @@ webui.define('webui-poweredby', {
     connected() {
         const t = this;
         if (!t.version) {
-            t.setAttribute("version", "0.11.166");
+            t.setAttribute("version", "0.11.167");
             webui.setData('webui-version', t.getAttribute('version'));
         }
     },
