@@ -64,6 +64,12 @@ export const SETS = [
     ['bars-progress', 'progress loading status', rect(-66, -50, 66, -18, 8), rect(-66, 18, 66, 50, 8), bi(line(-50, -34, 22, -34)), bi(line(-50, 34, -12, 34))],
     ['virus', 'bug malware infection germ', circle(0, 0, 36), ...[0, 45, 90, 135, 180, 225, 270, 315].map(deg => line(...at(0, 0, 44, deg), ...at(0, 0, 62, deg))), bi(dot(-10, -8, 4))],
     ['git', 'version control brand', rotate(rect(-50, -50, 50, 50, 12), 45), bi(circle(-14, 22, 10)), bi(circle(18, -10, 10)), bi(line(-14, -36, -14, 12)), bi(line(-14, -14, 8, -10))],
+    ['gitlab', 'brand code git repository merge request pipeline ci tanuki fox', polygon([[0, 62, 6], [-66, 10, 0], [-46, -58, 6], [-28, -8, 0], [28, -8, 0], [46, -58, 6], [66, 10, 0]]), bi(polyline([[-28, -8], [0, 62], [28, -8]]))],
+    ['azure', 'brand microsoft cloud devops pipeline ci hosting', polygon([[-20, -62], [16, -62], [-26, 62], [-66, 62]], 4), bi(polygon([[22, -40], [66, 62], [-4, 62], [36, 26]], 4))],
+    ['slack', 'brand chat message team workspace channel notification',
+        ...[0, 90, 180, 270].map(deg => rotate(rect(-28, -66, -8, -6, 10), deg)), ...[0, 90, 180, 270].map(deg => bi(rotate(circle(-48, -18, 10), deg)))],
+    ['microsoft-teams', 'brand microsoft teams chat meeting message channel notification', rect(-66, -34, 14, 46, 10), bi(line(-46, -12, -6, -12)), bi(line(-26, -12, -26, 28)),
+        tri(circle(40, -42, 14)), tri(P(22, -12).L(50, -12).Q(64, -12, 64, 2).L(64, 22).Q(64, 46, 38, 46).L(22, 46).end())],
     ['stack-overflow', 'questions answers developer brand', polyline([[-56, 10], [-56, 64], [56, 64], [56, 10]]), bi(line(-36, 42, 32, 42)), bi(rotate(line(-36, 18, 30, 18), 10)), bi(rotate(line(-30, -8, 34, -8), 22)), bi(rotate(line(-20, -36, 40, -36), 36))],
 
     // Social media

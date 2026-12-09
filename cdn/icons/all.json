@@ -80,6 +80,10 @@
         "tags": "weapon chop wood tool"
     },
     {
+        "name": "azure",
+        "tags": "brand microsoft cloud devops pipeline ci hosting"
+    },
+    {
         "name": "backpack",
         "tags": "inventory bag travel"
     },
@@ -604,6 +608,10 @@
         "tags": "brand code git repository"
     },
     {
+        "name": "gitlab",
+        "tags": "brand code git repository merge request pipeline ci tanuki fox"
+    },
+    {
         "name": "globe",
         "tags": "world internet web language translate earth country website"
     },
@@ -866,6 +874,10 @@
     {
         "name": "microphone",
         "tags": "mic audio record voice"
+    },
+    {
+        "name": "microsoft-teams",
+        "tags": "brand microsoft teams chat meeting message channel notification"
     },
     {
         "name": "minus",
@@ -1150,6 +1162,10 @@
     {
         "name": "skull",
         "tags": "death danger poison dead"
+    },
+    {
+        "name": "slack",
+        "tags": "brand chat message team workspace channel notification"
     },
     {
         "name": "sliders",
