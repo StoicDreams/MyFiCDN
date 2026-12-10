@@ -1,4 +1,4 @@
 {
-  "elevation applies": {"hash":"ab948f1f7ec5d17a5fa559061a98ec92e3fe0e887d139aa02e27477fdc62b93b","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/loader.min.js","cdn/webui/paper.min.js"]},
-  "registers and keeps its content": {"hash":"ab948f1f7ec5d17a5fa559061a98ec92e3fe0e887d139aa02e27477fdc62b93b","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/loader.min.js","cdn/webui/paper.min.js"]}
+  "elevation applies": {"hash":"13fd4c7ea22fe9e8e60ddd039db56b7dac31524d82ba885a3edfc149d8dc1a2a","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/loader.min.js","cdn/webui/paper.min.js"]},
+  "registers and keeps its content": {"hash":"13fd4c7ea22fe9e8e60ddd039db56b7dac31524d82ba885a3edfc149d8dc1a2a","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/loader.min.js","cdn/webui/paper.min.js"]}
 }

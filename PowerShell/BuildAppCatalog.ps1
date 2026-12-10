@@ -9,7 +9,9 @@ if (-not (Test-Path -LiteralPath $catalogRoot -PathType Container)) {
     throw "Catalog directory not found: $catalogRoot"
 }
 
-Push-Location -LiteralPath $catalogRoot
+# (Back with Set-Location -LiteralPath: Pop-Location reads [ ] in a folder's name as a wildcard, 2026-12-10)
+$startedIn = (Get-Location).ProviderPath
+Set-Location -LiteralPath $catalogRoot
 try {
     $script:domain = 'https://cdn.myfi.ws/apps/task-proxy/'
     $appsJsonPath = 'apps.json'
@@ -395,5 +397,5 @@ try {
     Write-Host "Created $appsJsonPath with $($apps.versions.Count) signed release(s)."
 }
 finally {
-    Pop-Location
+    Set-Location -LiteralPath $startedIn
 }

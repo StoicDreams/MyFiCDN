@@ -11,14 +11,16 @@ $root = Split-Path $PSScriptRoot -Parent
 if (-not (Get-Command wasm-pack -ErrorAction SilentlyContinue)) {
     throw 'Building the search engine needs wasm-pack. Install it with: cargo install wasm-pack'
 }
-Push-Location (Join-Path $root 'search')
+# (Back with Set-Location -LiteralPath: Pop-Location reads [ ] in a folder's name as a wildcard, 2026-12-10)
+$startedIn = (Get-Location).ProviderPath
+Set-Location -LiteralPath (Join-Path $root 'search')
 try {
     $global:LASTEXITCODE = 0
     wasm-pack build --release --target web --out-dir pkg --no-pack
     if ($LASTEXITCODE) { throw "wasm-pack failed with exit code $LASTEXITCODE" }
 }
 finally {
-    Pop-Location
+    Set-Location -LiteralPath $startedIn
 }
 $target = Join-Path $root 'cdn/webui/search'
 New-Item -ItemType Directory -Force -Path $target | Out-Null
