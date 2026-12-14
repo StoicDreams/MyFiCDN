@@ -132,6 +132,15 @@ test('changing page requests that page', async ({ page }) => {
     await el.evaluate(c => c.setPage(3));
     await expect.poll(() => requests.at(-1).page).toBe(3);
 });
+test('changing a filter requests the first page, and changing the page keeps the filter', async ({ page }) => {
+    await page.evaluate(() => webui.setData('page-report-pick', { pick: 'a' }));
+    const { el, requests } = await report(page, 'filters="page-report-pick"', { items: [{ Name: 'A' }], page: 1, total: 30 });
+    await expect(el.locator('td')).toHaveText(['A']);
+    await el.evaluate(r => r.setPage(3));
+    await expect.poll(() => requests.at(-1)).toMatchObject({ pick: 'a', page: 3 });
+    await page.evaluate(() => webui.setData('page-report-pick', { pick: 'b' }));
+    await expect.poll(() => requests.at(-1)).toMatchObject({ pick: 'b', page: 1 });
+});
 test('choosing a page size requests the first page at that size', async ({ page }) => {
     const { el, requests } = await report(page, '', { items: [{ Name: 'A' }], page: 1, total: 120 });
     await expect(el.locator('td').first()).toHaveText('A');

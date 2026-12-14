@@ -115,18 +115,27 @@
                 sortColumn: t.sortColumn,
                 sortOrder: t.sortOrder
             };
+            const filterValues = {};
             if (t.filters) {
                 t.filters.split(';').forEach(filter => {
                     let data = webui.getData(filter);
                     if (data === undefined) return;
                     if (typeof data === 'object') {
-                        Object.assign(request, data);
+                        Object.assign(filterValues, data);
                     } else {
                         let key = filter.split('.').pop();
-                        request[key] = data;
+                        filterValues[key] = data;
                     }
                 });
             }
+            // Another filter shows other rows, so it starts at their first page: the page it was on may not exist.
+            const filterJson = JSON.stringify(filterValues);
+            if (t._filterJson !== undefined && t._filterJson !== filterJson) {
+                t.page = 1;
+                request.page = 1;
+            }
+            t._filterJson = filterJson;
+            Object.assign(request, filterValues);
             let hasRequiredFilters = true;
             t.requiredFilters.forEach(key => {
                 if (request[key] === undefined || request[key] === null || request[key] === '') {

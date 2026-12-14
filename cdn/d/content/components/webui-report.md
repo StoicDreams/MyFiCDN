@@ -8,7 +8,7 @@
 - **`sort-column`** (required) and **`sort-order`:** the starting sort, `asc` (the default) or `desc`.
 - **`columns`**, **`sortable`**, and **`column-formats`:** as on `<webui-table>`. Without `columns`, the API's are used.
 - **`append-columns`:** columns added after the API's, such as an action column filled by a `slot="column"` template, shown as markup.
-- **`filters`:** data keys, separated by `;`, whose values are sent with the request. A change to them loads the report again.
+- **`filters`:** data keys, separated by `;`, whose values are sent with the request. A change to them loads the report again, from its first page.
 - **`required-filters`:** fields that must have a value before the report loads. Until then it shows no rows.
 - **`per-page`:** rows per page. The default is 10.
 - **`label`:** a heading above the report.
