@@ -2,6 +2,7 @@ import { defineConfig } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import os from 'node:os';
 import { existsSync } from 'node:fs';
+import { RUN_RESULTS } from './tests/support/results.mjs';
 
 // Playwright does not provide browser builds for every Linux distribution, so prefer a
 // system Chromium there. On other systems run: npx playwright install chromium
@@ -34,6 +35,9 @@ export default defineConfig({
     // command line still wins.
     fullyParallel: true,
     workers,
+    // A results folder for this run alone, so runs going at once keep theirs (tests/support/results.mjs).
+    outputDir: RUN_RESULTS,
+    globalSetup: './tests/support/results.mjs',
     forbidOnly: !!process.env.CI,
     // A failure is a failure, here and on CI: a test that only sometimes passes is a bug to fix, not to retry.
     retries: 0,

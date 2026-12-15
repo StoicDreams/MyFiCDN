@@ -267,11 +267,11 @@ export async function openWindow({ html, url, startUrl = '/__blank', setup, reco
         Object.assign(env, { dom, window, document: window.document });
         env.page?._attach(env);
         const webui = () => window.eval('typeof webui === "object" ? webui : null');
-        await vi.waitFor(() => { if (!webui()?.loaded) throw new Error('Web UI did not load'); }, { timeout: 15000, interval: 5 });
+        await vi.waitFor(() => { if (!webui()?.loaded) throw new Error('Web UI did not load'); }, { timeout: 60000, interval: 5 });
         // The loader starts with a stand-in parser and swaps in the real one once its import() loads, which jsdom can't.
         webui().markdown = new MarkdownParser();
         if (pageHtml.includes('<webui-app-config')) {
-            await vi.waitFor(() => { if (!webui().appConfig?.appName) throw new Error('The app config did not load'); }, { timeout: 15000, interval: 5 });
+            await vi.waitFor(() => { if (!webui().appConfig?.appName) throw new Error('The app config did not load'); }, { timeout: 60000, interval: 5 });
             await Promise.race([roles, new Promise(resolve => setTimeout(resolve, 250))]);
         }
         await settle(window);

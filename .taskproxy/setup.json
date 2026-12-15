@@ -1,0 +1,50 @@
+{
+  "requirements": [
+    {
+      "tool": "git",
+      "scripts": [
+        "PowerShell/StressTests.ps1"
+      ]
+    },
+    {
+      "tool": "rust",
+      "min": "1.85",
+      "scripts": [
+        "PowerShell/Publish.ps1",
+        "PowerShell/StressTests.ps1"
+      ]
+    },
+    {
+      "tool": "wasm-pack",
+      "scripts": [
+        "PowerShell/BuildSearch.ps1",
+        "PowerShell/Publish.ps1"
+      ]
+    },
+    {
+      "tool": "trunk",
+      "scripts": [
+        "PowerShell/Publish.ps1",
+        "PowerShell/RunLocal.ps1"
+      ]
+    },
+    {
+      "tool": "node",
+      "scripts": [
+        "PowerShell/Publish.ps1",
+        "PowerShell/RunLocal.ps1",
+        "PowerShell/StressTests.ps1",
+        "tests/powershell/Scripts.Tests.ps1"
+      ]
+    },
+    {
+      "module": "Pester"
+    },
+    {
+      "tool": "pwsh",
+      "scripts": [
+        "tests/powershell/Scripts.Tests.ps1"
+      ]
+    }
+  ]
+}
