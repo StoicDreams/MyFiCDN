@@ -991,6 +991,11 @@ table th {
     text-align: left;
 }
 
+/* A sortable column's title is a button, which browsers give a smaller font of their own, so it matches the other titles. */
+table th button {
+    font: inherit;
+}
+
 :is(table, tr, th)[theme] th,
 th[theme] {
     background-color: var(--theme-color);
