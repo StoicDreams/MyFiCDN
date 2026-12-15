@@ -57,6 +57,15 @@
         { regex: /(?:\/[a-zA-Z0-9_-]+)+|[A-Za-z]:\\[a-zA-Z0-9_\\\-]*/g, class: 'string' },
         { regex: /(#\s.*)/g, class: 'comment' }
     ];
+    // Proxy Terminal's shell (proxsh): its flags start with -, and // is part of an address, so neither is a comment.
+    const proxshPatterns = [
+        { regex: /("(?:\\.|[^"\\])*"|'[^']*')/g, class: 'string' },
+        { regex: /(#(?:\s|!).*)/g, class: 'comment' },
+        { regex: /(\$\{?[A-Za-z_][A-Za-z0-9_]*\}?|\$[0-9?])/g, class: 'variable' },
+        { regex: /(?<![^\s(])(--?[A-Za-z][A-Za-z0-9-]*)/g, class: 'attribute' },
+        { regex: /(?<![A-Za-z0-9_.-])(let|global|script|export|unset|fn|params|if|else|for|in|while|loop|switch|case|default|break|continue|return|exit|try|catch|finally|throw)(?![A-Za-z0-9_.-])/g, class: 'keyword' },
+        { regex: /(?<![A-Za-z0-9_.-])(\d+(?:\.\d+)?)(?![A-Za-z0-9_-])/g, class: 'number' }
+    ];
     const languages = {
         javascript: { patterns: jsPatterns },
         bash: { patterns: terminalPatterns },
@@ -64,6 +73,7 @@
         pwsh: { patterns: terminalPatterns },
         console: { patterns: terminalPatterns },
         terminal: { patterns: terminalPatterns },
+        proxsh: { patterns: proxshPatterns },
         typescript: {
             patterns: [
                 { regex: /\b(interface|type|public|private|protected|readonly|export)\b/g, class: 'keyword' },

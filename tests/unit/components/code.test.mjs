@@ -45,6 +45,18 @@ test('highlights html tags and attributes', async ({ page }) => {
     await expect(code.locator('.attribute')).toHaveText('id');
     await expect(code.locator('.string')).toHaveText('x');
 });
+test('proxsh highlights its flags and variables, and takes neither -- nor // for a comment', async ({ page }) => {
+    const root = await mount(page, '<webui-code lang="proxsh"></webui-code>');
+    const code = root.locator('webui-code');
+    const text = 'let files = (ls -R --files) # every file\nfetch https://example.com/a-b > $files[0] && echo "it\'s $name"';
+    await code.evaluate((el, text) => el.setValue(text), text);
+    await expect(code.locator('code')).toHaveText(text);
+    await expect(code.locator('.keyword')).toHaveText(['let']);
+    await expect(code.locator('.attribute')).toHaveText(['-R', '--files']);
+    await expect(code.locator('.comment')).toHaveText(['# every file']);
+    await expect(code.locator('.variable')).toHaveText(['$files']);
+    await expect(code.locator('.string')).toHaveText(['"it\'s $name"']);
+});
 test('large code highlights quickly', async ({ page }) => {
     const root = await mount(page, '<webui-code></webui-code>');
     // Eight times the code takes about eight times as long when each character is looked at once, and about

@@ -4,7 +4,7 @@
 
 ### Attributes
 
-- **`lang`** (or **`language`**): the language to highlight, such as `javascript`, `html`, `css`, `rust`, or `json`.
+- **`lang`** (or **`language`**): the language to highlight, such as `javascript`, `html`, `css`, `rust`, `bash`, `pwsh`, or `proxsh`.
 - **`label`:** a name shown above the code, such as its file name.
 - **`src`:** the address of a file to load and show.
 - **`lines`:** how many lines show, scrolling for the rest.
