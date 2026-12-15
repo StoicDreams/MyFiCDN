@@ -1,3 +1,3 @@
 {
-  "registers and renders without errors": {"hash":"52547785c24a48a8b3188680db83230dec9c98c6e309e2099d95f997680a6966","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/input-range.min.js","cdn/webui/loader.min.js","cdn/webui/site-settings.min.js"]}
+  "registers and renders without errors": {"hash":"fea716bd060ee9287b1a93c0e3a08d088528e64982dd7bdaedbf1883fa4ea7a8","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/input-range.min.js","cdn/webui/loader.min.js","cdn/webui/site-settings.min.js"]}
 }

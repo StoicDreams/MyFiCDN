@@ -1,5 +1,5 @@
 {
-  "checked": 1797343999377,
+  "checked": 1797344030206,
   "dependencies": [
     {
       "current": "1.66.0",
@@ -32,7 +32,7 @@
       "vulnerable": []
     },
     {
-      "current": "31.2.0",
+      "current": "31.3.0",
       "dev": true,
       "file": "package.json",
       "inRange": "31.3.0",
@@ -40,10 +40,10 @@
       "name": "jsdom",
       "newest": "31.3.0",
       "notices": [],
-      "range": "^31.2.0",
-      "step": "minor",
-      "update": "npm install jsdom@31.3.0 --save-dev",
-      "updateInRange": "npm install jsdom@31.3.0 --save-dev",
+      "range": "^31.3.0",
+      "step": "",
+      "update": null,
+      "updateInRange": null,
       "vulnerable": []
     },
     {
