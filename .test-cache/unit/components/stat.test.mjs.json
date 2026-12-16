@@ -1,4 +1,4 @@
 {
-  "shows the value, label, and description": {"hash":"319dd54ae3e601ff40b2908767d0406df9b674958c18207159b3ea9937f0de75","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/loader.min.js","cdn/webui/stat.min.js"]},
-  "without a label, the label is hidden": {"hash":"319dd54ae3e601ff40b2908767d0406df9b674958c18207159b3ea9937f0de75","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/loader.min.js","cdn/webui/stat.min.js"]}
+  "shows the value, label, and description": {"hash":"eb5e7632a10d294bc9ada186aa63110e5842bfc958baf2e914b0f217cb1b9af5","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/loader.min.js","cdn/webui/stat.min.js"]},
+  "without a label, the label is hidden": {"hash":"eb5e7632a10d294bc9ada186aa63110e5842bfc958baf2e914b0f217cb1b9af5","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/loader.min.js","cdn/webui/stat.min.js"]}
 }

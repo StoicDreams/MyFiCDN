@@ -9,6 +9,18 @@ test('icons go in their slots', async ({ page }) => {
     await expect(root.locator('webui-button > [slot="start-icon"]')).toHaveAttribute('icon', 'xmark');
     await expect(root.locator('webui-button > [slot="end-icon"]')).toHaveAttribute('icon', 'arrow');
 });
+test('a button made with webui.create keeps its icons, whatever the order of its text', async ({ page }) => {
+    const root = await mount(page, '<webui-button>ready</webui-button>');
+    await root.evaluate(el => el.append(
+        webui.create('webui-button', { id: 'text', 'start-icon': 'plus', 'end-icon': 'arrow', text: 'Add' }),
+        webui.create('webui-button', { id: 'html', 'start-icon': 'plus', html: '<b>Add</b>' }),
+    ));
+    await expect(root.locator('#text > [slot="start-icon"]')).toHaveAttribute('icon', 'plus');
+    await expect(root.locator('#text > [slot="end-icon"]')).toHaveAttribute('icon', 'arrow');
+    await expect(root.locator('#html > [slot="start-icon"]')).toHaveAttribute('icon', 'plus');
+    await expect(root.locator('#text')).toContainText('Add');
+    await expect(root.locator('#html > b')).toHaveText('Add');
+});
 test('data-trigger writes data-value on click', async ({ page }) => {
     const root = await mount(page, '<webui-button data-trigger="btn-a" data-value="42">x</webui-button><webui-button data-trigger="btn-b" id="b">y</webui-button>');
     await root.locator('webui-button').first().click();

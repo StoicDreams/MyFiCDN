@@ -415,8 +415,8 @@ const webui = (() => {
          * '<p>Hello World</p>\n' == webui.applyAppDataToContent('Hello World');
          */
         applyAppDataToContent(content, preTrim, noParagraph) {
-            let data = typeof preTrim !== "boolean" ? preTrim : undefined;
-            let pt = typeof preTrim == "boolean" ? preTrim : undefined;
+            const data = typeof preTrim !== "boolean" ? preTrim : undefined;
+            const pt = typeof preTrim === "boolean" ? preTrim : undefined;
             return this.parseWebuiMarkdown(
                 this.replaceAppData(content, data),
                 pt,
@@ -543,23 +543,16 @@ const webui = (() => {
          */
         attachAttributes(el, attr) {
             if (attr) {
-                Object.keys(attr).forEach((key) => {
-                    switch (key) {
-                        case "innerHTML":
-                        case "html":
-                            el.innerHTML = attr[key];
-                            break;
-                        case "innerText":
-                        case "text":
-                            el.innerText = attr[key];
-                            break;
-                        default:
-                            if (typeof attr[key] === "function") {
-                                el.addEventListener(key, attr[key]);
-                            } else {
-                                el.setAttribute(key, attr[key]);
-                            }
-                            break;
+                // Content goes first, whatever the order given. Attributes can add to it, such as a button's start-icon,
+                // and setting it after them would remove what they added.
+                const content = { innerHTML: "innerHTML", html: "innerHTML", innerText: "innerText", text: "innerText" };
+                const keys = Object.keys(attr);
+                keys.filter((key) => Object.hasOwn(content, key)).forEach((key) => { el[content[key]] = attr[key]; });
+                keys.filter((key) => !Object.hasOwn(content, key)).forEach((key) => {
+                    if (typeof attr[key] === "function") {
+                        el.addEventListener(key, attr[key]);
+                    } else {
+                        el.setAttribute(key, attr[key]);
                     }
                 });
             }
@@ -1426,7 +1419,6 @@ const webui = (() => {
         isEqual(a, b) {
             if (a === b) return true;
             if (typeof a !== typeof b) return false;
-            if (a !== a && b !== b) return true;
             return JSON.stringify(a) === JSON.stringify(b);
         }
         /**
