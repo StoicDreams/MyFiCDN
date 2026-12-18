@@ -26,6 +26,7 @@
   "webui-emoji",
   "webui-emoji-search",
   "webui-feature",
+  "webui-feature-requests",
   "webui-feedback",
   "webui-file-preview",
   "webui-file-select",
@@ -85,5 +86,6 @@
   "webui-tiles",
   "webui-toggle-icon",
   "webui-under-construction",
+  "webui-user-text",
   "webui-youtube"
 ]

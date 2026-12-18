@@ -71,7 +71,10 @@
                         break;
                 }
             });
-            content = webui.replaceAppData(`${content}<webui-alert></webui-alert>`);
+            // In a table row the table has already filled the template's placeholders, with row values whose braces
+            // were escaped, and reading innerHTML turns those back into braces. Filling again would replace page
+            // placeholders that a visitor or an API wrote in a value, so only dialogs outside tables fill them.
+            content = t.closest('webui-table') ? `${content}<webui-alert></webui-alert>` : webui.replaceAppData(`${content}<webui-alert></webui-alert>`);
             let url = t.apiUrl;
             webui.dialog({
                 confirm: t.confirm || 'Confirm',

@@ -37,6 +37,15 @@ test('webui.navigateTo to the current url adds no history entry', async ({ page 
     await expect(page.locator('webui-app')).toContainText('feedback form');
     await expect.poll(() => page.evaluate(() => history.length)).toBe(before + 1);
 });
+test('moving within a dynamic route keeps its page and updates page-path', async ({ page }) => {
+    // /test/ is a dynamic route in appConfig.json, so /test/one and /test/two are one page.
+    await page.evaluate(() => webui.navigateTo('/test/one'));
+    await expect.poll(() => page.evaluate(() => webui.getData('page-path'))).toBe('/test/one');
+    await page.evaluate(() => webui.navigateTo('/test/two'));
+    await expect.poll(() => page.evaluate(() => webui.getData('page-path'))).toBe('/test/two');
+    await page.goBack();
+    await expect.poll(() => page.evaluate(() => webui.getData('page-path'))).toBe('/test/one');
+});
 test('back and forward keep history intact', async ({ page }) => {
     await page.evaluate(() => webui.navigateTo('/contact'));
     await expect(page.locator('webui-app')).toContainText('feedback form');

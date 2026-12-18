@@ -3437,6 +3437,9 @@ const webui = (() => {
             contentPage = contentPage.substring(0, contentPage.length - 1);
         }
         if (currentPage === contentPage) {
+            // Another address of the same dynamic route, such as /feature-requests/issue-42 from /feature-requests, keeps
+            // its page, so components showing that route learn of the move from page-path.
+            webui.setData("page-path", page);
             applyHash();
             return;
         }

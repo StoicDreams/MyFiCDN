@@ -126,6 +126,13 @@ test('text column templates keep values as text without escaping them', async ({
     await expect(el.locator('td')).toHaveText('[<b>A & B</b>]');
     await expect(el.locator('td b')).toHaveCount(0);
 });
+test('page placeholders in row values stay as typed', async ({ page }) => {
+    const appName = await page.evaluate(() => webui.getData('app-name'));
+    expect(appName).toBeTruthy();
+    const el = await table(page, 'columns="Name;Note"', '<template slot="column" name="Note">[{NOTE}] {APP_NAME}</template>');
+    await el.evaluate(c => c.setData([{ Name: '{APP_NAME} {TEMPLATE_NOTE}', Note: '{APP_NAME}{TEMPLATE_NAME}' }]));
+    await expect(el.locator('td')).toHaveText(['{APP_NAME} {TEMPLATE_NOTE}', `[{APP_NAME}{TEMPLATE_NAME}] ${appName}`]);
+});
 test('data-bind loads rows set before the table, from a key with no method', async ({ page }) => {
     await page.evaluate(() => webui.setData('table-bound-rows', [{ Name: 'Ann' }, { Name: 'Bo' }]));
     const el = await table(page, 'columns="Name" data-bind="table-bound-rows"');

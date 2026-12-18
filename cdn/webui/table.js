@@ -46,6 +46,19 @@
         });
         return webui.replaceAppData(template, escaped);
     }
+    // Text templates get row values with their braces swapped for private characters, so a value can't fill a
+    // placeholder of the template or the page, then put back.
+    const OPEN = '\uE000', CLOSE = '\uE001';
+    function guardValue(val) {
+        return typeof val === 'string' ? val.replace(/\{/g, OPEN).replace(/\}/g, CLOSE) : val;
+    }
+    function fillTextTemplate(template, row) {
+        const guarded = {};
+        Object.keys(row).forEach(key => {
+            guarded[key] = guardValue(row[key]);
+        });
+        return webui.replaceAppData(template, guarded).replace(/\uE000/g, '{').replace(/\uE001/g, '}');
+    }
     webui.define('webui-table', {
         _columns: [],
         columnFormats: {},
@@ -198,10 +211,10 @@
                         tr.appendChild(td);
                         let content = '';
                         if (template) {
-                            content = format === 'html' ? fillHtmlTemplate(template, row) : webui.replaceAppData(template, row);
+                            content = format === 'html' ? fillHtmlTemplate(template, row) : fillTextTemplate(template, row);
                         } else {
-                            let data = webui.getDefined(row[cm], row[cc], row[pc], '');
-                            content = webui.replaceAppData(`${data}`);
+                            // Values are shown as they are: page placeholders in data from an API or a visitor stay as typed.
+                            content = `${webui.getDefined(row[cm], row[cc], row[pc], '')}`;
                         }
                         if (format === 'html') {
                             td.innerHTML = content;

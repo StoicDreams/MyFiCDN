@@ -116,3 +116,18 @@ test('ban cuts a gap through the icon either side of the slash, leaving the shap
     await expect(el).not.toHaveAttribute('ban');
     await expect.poll(() => el.evaluate(c => c.shadowRoot.querySelector('g.cut').hasAttribute('mask'))).toBe(false);
 });
+test('every path of an icon is drawn, and the paths it doesn\'t use stay hidden as it changes', async ({ page }) => {
+    // Firefox missed the d attribute changing for a selector on it, which left paths hidden until a later restyle;
+    // this checks the same result in Chromium.
+    const root = await mount(page, '<webui-icon icon="trash" style="--icon-transition-duration:0s"></webui-icon>');
+    const el = root.locator('webui-icon');
+    const paths = () => el.evaluate(icon => [...icon.shadowRoot.querySelectorAll('g.glyph path')].map(p => {
+        const style = getComputedStyle(p);
+        return style.display !== 'none' && parseFloat(style.strokeWidth.replace(/[^\d.]/g, '')) > 0;
+    }));
+    await expect.poll(paths).toEqual([true, true, true, true, true, false, false, false, false, false]);
+    await el.evaluate(icon => icon.setAttribute('icon', 'xmark'));
+    await expect.poll(paths).toEqual([true, true, false, false, false, false, false, false, false, false]);
+    await el.evaluate(icon => icon.setAttribute('icon', 'trash'));
+    await expect.poll(paths).toEqual([true, true, true, true, true, false, false, false, false, false]);
+});

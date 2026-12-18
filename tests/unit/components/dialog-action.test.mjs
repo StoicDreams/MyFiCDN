@@ -93,3 +93,19 @@ test('json-success shows that field of the answer, and an answer that is not JSO
     await expect(dialog).toBeHidden();
     await expect.poll(() => page.evaluate(() => webui.getData('da-result'))).toBe('Plain done');
 });
+test('a dialog in a table row shows row values as typed, and fills page placeholders outside tables', async ({ page }) => {
+    const appName = await page.evaluate(() => webui.getData('app-name'));
+    expect(appName).toBeTruthy();
+    const root = await mount(page, `<webui-dialogs></webui-dialogs><webui-alerts></webui-alerts>
+<webui-dialog-action data-subscribe="da-plain"><template><p class="plain">{APP_NAME}</p></template></webui-dialog-action>
+<webui-table columns="Name;Act" column-formats="Act:html"><template slot="column" name="Act"><webui-dialog-action data-subscribe="da-row-{_ROWID}"><template><p class="row" title="{TEMPLATE_NAME}">{TEMPLATE_NAME} {APP_NAME}</p></template></webui-dialog-action></template></webui-table>`);
+    await root.locator('webui-table').evaluate(c => c.setData([{ Name: '{APP_NAME}' }]));
+    await expect(root.locator('webui-table webui-dialog-action')).toHaveCount(1);
+    await page.evaluate(() => customElements.whenDefined('webui-dialog-action'));
+    const rowId = await root.locator('webui-table').evaluate(c => c._data[0]._rowId);
+    await page.evaluate(id => webui.setData(`da-row-${id}`, 1), rowId);
+    await expect(root.locator('webui-dialogs form p.row')).toHaveText(`{APP_NAME} ${appName}`);
+    await expect(root.locator('webui-dialogs form p.row')).toHaveAttribute('title', '{APP_NAME}');
+    await page.evaluate(() => webui.setData('da-plain', 1));
+    await expect(root.locator('webui-dialogs form p.plain')).toHaveText(appName);
+});

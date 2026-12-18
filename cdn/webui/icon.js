@@ -380,12 +380,14 @@ Stroke line joins: miter|round|bevel
                 path.style.removeProperty('stroke-width');
             }
             path.setAttribute('d', d || defUnused);
+            path.classList.toggle('unused', !d || d === defUnused);
         },
         clearPaths() {
             const t = this;
             for (let instance = 1; instance <= pathCount; ++instance) {
                 let key = `_i${instance}`;
                 t[key].setAttribute('d', defUnused);
+                t[key].classList.add('unused');
             }
         },
         shadowTemplate: `
@@ -527,8 +529,7 @@ fill:var(--ico-color-offset);
 --ico-color-border:var(--ico-color-primary);
 }
 /* The backing only shows when it is filled or bordered. */
-:host(:not([backing]):not([inverted]):not([border]):not([bordered])) path.backing,
-path[d=""] {
+:host(:not([backing]):not([inverted]):not([border]):not([bordered])) path.backing {
 display:none;
 }
 slot[name="count"] {
@@ -548,7 +549,10 @@ text-align:center;
 slot[name="count"]:empty {
 display:none;
 }
-path[d="M0 0Q0 0 0 0Q0 0 0 0Q0 0 0 0Q0 0 0 0Q0 0 0 0Q0 0 0 0Q0 0 0 0Q0 0 0 0Q0 0 0 0Q0 0 0 0Q0 0 0 0z"] {
+/* A path the icon doesn't use is a point, which a rounded line would draw as a dot. It is marked with a class rather
+   than matched by its d attribute, since Firefox styles d as a property and can miss a selector on it changing:
+   paths then stayed hidden, or drawn, as they were before the icon loaded. */
+path.unused {
 stroke-width:0;
 }
 path.ban {
