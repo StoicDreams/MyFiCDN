@@ -9,7 +9,7 @@
 
 <webui-quote theme="primary">
 
-Last updated November 15, 2026. These terms apply to {APP_NAME}, {APP_DOMAIN}, and all of {APP_COMPANY_POSSESSIVE} websites, apps, and software. A site may add its own sections after section 10. Where they differ from these, the site's sections apply to that site.
+Last updated December 18, 2026. These terms apply to {APP_NAME}, {APP_DOMAIN}, and all of {APP_COMPANY_POSSESSIVE} websites, apps, and software. A site may add its own sections after section 10. Where they differ from these, the site's sections apply to that site.
 
 </webui-quote>
 
@@ -116,7 +116,19 @@ Questions or legal notices about these terms can be sent to [{APP_SUPPORT_EMAIL}
 
 {APP_COMPANY_POSSESSIVE} sites and software, including {APP_NAME} and {APP_DOMAIN}, may let you post content, such as comments, posts, feedback, and files. You keep ownership of what you post. By posting it, you give {APP_COMPANY_SINGULAR} a worldwide, non-exclusive, royalty-free license to host, store, display, reproduce, adapt for display, and distribute it in connection with running and promoting our sites and software. This license ends when you delete the content, except for copies kept for a limited time in backups or where the law requires us to keep them. You promise that you have the right to post it.
 
-We may review content and delete, hide, or alter content we believe to be unlawful, inappropriate, offensive, or disrespectful. This is at our discretion, and we make no guarantees regarding the safety or accuracy of user generated content.
+Content you post may be public, such as feature requests and comments, and is shown as you wrote it, without your name. Our [Privacy Policy](/privacy) explains who can see it and how to remove it.
+
+When you post, you agree not to post anything that:
+
+- is unlawful, threatening, harassing, hateful, or sexually explicit;
+- contains someone else's personal information, or pretends to be someone else, including {APP_COMPANY_SINGULAR} or a site's team;
+- is spam, advertising, or links to malware, phishing, or other harmful sites;
+- tries to run code, break the page, or get around our review, limits, or bans;
+- infringes someone else's copyright, trademark, or other rights.
+
+We may review content and delete, hide, or alter content we believe to be unlawful, inappropriate, offensive, or disrespectful, and stop an account from posting. Posts with links are held until they are approved, and posts that several members report are hidden until they are reviewed. When a board is run by another business that uses our service, that business's team can do the same on its board. This is at our discretion, and we make no guarantees regarding the safety or accuracy of user generated content. Content posted by others is theirs, not ours, and doesn't reflect our views. To report a post, use its Report button, or email [{APP_SUPPORT_EMAIL}](mailto:{APP_SUPPORT_EMAIL}).
+
+**Ideas and suggestions:** when you suggest a feature or idea, you agree that {APP_COMPANY_SINGULAR}, or the business that runs the board, may use it freely, without paying you, crediting you as its source, or owing you anything else. A board's team deciding to build, decline, or merge a request is not a promise to build anything.
 
 **Copyright complaints:** if you believe something on our sites infringes your copyright, email [{APP_SUPPORT_EMAIL}](mailto:{APP_SUPPORT_EMAIL}) with: your contact details; the work you believe is infringed; the address of the content on our site; a statement that you have a good faith belief the use isn't authorized by the owner, its agent, or the law; a statement under penalty of perjury that your notice is accurate and that you are the owner or authorized to act for the owner; and your physical or electronic signature. We remove content when the law requires it, and we close the accounts of repeat infringers.
 

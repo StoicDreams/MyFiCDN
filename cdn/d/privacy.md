@@ -9,7 +9,7 @@
 
 <webui-quote theme="primary">
 
-Last updated November 15, 2026. This privacy notice covers {APP_NAME}, its domain {APP_DOMAIN}, and all of {APP_COMPANY_POSSESSIVE} platforms, including software products, services, and websites. {APP_COMPANY_SINGULAR} LLC is responsible for the information described here. A site may add its own sections, which explain what that site does in more detail. This notice includes the following:
+Last updated December 18, 2026. This privacy notice covers {APP_NAME}, its domain {APP_DOMAIN}, and all of {APP_COMPANY_POSSESSIVE} platforms, including software products, services, and websites. {APP_COMPANY_SINGULAR} LLC is responsible for the information described here. A site may add its own sections, which explain what that site does in more detail. This notice includes the following:
 
 - What personal information is collected from you, how it is used, and with whom it may be shared.
 - What choices are available to you regarding the use of your data, and how to use them.
@@ -43,6 +43,22 @@ When you explicitly opt in, we may contact you by email, SMS, or notification se
 
 </webui-page-segment>
 
+## Posts You Share Publicly
+
+<webui-page-segment elevation="10">
+
+Some of our sites let signed-in visitors post content that anyone can read, such as feature requests and comments. What you post there is public: anyone visiting the page, signed in or not, can read it, and it can be shared by its address and found by search engines.
+
+- **Your name and email are never shown with your posts.** On each board you appear only as a member number, and the board's team sees that number, never your name or email. Votes are counted but never shown, so no one can see how you voted.
+- **Who runs a board:** a board may be run by {APP_COMPANY_SINGULAR} or by another business that uses our service on its own site. That business's team can read, answer, hide, and delete posts on its board, and stop a member number from posting there. They see what you posted and your member number, not who you are.
+- **Review:** posts with links are held for review, and their links don't work until the board's team approves them. Posts that several members report are hidden until the team reviews them. We keep reports, and the reason given, to review the post.
+- **Limits on posting:** to stop spam and abuse, we keep a record of each post, comment, vote, report, and edit with your member number and IP address for one day, then delete it. We don't put the text of your posts, comments, or reports in our logs.
+- **Changing and removing posts:** you can edit a post for 30 minutes after posting it, and delete your own posts and comments at any time. Deleting a request also deletes its comments and votes. When you close your account, we delete everything you posted on every board, along with your votes and reports. Copies others made while your post was public, such as in search engines, are outside our control.
+
+Don't put personal information, yours or anyone else's, in a public post.
+
+</webui-page-segment>
+
 ## Your Access to and Control Over Information
 
 <webui-page-segment elevation="10">
@@ -60,7 +76,7 @@ You can ask us to:
 - Delete any personal data we have collected from you, unless the law requires us to keep it.
 - Answer any concern you have about our use of your data.
 
-Browser and log data are used only for security and aggregate reporting, and are not linked to accounts, so we can't look them up by person.
+Browser and log data are used only for security and aggregate reporting, and are not linked to accounts, so we can't look them up by person. The one exception is the short record kept to limit public posting, described in Posts You Share Publicly below.
 
 **How to ask:** email [{APP_SUPPORT_EMAIL}](mailto:{APP_SUPPORT_EMAIL}) from the email address on your account, or tell us how to confirm the request is yours. We answer within 30 days. We won't treat you differently for using these rights.
 

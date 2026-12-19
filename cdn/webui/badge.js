@@ -1,6 +1,7 @@
 /*!
  * Web UI Badge - https://webui.stoicdreams.com/components#webui-badge
- * A small rounded label for a state or a count, such as Signed, Turned off, or 3.
+ * A small rounded label for a state or a count, such as Signed, Turned off, or 3. outlined draws it as an outline,
+ * for labels that sit side by side, such as Owner: alex and Created by: sam.
  * Authored by Erik Gassler - Stoic Dreams
  * Copyright © 2026 Stoic Dreams - https://www.stoicdreams.com
  * Licensed under the MIT license or the Apache License 2.0, at your option - https://github.com/StoicDreams/MyFiCDN#license
@@ -50,6 +51,15 @@ background-color: color-mix(in srgb, currentColor 15%, transparent);
 :host([theme]) {
 background-color: var(--theme-color);
 color: var(--theme-color-offset);
+}
+:host([outlined]) {
+background-color: transparent;
+color: inherit;
+font-weight: normal;
+border: 1px solid color-mix(in srgb, currentColor 50%, transparent);
+}
+:host([outlined][theme]) {
+border-color: var(--theme-color);
 }
 :host([hidden]) {
 display: none;

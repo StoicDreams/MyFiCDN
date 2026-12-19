@@ -525,12 +525,31 @@ test.describe('a new page starts at the top', () => {
     });
     test('a #part link on the same page keeps its place', async ({ page }) => {
         await aboutShown(page);
-        await scrollDown(page);
+        // The place is a line far down the page, not a scroll offset: page content above it can still change
+        // height as it comes in and out of view, and the browser moves the offset to keep the reader's place.
+        await page.evaluate(() => {
+            const tall = document.createElement('div');
+            tall.style.height = '5000px';
+            const place = document.createElement('p');
+            place.id = 'kept-place';
+            place.style.marginTop = '2500px';
+            place.textContent = 'The reader is here';
+            tall.append(place);
+            document.querySelector('webui-app').append(tall);
+            place.scrollIntoView({ block: 'center' });
+        });
+        const place = page.locator('#kept-place');
+        await expect(place).toBeInViewport();
+        // The test moves the clock past the 200 ms a scroll to the top takes, so one that started would be over.
+        await page.clock.install();
+        await page.clock.pauseAt(Date.now() + 60 * 60 * 1000);
         await page.evaluate(() => webui.updateHash('nothing-here'));
         await expect(page).toHaveURL(/#nothing-here$/);
-        // A second change goes through the same path; once it is handled, the scroll is still where it was.
+        // A second change goes through the same path; once it is handled, the reader is still where they were.
         await page.evaluate(() => webui.updateHash('still-nothing'));
         await expect(page).toHaveURL(/#still-nothing$/);
-        expect(await mainScroll(page)).toBe(2000);
+        await page.clock.runFor(250);
+        await expect(place).toBeInViewport();
+        expect(await mainScroll(page)).toBeGreaterThan(0);
     });
 });
