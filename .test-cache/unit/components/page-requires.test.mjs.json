@@ -1,4 +1,4 @@
 {
-  "redirects home when required data is missing": {"hash":"0d09339191037ef6d6a1357df68b2302241bf577f7a96848ef63e5b9ec3b4d49","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/loader.min.js","cdn/webui/page-requires.min.js"]},
-  "stays put while the data has a value": {"hash":"0d09339191037ef6d6a1357df68b2302241bf577f7a96848ef63e5b9ec3b4d49","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/loader.min.js","cdn/webui/page-requires.min.js"]}
+  "redirects home when required data is missing": {"hash":"337fadf51f6f9e0eb17b3b357a7ca5321f0ca7177ba1bb48f6991506056e3011","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/loader.min.js","cdn/webui/page-requires.min.js"]},
+  "stays put while the data has a value": {"hash":"337fadf51f6f9e0eb17b3b357a7ca5321f0ca7177ba1bb48f6991506056e3011","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/loader.min.js","cdn/webui/page-requires.min.js"]}
 }

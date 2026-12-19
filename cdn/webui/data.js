@@ -12,7 +12,7 @@
             key = template.getAttribute('name');
             if (!key) return;
         }
-        let current = webui.getData(key);
+        const current = webui.getData(key);
         if (current) return { key, value: undefined };
         let value = template.innerHTML;
         try {
@@ -27,7 +27,7 @@
             key = template.getAttribute('name');
             if (!key) return;
         }
-        let current = webui.getData(key);
+        const current = webui.getData(key);
         if (current) return;
         let value = template.innerHTML;
         value = webui.trimLinePreWhitespce(value);
@@ -38,7 +38,7 @@
             key = template.getAttribute('name');
             if (!key) return;
         }
-        let current = webui.getData(key);
+        const current = webui.getData(key);
         if (current) return;
         let value = template.innerHTML;
         value = webui.trimLinePreWhitespce(value);
@@ -55,19 +55,19 @@
         connected() {
             const t = this;
             t._slotText.assignedElements().forEach(template => {
-                let { key, value } = extractText(template) || {};
+                const { key, value } = extractText(template) || {};
                 if (key && value) {
                     webui.setData(key, value);
                 }
             });
             t._slotHtml.assignedElements().forEach(template => {
-                let { key, value } = extractHTML(template) || {};
+                const { key, value } = extractHTML(template) || {};
                 if (key && value) {
                     webui.setData(key, value);
                 }
             });
             t._slotJson.assignedElements().forEach(template => {
-                let { key, value } = extractJSON(template) || {};
+                const { key, value } = extractJSON(template) || {};
                 if (key && value) {
                     webui.setData(key, value);
                 }
@@ -90,18 +90,18 @@
         pushItem(value, key) {
             const t = this;
             if (!key || !value) return;
-            let template = t.querySelector('template[slot="json"][data-update]');
+            const template = t.querySelector('template[slot="json"][data-update]');
             if (!template) {
                 console.error('pushItem subscriptions should have an associated template[slot="json"][data-update="key-of-array-to-update"] template.');
                 return;
             }
-            let setKey = template.dataset.update;
+            const setKey = template.dataset.update;
             if (!setKey) {
                 console.error('[data-update] does not have a valid value');
                 return;
             }
             webui.setData(key, undefined);
-            let data = webui.getData(setKey);
+            const data = webui.getData(setKey);
             if (!data) {
                 console.error('Data not found for key', setKey);
                 return;
@@ -114,16 +114,16 @@
             webui.setData(setKey, data);
         },
         setDefault(value, key) {
-            let current = webui.getData(key);
+            const current = webui.getData(key);
             if (current) return;
             const t = this;
             if (value) return;
-            let template = t.querySelector(`template[name="${key}"]`);
+            const template = t.querySelector(`template[name="${key}"]`);
             if (!template) {
                 console.error('Expected template not found for key', key);
                 return;
             }
-            let slot = template.getAttribute('slot');
+            const slot = template.getAttribute('slot');
             if (!slot) {
                 console.error('Templates in webui-data require a slot assignment');
                 return;

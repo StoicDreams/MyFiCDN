@@ -63,7 +63,7 @@
         setupComponent() {
             const t = this;
             t.innerHTML = '';
-            let alert = webui.create('webui-alert');
+            const alert = webui.create('webui-alert');
             t.appendChild(alert);
             alert.setValue({ text: 'Loading Components' }, 'info');
             t._tabs = null;
@@ -77,10 +77,10 @@
                 const tabs = webui.create('webui-tabs', { pad: 'var(--padding)', vertical: true, 'transition-timing': 200, 'tab-display': 'label', 'data-subscribe': 'session-components-tab-index:setTab' });
                 data.forEach(component => {
                     // Without a hash, choosing a tab leaves the url alone, for a page that shows the components as a reference.
-                    let button = webui.create('webui-button', { align: 'left', slot: 'tabs', text: component });
+                    const button = webui.create('webui-button', { align: 'left', slot: 'tabs', text: component });
                     if (!t.hasAttribute('nohash')) button.setAttribute('hash', component);
                     tabs.appendChild(button);
-                    let content = webui.create('webui-content', { slot: 'content', src: `${srcRoot}/d/content/components/${component}.md`, cache: true });
+                    const content = webui.create('webui-content', { slot: 'content', src: `${srcRoot}/d/content/components/${component}.md`, cache: true });
                     tabs.appendChild(content);
                 });
                 alert.remove();

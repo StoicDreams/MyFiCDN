@@ -16,7 +16,7 @@
         let isExample = false;
         for (let index = 0; index < lines.length; index++) {
             if (lines[index].trim() === '') continue;
-            let [, fieldName] = lines[index].match(/^[\s]{8}([A-Za-z0-9_]+) = .*;/) || [];
+            const [, fieldName] = lines[index].match(/^[\s]{8}([A-Za-z0-9_]+) = .*;/) || [];
             if (!!fieldName) {
                 currentMethod.name = fieldName;
                 currentMethod.type = 'field';
@@ -60,7 +60,7 @@
                                 console.error('Param is missing paramName |%s|type:%s|text:%s|', lines[index], type, text, lines[index].match(/^[\s]{9}\*( \@([a-z]+))?( \{([A-Za-z\|]+)\})?( ([A-Za-z0-9_]+) -)? ?(.+)?$/));
                                 continue;
                             }
-                            let pd = {};
+                            const pd = {};
                             if (type) {
                                 pd.type = type;
                             }
@@ -98,14 +98,14 @@
                 args = !!args ? args.split(',').map(m => m.trim()) : [];
                 args.forEach(arg => {
                     arg = arg.split(/[ =]+/);
-                    let name = arg[0].trim();
-                    let def = arg.length > 1 ? arg[1] : '';
-                    let p = { name };
+                    const name = arg[0].trim();
+                    const def = arg.length > 1 ? arg[1] : '';
+                    const p = { name };
                     if (def) {
                         p.default = def;
                     }
                     if (currentMetadata.parameters[name]) {
-                        let mp = currentMetadata.parameters[name];
+                        const mp = currentMetadata.parameters[name];
                         Object.keys(mp).forEach(key => {
                             p[key] = mp[key];
                         });
@@ -176,7 +176,7 @@
         setupComponent() {
             const t = this;
             t.innerHTML = '';
-            let alert = webui.create('webui-alert');
+            const alert = webui.create('webui-alert');
             t.appendChild(alert);
             alert.setValue({ text: 'Loading Web UI Methods' }, 'info');
             webui.fetchWithCache(`${srcRoot}/webui/loader.js`).then(data => {
@@ -190,11 +190,11 @@
                         console.error('Method is missing name %o', method);
                         return;
                     }
-                    let button = webui.create('webui-button', { hash: method.name, align: 'left', slot: 'tabs', text: `webui.${method.name}` });
+                    const button = webui.create('webui-button', { hash: method.name, align: 'left', slot: 'tabs', text: `webui.${method.name}` });
                     tabs.appendChild(button);
-                    let content = webui.create('webui-content', { slot: 'content' });
+                    const content = webui.create('webui-content', { slot: 'content' });
                     content.loadSrc = (async function () {
-                        let args = method.parameters.map(p => p.name).join(', ');
+                        const args = method.parameters.map(p => p.name).join(', ');
                         let post = '';
                         switch (method.type) {
                             case 'method':
@@ -237,12 +237,12 @@
                         if (args.length > 0) {
                             md += `\n#### Parameters\n`;
                             method.parameters.forEach(a => {
-                                let type = a.type ? a.type : 'any';
-                                let def = a.def ? `= ${a.def} ` : '';
+                                const type = a.type ? a.type : 'any';
+                                const def = a.def ? `= ${a.def} ` : '';
                                 md += `> [tertiary] **${a.name}**:${fixSpecialCharacters(type)} ${fixSpecialCharacters(def)}
 `;
                                 if (a.description) {
-                                    let desk = fixSpecialCharacters(a.description).split(/[\r\n]+/).join('\n>>');
+                                    const desk = fixSpecialCharacters(a.description).split(/[\r\n]+/).join('\n>>');
                                     md += `>>${desk}\n`;
                                 }
                             });
@@ -253,7 +253,7 @@
                                 let [, , type, text] = ex.trim().match(/^(\[([A-Za-z]+)\])?[\s]*(.*)$/s) || [];
                                 text = text ? text : ex;
                                 type = type ? type : 'javascript';
-                                let lines = text.split(/[\r\n]+/);
+                                const lines = text.split(/[\r\n]+/);
                                 let d = '';
                                 if (lines[0].startsWith('//')) {
                                     d = ` - ${webui.escapeCode(lines.shift().substring(2).trim())}`;

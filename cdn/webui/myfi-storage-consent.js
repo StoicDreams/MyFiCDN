@@ -7,11 +7,11 @@
  */
 "use strict"
 {
-    let isDesktopApp = webui._appSettings.isDesktopApp;
-    let appType = webui._appSettings.appType || 'website';
-    let hostType = isDesktopApp ? 'app' : 'browser';
+    const isDesktopApp = webui._appSettings.isDesktopApp;
+    const appType = webui._appSettings.appType || 'website';
+    const hostType = isDesktopApp ? 'app' : 'browser';
     function build_options() {
-        let currentState = isDesktopApp ? '2' : webui.storage.getItem(webui.storage.STORAGE_ACCEPTED_KEY) || '1';
+        const currentState = isDesktopApp ? '2' : webui.storage.getItem(webui.storage.STORAGE_ACCEPTED_KEY) || '1';
         let btnSesTheme = 'warning';
         let btnLocTheme = 'warning';
         switch (currentState) {
@@ -22,7 +22,7 @@
                 btnSesTheme = 'active';
                 break;
         }
-        let options = [
+        const options = [
             {
                 name: 'Long-term Storage (Lowest Security)',
                 theme: btnLocTheme,

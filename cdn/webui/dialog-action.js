@@ -36,7 +36,7 @@
                         t.apiMethod = 'post';
                         break;
                     }
-                    let segments = value.split('|');
+                    const segments = value.split('|');
                     let api = value;
                     if (segments.length > 1 && ['get', 'post', 'put', 'delete', 'patch'].indexOf(segments[0].toLowerCase()) !== -1) {
                         t.apiMethod = segments[0];
@@ -75,7 +75,7 @@
             // were escaped, and reading innerHTML turns those back into braces. Filling again would replace page
             // placeholders that a visitor or an API wrote in a value, so only dialogs outside tables fill them.
             content = t.closest('webui-table') ? `${content}<webui-alert></webui-alert>` : webui.replaceAppData(`${content}<webui-alert></webui-alert>`);
-            let url = t.apiUrl;
+            const url = t.apiUrl;
             webui.dialog({
                 confirm: t.confirm || 'Confirm',
                 cancel: url ? 'Cancel' : null,
@@ -83,7 +83,7 @@
                 title: t.title || 'Action',
                 minWidth: '80%',
                 onconfirm: (data, content) => {
-                    let alert = content.querySelector('webui-alert');
+                    const alert = content.querySelector('webui-alert');
                     // The alert is the last thing in the dialog. Under a long form it is out of sight, where a
                     // failed save looked as if nothing had happened, so it is brought into view.
                     const showError = message => {
@@ -91,9 +91,9 @@
                         if (typeof alert.scrollIntoView === 'function') alert.scrollIntoView({ block: 'nearest' });
                     };
                     return new Promise((resolve) => {
-                        let method = t.apiMethod;
+                        const method = t.apiMethod;
                         if (url) {
-                            let ct = t.contentType || 'application/json';
+                            const ct = t.contentType || 'application/json';
                             let fetchData = null;
                             if (method.toLowerCase() !== 'get') {
                                 if (ct === 'multipart/form-data') {

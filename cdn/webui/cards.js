@@ -11,18 +11,18 @@ webui.define("webui-cards", {
     async buildContentFromSource() {
         const t = this;
         if (!t.src) return;
-        let result = await fetch(t.src);
+        const result = await fetch(t.src);
         if (!result.ok) return;
-        let cards = await result.text();
+        const cards = await result.text();
         t.setCards(cards);
     },
     setCards(json) {
         const t = this;
         t.innerHTML = '';
         try {
-            let cards = typeof json === 'string' ? JSON.parse(json) : json;
+            const cards = typeof json === 'string' ? JSON.parse(json) : json;
             cards.forEach(cd => {
-                let card = webui.create('webui-card');
+                const card = webui.create('webui-card');
                 if (cd.theme) { card.setAttribute('theme', cd.theme); }
                 else if (t.theme) { card.setAttribute('theme', t.theme); }
                 if (cd.name) { card.setAttribute('name', cd.name); }

@@ -54,7 +54,7 @@ webui.define("webui-sideimage", {
         }
         t._imgContainer.appendChild(t._sideImage);
         setTimeout(() => {
-            let r = [];
+            const r = [];
             t.childNodes.forEach(node => {
                 if (node !== t._cWrap && node !== t._imgContainer) {
                     r.push(node);

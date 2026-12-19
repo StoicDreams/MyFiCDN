@@ -18,8 +18,8 @@
             t._button = t.template.querySelector('webui-button');
             t._span = t.template.querySelector('label > span');
             t._input.addEventListener('change', _ => {
-                let files = t._input.files;
-                let list = [];
+                const files = t._input.files;
+                const list = [];
                 if (files.length > 0) {
                     t.classList.add('selected');
                     let remaining = files.length;
@@ -29,14 +29,14 @@
                         t.triggerChange();
                     };
                     for (let index = 0; index < files.length; ++index) {
-                        let file = files[index];
-                        let reader = new FileReader();
+                        const file = files[index];
+                        const reader = new FileReader();
                         reader.onerror = () => {
                             console.error('Failed to read file', file.name, reader.error);
                             fileDone();
                         };
                         reader.onload = function (ev) {
-                            let item = {
+                            const item = {
                                 name: file.name,
                                 type: file.type,
                                 size: file.size,
@@ -127,7 +127,7 @@
         },
         connected() {
             const t = this;
-            let id = webui.uuid();
+            const id = webui.uuid();
             t._label.style.backgroundColor = `var(--color-${(t.theme || 'primary')})`;
             t._label.style.color = `var(--color-${(t.theme || 'primary')}-offset)`;
             t._label.setAttribute('for', id);

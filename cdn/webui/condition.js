@@ -55,7 +55,7 @@
         connected() {
             const t = this;
             t._isConnected = true;
-            let content = [], invalid = [];
+            const content = [], invalid = [];
             t._slotValid.assignedElements().forEach(template => {
                 content.push(template.innerHTML);
             });
@@ -87,7 +87,7 @@
             const t = this;
             if (!t._isConnected) return;
             // The data keys in data-subscribe and data-bind, without any method named after them.
-            let keys = [t.dataset.subscribe, t.dataset.bind].filter(Boolean).join('|').split('|')
+            const keys = [t.dataset.subscribe, t.dataset.bind].filter(Boolean).join('|').split('|')
                 .map(ds => ds.split(':')[0].trim()).filter(Boolean);
             if (!keys.length && !t.dataset.value) {
                 t.showInvalid();
@@ -96,15 +96,15 @@
             let mustEqual = t.dataset.equals;
             let mustContain = t.dataset.contains;
             let notEqual = t.dataset.unequals;
-            let ignoreCase = t.dataset.ignoreCase !== undefined;
+            const ignoreCase = t.dataset.ignoreCase !== undefined;
             if (ignoreCase) {
                 mustEqual = mustEqual?.toLowerCase();
                 mustContain = mustContain?.toLowerCase();
                 notEqual = notEqual?.toLowerCase();
             }
-            let mustMatch = t.dataset.match;
+            const mustMatch = t.dataset.match;
             let isGood = true;
-            let isGeneralCheck = mustEqual === undefined && mustContain === undefined && notEqual === undefined && mustMatch === undefined;
+            const isGeneralCheck = mustEqual === undefined && mustContain === undefined && notEqual === undefined && mustMatch === undefined;
             function checkValue(value) {
                 let vt = `${value}`;
                 if (ignoreCase) {
@@ -140,7 +140,7 @@
             }
             if (keys.length) {
                 keys.forEach(key => {
-                    let val = webui.getData(key);
+                    const val = webui.getData(key);
                     checkValue(val);
                 });
             }

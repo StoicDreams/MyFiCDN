@@ -18,7 +18,7 @@ webui.define('webui-flex', {
     },
     setStyles() {
         const t = this;
-        let a = t.attributes;
+        const a = t.attributes;
         if (!!a.justify) { t.style.justifyContent = `${a.justify.value}`; }
         if (!!a.align) { t.style.alignItems = `${a.align.value}`; }
         if (a.gap && a.gap.value) { t.style.gap = `${t.getDim(t.attributes.gap.value)}`; }

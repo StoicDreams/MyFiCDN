@@ -16,25 +16,25 @@
         preload: 'dialogs input-message alert alerts',
         constructor() {
             const t = this;
-            let extraContent = t.innerHTML;
+            const extraContent = t.innerHTML;
             t._icon = t.template.querySelector('webui-icon');
             t.addEventListener('click', async _ => {
-                let options = {
+                const options = {
                     title: `Give us your Feedback!`,
                     minWidth: '80%'
                 };
-                let postUrl = t.dataset.post;
+                const postUrl = t.dataset.post;
                 if (postUrl) {
                     options.onconfirm = (data, content) => {
                         return new Promise((resolve) => {
-                            let alert = content.querySelector('#alert');
-                            let input = content.querySelector('webui-input-message');
+                            const alert = content.querySelector('#alert');
+                            const input = content.querySelector('webui-input-message');
                             alert.removeAttribute('show');
                             let body = input.value.trim();
                             let ct = 'text/plain';
                             if (t.dataset.jsonName) {
                                 ct = 'application/json';
-                                let o = {};
+                                const o = {};
                                 o[t.dataset.jsonName] = body;
                                 body = JSON.stringify(o);
                             }
@@ -54,7 +54,7 @@
                                     headers: ct ? { 'Content-Type': ct } : {}
                                 })
                                     .then(async result => {
-                                        let body = await result.text();
+                                        const body = await result.text();
                                         if (result.status >= 200 && result.status < 300) {
                                             webui.alert(body, 'success');
                                             resolve(true);
@@ -108,7 +108,7 @@
                 case 'flags':
                     if (typeof value === 'string') {
                         value.split(' ').forEach(flag => {
-                            let fa = flag.split(':');
+                            const fa = flag.split(':');
                             t._icon.setAttribute(fa[0], fa[1] || '');
                         });
                     }

@@ -29,6 +29,7 @@ A link only works when its address is `https` or `http`, has a domain, and has n
 | `setValue(value)` | For `data-subscribe`: text, or `{ text, links, pending }` |
 | `text` | The text shown |
 | `links`, `pending` | The same as the options, as flags |
+| `preview` | One line for a list of posts, such as a feature request board's: inline formatting only, list items start with •, links never work, and bold, italic, or code left open where a long post was cut is tidied away |
 
 Its parts (`text`, `note`) can be styled with `::part()`.
 

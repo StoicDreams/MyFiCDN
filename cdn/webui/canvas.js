@@ -68,7 +68,7 @@
             const t = this;
             if (text === t._textLines) return;
             text = text || '';
-            let lines = text.split(/\r?\n/).map(line => {
+            const lines = text.split(/\r?\n/).map(line => {
                 return { line: line };
             });
             t.setLines(lines);
@@ -77,9 +77,9 @@
             const t = this;
             const div = webui.create('div');
             div.innerHTML = html;
-            let text = div.textContent || div.innerText || '';
+            const text = div.textContent || div.innerText || '';
             if (text === t._textLines) return;
-            let lines = text.split(/\r?\n/).map(line => {
+            const lines = text.split(/\r?\n/).map(line => {
                 return { line: line };
             });
             t.setLines(lines);
@@ -96,7 +96,7 @@
             const maxWidth = t._canvas.width - 50;
             t._wrappedLines = [];
             let lineNumber = 0;
-            for (let lineObj of t._lines) {
+            for (const lineObj of t._lines) {
                 if (!lineObj || lineObj.line === undefined) {
                     t._wrappedLines.push({ text: '', ...lineObj });
                     continue;
@@ -104,8 +104,8 @@
                 if (!lineObj.isFiller) {
                     lineObj.lineNumber = ++lineNumber;
                 }
-                let originalLine = lineObj.line;
-                let currentLine = '';
+                const originalLine = lineObj.line;
+                const currentLine = '';
                 if (originalLine.length > 0) {
                     let remaining = originalLine;
                     while (t._ctx.measureText(remaining).width > maxWidth && remaining.length > 1) {
@@ -139,8 +139,8 @@
             const endLine = Math.min(startLine + t._visibleLines, t._wrappedLines.length);
             const computedStyle = getComputedStyle(t);
             ctx.font = computedStyle.font;
-            let digits = t._lines.length.toString().length;
-            let padLeft = t.lineNumbers ? t._ctx.measureText(webui.repeat('0', digits)).width + 10 : 5;
+            const digits = t._lines.length.toString().length;
+            const padLeft = t.lineNumbers ? t._ctx.measureText(webui.repeat('0', digits)).width + 10 : 5;
             const resolvedColors = {};
             function correctColor(color) {
                 if (!color) return color;
@@ -223,14 +223,14 @@
         onWheel(e) {
             const t = this;
             e.preventDefault();
-            let multi = e.shiftKey && e.ctrlKey ? 4 : e.ctrlKey ? 3 : e.shiftKey ? 2 : 0.2;
+            const multi = e.shiftKey && e.ctrlKey ? 4 : e.ctrlKey ? 3 : e.shiftKey ? 2 : 0.2;
             t.setScroll(t._scrollTop + (e.deltaY * multi));
         },
         checkDimensions() {
             const t = this;
             const rect = t.getBoundingClientRect();
-            let height = Math.floor(rect.height);
-            let width = Math.floor(rect.width);
+            const height = Math.floor(rect.height);
+            const width = Math.floor(rect.width);
             if (t._canvas.width === width && t._canvas.height === height) return;
             t._canvas.width = width;
             t._canvas.height = height;

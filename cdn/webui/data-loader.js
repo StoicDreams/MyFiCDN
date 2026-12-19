@@ -38,7 +38,7 @@
                     console.error('webui-data-loader cannot load data: [auth] is not set with a data key.');
                     return;
                 }
-                let fo = { headers: {} };
+                const fo = { headers: {} };
                 if (src.startsWith('http')) { fo.mode = 'cors'; }
                 if (t.auth) {
                     fo.headers.Authorization = webui.getData(t.auth);
@@ -48,7 +48,7 @@
                     }
                 }
                 try {
-                    let result = await fetch(src, fo);
+                    const result = await fetch(src, fo);
                     if (!result.ok) {
                         console.error('webui-data-loader failed: request returned invalid response', result);
                         return;
@@ -111,9 +111,9 @@
             }
             Object.keys(t.dataset).forEach(key => {
                 if (['subscribe', 'trigger', 'bind', 'default', 'hide', 'state'].includes(key)) return;
-                let apiRoute = t.dataset[key];
+                const apiRoute = t.dataset[key];
                 if (!!apiRoot) {
-                    let src = `${apiRoot}${apiRoute}`;
+                    const src = `${apiRoot}${apiRoute}`;
                     t.processPath(src, key);
                 }
             });

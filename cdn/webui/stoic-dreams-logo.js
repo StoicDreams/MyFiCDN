@@ -38,7 +38,7 @@ webui.define('webui-stoic-dreams-logo', {
             document.head.appendChild(fontStyle);
         }
         t._slot = t.template.querySelector('slot[name=logo]');
-        let tempDiv = webui.create('div');
+        const tempDiv = webui.create('div');
         // The Stoic Dreams logo in its own colors, a tilted ring threaded through spheres, around a large sphere in the
         // site's primary color, with the site's words in front. The art is in the 600 unit space of the original logo
         // (cdn/img/sd/LogoT600.png), scaled into a 150 unit space; the view box keeps only the part the logo covers.
@@ -64,7 +64,7 @@ webui.define('webui-stoic-dreams-logo', {
     },
     render() {
         const t = this;
-        let title = t.title || `${(`${t.text || ''} ${t.text2 || ''}`.trim())} Logo`;
+        const title = t.title || `${(`${t.text || ''} ${t.text2 || ''}`.trim())} Logo`;
         t.svg.setAttribute('title', title);
         // An svg is named by role and label, not its title attribute, which only shows as a tooltip.
         t.svg.setAttribute('role', 'img');

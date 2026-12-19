@@ -109,7 +109,7 @@ Stroke line joins: miter|round|bevel
             const t = this;
             switch (property) {
                 case 'count':
-                    let num = parseInt(value) || 0;
+                    const num = parseInt(value) || 0;
                     if (num > 0) {
                         t._countSlot.innerHTML = num.toLocaleString();
                     } else {
@@ -203,14 +203,14 @@ Stroke line joins: miter|round|bevel
                     break;
                 case 'icon':
                     if (!value) return;
-                    let idata = value.split('|');
-                    let [icon, shape] = splitShape(idata.shift());
+                    const idata = value.split('|');
+                    const [icon, shape] = splitShape(idata.shift());
                     if (shape) idata.unshift(`shape:${shape}`);
                     // Flags the last piped value added are removed when this one leaves them out, so icon="bell|fill"
                     // followed by icon="bell" is no longer filled. Attributes set directly on the element are kept.
                     const piped = new Set();
                     idata.forEach(flag => {
-                        let av = flag.split(':');
+                        const av = flag.split(':');
                         if (av[0].startsWith('-')) {
                             t.removeAttribute(av[0].substring(1));
                         } else {
@@ -320,20 +320,20 @@ Stroke line joins: miter|round|bevel
             if (!iconDef || typeof iconDef !== 'string') return;
             t._svg.classList.remove('emoji');
             t._definition = iconDef;
-            let defs = iconDef.split('\n');
+            const defs = iconDef.split('\n');
             defs.shift();
             let instance = 0;
             defs.forEach(icoDef => {
                 if (!icoDef) return;
-                let segments = icoDef.split('|');
-                let key = `_i${++instance}`;
-                let path = t[key];
+                const segments = icoDef.split('|');
+                const key = `_i${++instance}`;
+                const path = t[key];
                 if (!path) return;
                 t.setPathRule(path, segments.join('|'));
             });
             while (instance < pathCount) {
-                let key = `_i${++instance}`;
-                let path = t[key];
+                const key = `_i${++instance}`;
+                const path = t[key];
                 t.setPathRule(path, '');
             }
         },
@@ -385,7 +385,7 @@ Stroke line joins: miter|round|bevel
         clearPaths() {
             const t = this;
             for (let instance = 1; instance <= pathCount; ++instance) {
-                let key = `_i${instance}`;
+                const key = `_i${instance}`;
                 t[key].setAttribute('d', defUnused);
                 t[key].classList.add('unused');
             }

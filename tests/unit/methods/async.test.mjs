@@ -119,6 +119,16 @@ test('webui.eventSoloProcess wraps a handler with the same lock', async ({ page 
         return runs;
     })).toBe(1);
 });
+test('webui.wait rejects when its condition throws, rather than waiting forever', async ({ page }) => {
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 60 * 60 * 1000);
+    const outcome = page.evaluate(() => {
+        let checks = 0;
+        return webui.wait(() => { if (++checks > 1) throw new Error('check failed'); return false; }).then(() => 'resolved', ex => ex.message);
+    });
+    await page.clock.runFor(100);
+    expect(await outcome).toBe('check failed');
+});
 test('webui.wait waits for time or a condition', async ({ page }) => {
     // The test moves the clock, so nothing here waits for, or measures, real time.
     await page.clock.install();

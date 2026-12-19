@@ -19,7 +19,7 @@
             const t = this;
             // A resize can arrive before setupComponent has built the grid.
             if (!t._inputs) return;
-            let cols = t.clientWidth > 1200 ? '2fr 1fr' : '1fr';
+            const cols = t.clientWidth > 1200 ? '2fr 1fr' : '1fr';
             if (t._inputs.getAttribute('columns') !== cols) {
                 t._inputs.setAttribute('columns', cols);
             }
@@ -29,12 +29,12 @@
             t.style.display = 'flex';
             t.style.flexDirection = 'column';
             t.style.flexGap = 'var(--padding)';
-            let shadeOptions = JSON.stringify([
+            const shadeOptions = JSON.stringify([
                 { value: '', display: 'Regular' },
                 { value: 'bi', display: 'Bi' },
                 { value: 'tri', display: 'Tri' }
             ]);
-            let lineShades = ['', '', '', '', '', '', '', ''];
+            const lineShades = ['', '', '', '', '', '', '', ''];
             const colorOptions = JSON.stringify([
                 { value: '', display: 'None' },
                 { value: 'black', display: 'Black' },
@@ -51,7 +51,7 @@
                 { value: 'button', display: 'Button' },
                 { value: 'action', display: 'Action' }
             ]);
-            let shapeOptions = JSON.stringify([
+            const shapeOptions = JSON.stringify([
                 { value: '', display: 'Square' },
                 { value: 'badge', display: 'Badge' },
                 { value: 'book', display: 'Book' },
@@ -79,17 +79,17 @@
             t._topGrid.appendChild(t._rightGrid);
             t._iconOptions = webui.create('webui-flex', { name: 'icon-options', justify: 'center' });
             t.appendChild(t._iconOptions);
-            let inputsColumn = webui.create('webui.flex', { column: '' });
+            const inputsColumn = webui.create('webui.flex', { column: '' });
             inputsColumn.appendChild(webui.create('h6', { html: `<strong>Movement Modifiers</strong>` }));
             inputsColumn.appendChild(webui.create('p', { class: "pl-4", html: `<strong>CTRL</strong> Precision Movement` }));
             inputsColumn.appendChild(webui.create('p', { class: "pl-4", html: `<strong>SHIFT</strong> Move Pair` }));
             t._iconFlags = webui.create('webui-flex', { name: 'icon-options', justify: 'flex-start', align: 'center', wrap: true, gap: 5, html: `<h6 class="f1">Flags:</h6>` });
             inputsColumn.appendChild(t._iconFlags);
             function setupDropdown(label, attr, options) {
-                let dd = webui.create('webui-dropdown', { label: label, options: options });
+                const dd = webui.create('webui-dropdown', { label: label, options: options });
                 inputsColumn.appendChild(dd);
                 dd.addEventListener('change', _ => {
-                    let value = dd.value;
+                    const value = dd.value;
                     icons.forEach(icon => {
                         if (!value) {
                             icon.removeAttribute(attr);
@@ -120,10 +120,10 @@
                 { value: 'thick', display: 'Thick' }
             ]));
             setupDropdown('Shade', 'shade', shadeOptions);
-            let rotate = webui.create('webui-input-range', { label: 'Rotation', min: 0, max: 355, step: 5 });
+            const rotate = webui.create('webui-input-range', { label: 'Rotation', min: 0, max: 355, step: 5 });
             inputsColumn.appendChild(rotate);
             rotate.addEventListener('input', _ => {
-                let value = rotate.value;
+                const value = rotate.value;
                 icons.forEach(icon => {
                     if (value > 0) {
                         icon.setAttribute('rotate', value);
@@ -153,17 +153,17 @@
             t._inputFull = webui.create('webui-input-message', { 'label': `Definition`, value: 'WEBUI-ICON-DEF\n', placeholder: "WEBUI-ICON-NAME" });
             inputsColumn.appendChild(t._inputFull);
             t._inputPath = webui.create('webui-input-message', { 'label': `Line Definition`, value: '', placeholder: "" });
-            let pathOptions = [];
+            const pathOptions = [];
             for (let p = 1; p <= 8; ++p) {
                 pathOptions.push({ value: `${p}` });
             }
             t._selectPath = webui.create('webui-dropdown', { label: 'Select Path to Edit', options: JSON.stringify(pathOptions) });
             inputsColumn.appendChild(t._selectPath);
             t._selectPath.addEventListener('change', _ => {
-                let changeTo = t._selectPath.value;
+                const changeTo = t._selectPath.value;
                 t._modPath = t._selectPath.value;
-                let lines = checkForValidInput(true);
-                let pathCount = lines.length - 1;
+                const lines = checkForValidInput(true);
+                const pathCount = lines.length - 1;
                 if (changeTo > pathCount) {
                     if (pathCount >= 8) {
                         t._modPath = pathCount;
@@ -186,14 +186,14 @@
             });
             inputsColumn.appendChild(t._inputDefShade);
             inputsColumn.appendChild(t._inputPath);
-            let bgScale = webui.create('webui-input-range', { label: 'Background Scale', value: '100', min: 25, max: 200, step: 1 });
+            const bgScale = webui.create('webui-input-range', { label: 'Background Scale', value: '100', min: 25, max: 200, step: 1 });
             inputsColumn.appendChild(bgScale);
             bgScale.addEventListener('input', _ => {
-                let value = parseInt(bgScale.value);
+                const value = parseInt(bgScale.value);
                 t._backingHTML.style.width = `${value}%`;
                 t._backingHTML.style.height = `${value}%`;
                 if (value !== 0) {
-                    let offset = (100 - value) / 2;
+                    const offset = (100 - value) / 2;
                     t._backingHTML.style.top = `${offset}%`;
                     t._backingHTML.style.left = `${offset}%`;
                 } else {
@@ -205,7 +205,7 @@
             inputsColumn.appendChild(t._backingInput);
             t._backingInput.addEventListener('input', _ => {
                 t._backingHTML.innerHTML = t._backingInput.value;
-                let svg = t._backingHTML.querySelector('svg');
+                const svg = t._backingHTML.querySelector('svg');
                 if (svg) {
                     svg.setAttribute('width', '100%');
                     svg.setAttribute('height', '100%');
@@ -214,7 +214,7 @@
                     }
                     return;
                 }
-                let img = t._backingHTML.querySelector('img');
+                const img = t._backingHTML.querySelector('img');
                 if (img) {
                     img.setAttribute('width', '100%');
                     img.setAttribute('height', '100%');
@@ -239,21 +239,21 @@
                 { x: 0, y: 0, qx: 0, qy: 0 }
             ];
             t._buildDef = function () {
-                let d = [];
+                const d = [];
                 d.push(`M${pathCoords[0].x} ${pathCoords[0].y}`);
                 for (let path = 1; path < pathCoords.length; ++path) {
                     d.push(`Q${pathCoords[path].qx} ${pathCoords[path].qy} ${pathCoords[path].x} ${pathCoords[path].y}`);
                 }
-                let ds = d.join('') + 'z';
+                const ds = d.join('') + 'z';
                 if (t._previewPath.getAttribute('d') !== ds) {
                     t._previewPath.setAttribute('d', ds);
                 }
                 if (t._inputPath.value !== ds) {
                     t._inputPath.value = ds;
                 }
-                let lines = checkForValidInput();
+                const lines = checkForValidInput();
                 lines[t._modPath] = lineShades[t._modPath - 1] ? `${lineShades[t._modPath - 1]}|${ds}` : ds;
-                let fullDef = lines.join('\n');
+                const fullDef = lines.join('\n');
                 if (fullDef !== t._inputFull.value) {
                     t._inputFull.value = fullDef;
                     setPreview();
@@ -301,10 +301,10 @@
                 }
             }
             function processMove(ev) {
-                let x = ev.pageX;
-                let y = ev.pageY;
-                let mx = x - moving._moveOX;
-                let my = y - moving._moveOY;
+                const x = ev.pageX;
+                const y = ev.pageY;
+                const mx = x - moving._moveOX;
+                const my = y - moving._moveOY;
                 stepAlt = ev.ctrlKey;
                 if (moving._isQuad) {
                     moving._myData.qx = applySnapping(moving._dataOX + pxToPath(mx));
@@ -344,7 +344,7 @@
                 return false;
             });
             function setupGrabberEvents(grabber, dataIndex, isQuad, pairGrabber) {
-                let data = pathCoords[dataIndex];
+                const data = pathCoords[dataIndex];
                 grabber._myData = data;
                 grabber._isQuad = !!isQuad;
                 grabber.addEventListener('mouseup', ev => {
@@ -373,7 +373,7 @@
                     } else if (ev.shiftKey) {
                         let index = 1;
                         grabbers.slice(1).forEach(pairSet => {
-                            let data = pathCoords[index++];
+                            const data = pathCoords[index++];
                             [pairSet.main, pairSet.quad].forEach(paired => {
                                 paired._dataOX = paired._isQuad ? data.qx : data.x;
                                 paired._dataOY = paired._isQuad ? data.qy : data.y;
@@ -392,7 +392,7 @@
                 });
             }
             function buildIconDef() {
-                let builder = [];
+                const builder = [];
                 let index = 0;
                 pathCoords.forEach(coord => {
                     if (index++ === 0) {
@@ -401,11 +401,11 @@
                         builder.push(`${coord.qx} ${coord.qy} ${coord.x} ${coord.y}`);
                     }
                 });
-                let value = `M${builder.join('Q')}z`;
+                const value = `M${builder.join('Q')}z`;
                 t._inputPath.value = value;
                 t._buildDef();
             }
-            let grabbers = [];
+            const grabbers = [];
             grabbers.push({
                 main: webui.create('a', { style: getGrabStyle('purple', 100) }),
                 quads: []
@@ -428,8 +428,8 @@
                 return (p + 100) * 0.5;
             }
             function pxToPath(px) {
-                let size = t._svgPreview.clientWidth;
-                let ratio = 200 / size;
+                const size = t._svgPreview.clientWidth;
+                const ratio = 200 / size;
                 return Math.round(px * ratio);
             }
             function relToPath(r) {
@@ -446,13 +446,13 @@
                 }
             }
             function getCoord(subdef) {
-                let c = { x: 0, y: 0, qx: 0, qy: 0 };
+                const c = { x: 0, y: 0, qx: 0, qy: 0 };
                 let s = '';
                 let index = 0;
                 let isM = false;
                 if (!subdef) return c;
                 function setValue() {
-                    let val = parseFloat(s);
+                    const val = parseFloat(s);
                     s = '';
                     if (++index === 1) {
                         if (isM) {
@@ -503,21 +503,21 @@
                 return c;
             }
             function setPathDefinition(definition, lineNumber) {
-                let lineSegments = definition.split('|');
-                let shade = lineSegments.length > 1 ? lineSegments.shift().trim() : '';
+                const lineSegments = definition.split('|');
+                const shade = lineSegments.length > 1 ? lineSegments.shift().trim() : '';
                 lineShades[lineNumber - 1] = shade;
                 t._inputDefShade.value = shade;
-                let segments = lineSegments.pop().trim().split('Q');
-                let main = getCoord(segments.shift());
+                const segments = lineSegments.pop().trim().split('Q');
+                const main = getCoord(segments.shift());
                 pathCoords[0].x = main.x;
                 pathCoords[0].y = main.y;
                 let index = 1;
                 while (segments.length > 0) {
-                    let coord = segments.shift();
+                    const coord = segments.shift();
                     if (!coord) continue;
                     if (index >= pathCoords.length) break;
-                    let quad = getCoord(coord);
-                    let i = index++;
+                    const quad = getCoord(coord);
+                    const i = index++;
                     pathCoords[i].x = quad.x;
                     pathCoords[i].y = quad.y;
                     pathCoords[i].qx = quad.qx;
@@ -527,12 +527,12 @@
             }
             let defName = 'WEBUI-ICON-NAME';
             function setPreview() {
-                let definition = t._inputFull.value;
+                const definition = t._inputFull.value;
                 if (!definition) return;
-                let snapShot = `${t._modPath}|${definition}`;
+                const snapShot = `${t._modPath}|${definition}`;
                 if (snapShot === lastDrawn) return;
                 lastDrawn = snapShot;
-                let lines = definition.split('\n');
+                const lines = definition.split('\n');
                 if (lines.length === 0) return;
                 if (lines[0].startsWith('WEBUI-ICON-')) {
                     defName = lines.shift();
@@ -541,7 +541,7 @@
                     t._modPath = lines.length;
                     t._selectPath.value = t._modPath;
                 }
-                let i = t._modPath - 1;
+                const i = t._modPath - 1;
                 if (lines[i]) {
                     setPathDefinition(lines[i], i + 1);
                 }
@@ -550,7 +550,7 @@
                 });
                 setGrabPositions();
             }
-            let icons = [];
+            const icons = [];
             icons.push(t._iconPreview);
             [{ l: 'Regular', d: {} },
             { l: 'Thin', d: { stroke: 'thin' } },
@@ -558,15 +558,15 @@
             { l: 'Duo-Tone', d: { shade: 'duo' } },
             { l: 'Tri-Tone', d: { shade: 'tri' } },
             { l: 'Inverted', d: { inverted: '' } }].forEach(def => {
-                let attributes = def.d;
+                const attributes = def.d;
                 attributes.width = '100px';
                 attributes.class = 'my-1';
-                let iconLeft = webui.create('webui-icon', attributes);
-                let iconRight = webui.create('webui-icon', attributes);
+                const iconLeft = webui.create('webui-icon', attributes);
+                const iconRight = webui.create('webui-icon', attributes);
                 icons.push(iconLeft);
                 icons.push(iconRight);
-                let left = webui.create('webui-flex', { column: '1' });
-                let right = webui.create('webui-flex', { column: '1' });
+                const left = webui.create('webui-flex', { column: '1' });
+                const right = webui.create('webui-flex', { column: '1' });
                 t._leftGrid.appendChild(left);
                 left.appendChild(iconLeft);
                 left.appendChild(webui.create('label', { text: def.l, class: 'text-center' }));
@@ -579,7 +579,7 @@
 
             }
             function checkForValidInput(skipPathUpdate) {
-                let values = t._inputFull.value.split('\n');
+                const values = t._inputFull.value.split('\n');
                 if (values.length === 0) {
                     values.push('WEBUI-ICON-DEF');
                 }
@@ -599,16 +599,16 @@
                 return values;
             }
             t._inputFull.addEventListener('input', _ => {
-                let values = checkForValidInput();
-                let path = values[t._modPath];
+                const values = checkForValidInput();
+                const path = values[t._modPath];
                 if (t._inputPath.value !== path) {
                     t._inputPath.value = path;
                 }
                 setPreview();
             });
             t._inputPath.addEventListener('input', _ => {
-                let values = checkForValidInput();
-                let value = values.join('\n');
+                const values = checkForValidInput();
+                const value = values.join('\n');
                 if (t._inputFull.value !== value) {
                     t._inputFull.value = value;
                 }
@@ -638,17 +638,17 @@
         async loadIcons() {
             const t = this;
             try {
-                let result = await fetch(`${srcRoot}all.json`);
+                const result = await fetch(`${srcRoot}all.json`);
                 if (!result.ok) return;
-                let icons = await result.json();
+                const icons = await result.json();
                 let isFirst = true;
                 icons.forEach(data => {
-                    let icon = data.name;
-                    let container = webui.create('button', { type: 'button', style: 'flex-direction:column;' });
+                    const icon = data.name;
+                    const container = webui.create('button', { type: 'button', style: 'flex-direction:column;' });
                     t._bottomGrid.appendChild(container);
-                    let el = webui.create('webui-icon', { icon: `${icon}|fill|shade:tri|theme:white`, width: '32' });
+                    const el = webui.create('webui-icon', { icon: `${icon}|fill|shade:tri|theme:white`, width: '32' });
                     container.appendChild(el);
-                    let label = webui.create('span', { text: icon });
+                    const label = webui.create('span', { text: icon });
                     container.appendChild(label);
                     container.addEventListener('click', _ => {
                         t.editIcon(el);

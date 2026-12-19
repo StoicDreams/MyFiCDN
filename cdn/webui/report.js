@@ -16,7 +16,7 @@
     function getReportHtml(report) {
         const data = report.data || [];
         const phtml = pagination.replace(/\[id\]/g, report._id).replace('data-subscribe', `data-subscribe="pag-${report._id}-index:setValue|pag-${report._id}-report:setData"`);
-        let columns = report.appendColumns ? `${report.columns};${report.appendColumns}` : report.columns;
+        const columns = report.appendColumns ? `${report.columns};${report.appendColumns}` : report.columns;
         let chtml = tableContent.replace(/\[id\]/g, report._id).replace('[innerhtml]', report._tableActions).replace('[columns]', columns);
         if (!report.bordered) {
             chtml = chtml.replace('bordered ', '');
@@ -109,7 +109,7 @@
                 t.appendChild(createError('Report is missing api'));
                 return;
             }
-            let request = {
+            const request = {
                 perPage: t.perPage,
                 page: t.page,
                 sortColumn: t.sortColumn,
@@ -118,12 +118,12 @@
             const filterValues = {};
             if (t.filters) {
                 t.filters.split(';').forEach(filter => {
-                    let data = webui.getData(filter);
+                    const data = webui.getData(filter);
                     if (data === undefined) return;
                     if (typeof data === 'object') {
                         Object.assign(filterValues, data);
                     } else {
-                        let key = filter.split('.').pop();
+                        const key = filter.split('.').pop();
                         filterValues[key] = data;
                     }
                 });
@@ -153,7 +153,7 @@
                 });
                 return;
             }
-            let json = JSON.stringify(request);
+            const json = JSON.stringify(request);
             if (!refresh && t._req === json) return;
             if (refresh) {
                 t._req = undefined;
@@ -232,7 +232,7 @@
             t.loadData();
             t._table = t.querySelector('webui-table');
             t._pag = t.querySelectorAll('webui-pagination');
-            let ds = [];
+            const ds = [];
             ds.push(`pag-${t._id}-index:setPage`);
             if (t.filters) {
                 t.filters.split(';').forEach(filter => ds.push(`${filter}:loadData`));
@@ -247,8 +247,8 @@
                 t._table.setAttribute('current-sort', t.sortColumn);
                 t._table.setAttribute('current-sort-dir', t.sortOrder);
                 t._table.addEventListener('update-sort', ev => {
-                    let sort = ev.target?.currentSort;
-                    let sortDir = ev.target?.currentSortDir;
+                    const sort = ev.target?.currentSort;
+                    const sortDir = ev.target?.currentSortDir;
                     if (!sort || !sortDir) return;
                     t.sortColumn = sort;
                     t.sortOrder = sortDir;

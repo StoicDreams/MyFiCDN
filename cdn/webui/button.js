@@ -62,8 +62,8 @@ webui.define("webui-button", {
             }
             if (t.dataset.transfer) {
                 t.dataset.transfer.split('|').forEach(ft => {
-                    let fts = ft.split(':');
-                    let data = webui.getData(fts[0]);
+                    const fts = ft.split(':');
+                    const data = webui.getData(fts[0]);
                     if (fts.length === 2) {
                         webui.setData(fts[1], data);
                         return;
@@ -77,9 +77,9 @@ webui.define("webui-button", {
                 });
             }
             if (t.dataset.removeItem) {
-                let ds = t.dataset.removeItem.split(':');
+                const ds = t.dataset.removeItem.split(':');
                 if (ds.length === 2) {
-                    let data = webui.getData(ds[0]);
+                    const data = webui.getData(ds[0]);
                     if (data === undefined || data === null) return;
                     if (typeof data.splice === 'function') {
                         data.splice(ds[1], 1);
@@ -117,7 +117,7 @@ webui.define("webui-button", {
                 {
                     t.querySelectorAll('[slot="start-icon"]').forEach(n => n.remove());
                     if (!t.startIcon) break;
-                    let ico = webui.create('webui-icon');
+                    const ico = webui.create('webui-icon');
                     ico.setAttribute('slot', 'start-icon');
                     ico.setAttribute('icon', t.startIcon);
                     if (t.startIconClass) {
@@ -132,7 +132,7 @@ webui.define("webui-button", {
                 {
                     t.querySelectorAll('[slot="end-icon"]').forEach(n => n.remove());
                     if (!t.endIcon) break;
-                    let ico = webui.create('webui-icon');
+                    const ico = webui.create('webui-icon');
                     ico.setAttribute('slot', 'end-icon');
                     ico.setAttribute('icon', t.endIcon);
                     if (t.endIconClass) {

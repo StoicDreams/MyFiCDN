@@ -38,8 +38,8 @@
                 t.showInvalid();
                 return;
             }
-            let role = parseInt(t.role);
-            let userRole = parseInt(t.userRole);
+            const role = parseInt(t.role);
+            const userRole = parseInt(t.userRole);
             if (role === 0) {
                 if (userRole === 0) {
                     t.showValid();
@@ -59,7 +59,7 @@
             if (t._showing === 'content') return;
             t._showing = 'content';
             webui.removeChildren(t, ch => !ch.hasAttribute || !ch.hasAttribute('slot'));
-            let html = webui.getHtmlFromTemplate(t._slotValid);
+            const html = webui.getHtmlFromTemplate(t._slotValid);
             webui.transferChildren(webui.create('div', { html: html }), t);
         },
         showInvalid() {
@@ -67,7 +67,7 @@
             if (t._showing === 'invalid') return;
             t._showing = 'invalid';
             webui.removeChildren(t, ch => !ch.hasAttribute || !ch.hasAttribute('slot'));
-            let html = webui.getHtmlFromTemplate(t._slotInvalid);
+            const html = webui.getHtmlFromTemplate(t._slotInvalid);
             webui.transferChildren(webui.create('div', { html: html }), t);
         },
         shadowTemplate: `

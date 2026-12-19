@@ -18,13 +18,13 @@
             default:
                 if (data === null) return data;
                 if (data.forEach && typeof data.forEach === 'function') {
-                    let ret = [];
+                    const ret = [];
                     data.forEach(item => {
                         ret.push(condense(item, maxLength));
                     });
                     return ret;
                 }
-                let ret = {};
+                const ret = {};
                 Object.keys(data).forEach(key => {
                     ret[key] = condense(data[key], maxLength);
                 });
@@ -37,7 +37,7 @@
             if (typeof json !== 'string') {
                 json = JSON.stringify(json);
             }
-            let data = JSON.parse(json);
+            const data = JSON.parse(json);
             return condense(data, maxLength);
         } catch (ex) {
             console.error('Invalid data to condense', ex);

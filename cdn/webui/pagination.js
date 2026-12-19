@@ -67,7 +67,7 @@
                 t.setValue(t.pageCount);
             });
             t._input.addEventListener('input', _ => {
-                let page = parseInt(t._input.value) || t.page;
+                const page = parseInt(t._input.value) || t.page;
                 if (page !== t.page) {
                     t.setValue(page);
                     if (t._input.value !== t.page) {
@@ -130,7 +130,7 @@
             const t = this;
             switch (property) {
                 case 'perPage':
-                    let num = parseInt(value);
+                    const num = parseInt(value);
                     if (`${num}` === value) {
                         t.perPage = num;
                     }
@@ -215,7 +215,7 @@
             t.updatePerPage();
             let data = '';
             if (t._slot.assignedElements().length) {
-                let ch = [];
+                const ch = [];
                 t._slot.assignedElements().forEach(node => {
                     ch.push(node.innerText);
                 });
@@ -223,10 +223,10 @@
                 t.setData(data);
             }
 
-            let ds = [t.dataset.subscribe, t.dataset.bind].filter(Boolean).join('|');
+            const ds = [t.dataset.subscribe, t.dataset.bind].filter(Boolean).join('|');
             if (!ds) return;
             ds.split('|').forEach(ds => {
-                let kt = ds.split(':').map(part => part.trim());
+                const kt = ds.split(':').map(part => part.trim());
                 if (kt.length !== 2) return;
                 if (kt[1] === 'setData') {
                     let attempts = 0;
@@ -282,7 +282,7 @@
                 const bound = [t.dataset.subscribe, t.dataset.bind].filter(Boolean).join('|');
                 if (bound) {
                     bound.split('|').forEach(ds => {
-                        let dk = ds.split(':').map(part => part.trim());
+                        const dk = ds.split(':').map(part => part.trim());
                         if (dk.length === 1) return;
                         if (dk[1] === 'setValue') {
                             webui.setData(dk[0], t.page);
@@ -310,12 +310,12 @@
                 } else {
                     t._btnLast.removeAttribute('disabled');
                 }
-                let cw = `${t.page}`.length + 5;
+                const cw = `${t.page}`.length + 5;
                 t._input.style.width = `${cw}ch`;
                 t._pages.querySelectorAll('webui-button').forEach(b => b.remove());
                 if (!t.hidePages && t.maxPages !== 0) {
-                    let mp = t.maxPages === undefined ? 10 : Math.abs(t.maxPages);
-                    let pl = Math.floor(mp / 2);
+                    const mp = t.maxPages === undefined ? 10 : Math.abs(t.maxPages);
+                    const pl = Math.floor(mp / 2);
                     let ps = t.page - pl;
                     if (ps < 1) {
                         ps = 1;
@@ -330,8 +330,8 @@
                     for (let pn = ps; pn <= pr; ++pn) {
                         if (pn === t.page) {
                         } else {
-                            let pageNumber = pn;
-                            let page = webui.create('webui-button', { html: `${pageNumber}`, 'aria-label': `Page ${pageNumber}` });
+                            const pageNumber = pn;
+                            const page = webui.create('webui-button', { html: `${pageNumber}`, 'aria-label': `Page ${pageNumber}` });
                             page.addEventListener('click', _ => {
                                 t.setValue(pageNumber);
                             });

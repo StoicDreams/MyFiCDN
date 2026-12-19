@@ -177,7 +177,7 @@
             const at = findWord(lower, term, 0);
             if (at !== -1 && (first === -1 || at < first)) first = at;
         });
-        let start = first > snippetLength / 3 ? text.lastIndexOf(' ', first - snippetLength / 3) + 1 : 0;
+        const start = first > snippetLength / 3 ? text.lastIndexOf(' ', first - snippetLength / 3) + 1 : 0;
         let end = Math.min(text.length, start + snippetLength);
         if (end < text.length) {
             const space = text.lastIndexOf(' ', end);

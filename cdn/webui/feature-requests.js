@@ -15,7 +15,119 @@
     const LIMITS = { title: 120, body: 5000, comment: 3000, reason: 500 };
     const HELP = 'You can use **bold**, *italic*, `code`, lists, and > quotes. HTML is shown as typed. Links work once the team has reviewed them.';
 
-    const isLocal = () => ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) || location.hostname.endsWith('.localhost');
+    /**
+     * A board kept in memory, shown on a local or IP address, where My Fidelity never answers (it serves a board
+     * only to its company's domains). It takes the same calls and gives the same answers, so every view can be
+     * previewed. Nothing is saved: a reload starts it again.
+     */
+    function previewBoard() {
+        const ago = minutes => new Date(Date.now() - minutes * 60000).toISOString();
+        const request = (number, title, status, votes, minutes, body, more) => Object.assign({
+            number, title, status, votes, voted: false, mine: false, hidden: false, edited: false, linksApproved: true, created: ago(minutes), body,
+        }, more);
+        const comment = (id, body, minutes, more) => Object.assign({ id, body, team: false, mine: false, hidden: false, edited: false, linksApproved: true, created: ago(minutes) }, more);
+        const requests = [
+            request(1, 'Dark mode', 'planned', 42, 60 * 24 * 30, 'A dark theme would be **much easier** on the eyes at night.\n\n- Follow the system setting\n- Or let me pick one', { response: { id: 100, body: 'Planned for the next release. Thank you all for the votes!', team: true, linksApproved: true } }),
+            request(2, 'Export my data to CSV', 'in_progress', 27, 60 * 24 * 12, 'I keep my records in a spreadsheet too, so an *Export* button would save me copying each row by hand.'),
+            request(3, 'Keyboard shortcuts', 'open', 15, 60 * 24 * 5, 'Shortcuts for the actions I use most, such as `Ctrl+K` to search.'),
+            request(4, 'A mobile app', 'open', 9, 60 * 24 * 2, 'Something like https://example.com/app would be great on my phone.', { linksApproved: false }),
+            request(5, 'Two-factor sign-in', 'done', 31, 60 * 24 * 60, 'An extra step when signing in, to keep accounts safe.', { response: { id: 101, body: 'Done! Turn it on from your account settings.', team: true, linksApproved: true } }),
+            request(6, 'Night theme', 'merged', 2, 60 * 24 * 20, 'A darker look for the evening.', { mergedInto: 1 }),
+            request(7, 'Sign in with a passkey', 'declined', 4, 60 * 24 * 40, 'Passkeys instead of passwords.', { response: { id: 102, body: 'Not for now: our sign-in provider does not offer them yet.', team: true, linksApproved: true } }),
+            request(8, 'Show the time beside each date', 'open', 1, 5, 'My own request, posted a few minutes ago, so its **Edit** and **Delete** buttons show.', { mine: true, voted: true }),
+        ];
+        const comments = {
+            1: [
+                comment(1, 'Yes please! My eyes would thank you.', 60 * 24 * 20),
+                comment(2, 'Thanks for the update, looking forward to it.', 60 * 24 * 3, { team: true }),
+                comment(3, 'My own comment, which I can still edit.', 3, { mine: true }),
+            ],
+            2: [comment(4, 'Excel files would be welcome too.', 60 * 24 * 6)],
+        };
+        let nextNumber = requests.length + 1;
+        let nextComment = 1000;
+        const find = number => requests.find(r => r.number === parseInt(number, 10));
+        const ok = json => ({ status: 200, json, message: '' });
+        const fail = (status, message) => ({ status, json: null, message });
+        const page = (items, data) => {
+            const perPage = Math.max(1, parseInt(data.perPage, 10) || 20);
+            const pageCount = Math.max(1, Math.ceil(items.length / perPage));
+            const current = Math.min(Math.max(1, parseInt(data.page, 10) || 1), pageCount);
+            return ok({ page: current, pageCount, perPage, total: items.length, items: items.slice((current - 1) * perPage, current * perPage) });
+        };
+        const ORDER = {
+            top: (a, b) => b.votes - a.votes || b.number - a.number,
+            new: (a, b) => b.number - a.number,
+            updated: (a, b) => new Date(b.updated || b.created) - new Date(a.updated || a.created),
+            oldest: (a, b) => a.number - b.number,
+        };
+        const summary = ({ body, response, ...item }) => Object.assign(item, { excerpt: body.length > 200 ? `${body.slice(0, 200)}…` : body, comments: (comments[item.number] || []).length });
+        return {
+            answer(path, data, method) {
+                const [name, search] = path.split('?');
+                data = Object.assign(Object.fromEntries(new URLSearchParams(search || '')), data || {});
+                const signedIn = webui.isSignedIn;
+                const item = find(data.number);
+                const post = item && Number(data.commentId) ? (comments[item.number] || []).find(c => c.id === Number(data.commentId)) : item;
+                const needsSignIn = ['vote', 'create', 'comment', 'post', 'report'].includes(name);
+                if (needsSignIn && !signedIn) return fail(401, 'Please sign in first.');
+                switch (`${method || 'POST'} ${name}`.toUpperCase()) {
+                    case 'GET BOARD':
+                        return ok({ name: 'Feature requests (preview)', description: 'Sample requests to preview this board. Changes last until the page reloads.', open: true, signedIn, banned: false });
+                    case 'POST LIST': {
+                        const q = `${data.search || ''}`.toLowerCase();
+                        const status = data.status || 'active';
+                        const items = requests
+                            .filter(r => r.status !== 'merged' || status === 'all' || status === 'merged')
+                            .filter(r => status === 'all' || (status === 'active' ? ['open', 'planned', 'in_progress'].includes(r.status) : r.status === status))
+                            .filter(r => !q || `${r.title} ${r.body}`.toLowerCase().includes(q))
+                            .sort(ORDER[data.sort] || ORDER.top);
+                        return page(items.map(summary), data);
+                    }
+                    case 'GET ITEM':
+                        return item ? ok(Object.assign({}, item, { response: item.response && Object.assign({}, item.response) })) : fail(404, 'This request was not found.');
+                    case 'POST COMMENTS':
+                        return item ? page(comments[item.number] || [], data) : fail(404, 'This request was not found.');
+                    case 'POST VOTE': {
+                        if (!item) return fail(404, 'This request was not found.');
+                        const vote = data.vote === 'true';
+                        if (vote !== item.voted) item.votes += vote ? 1 : -1;
+                        item.voted = vote;
+                        return ok({ voted: item.voted, votes: item.votes });
+                    }
+                    case 'POST CREATE': {
+                        const title = `${data.title || ''}`.trim();
+                        if (!title) return fail(400, 'A title is required.');
+                        const added = request(nextNumber++, title.slice(0, LIMITS.title), 'open', 1, 0, `${data.body || ''}`.slice(0, LIMITS.body), { mine: true, voted: true });
+                        requests.push(added);
+                        return ok({ number: added.number, linksApproved: true });
+                    }
+                    case 'POST COMMENT': {
+                        if (!item) return fail(404, 'This request was not found.');
+                        const body = `${data.body || ''}`.trim();
+                        if (!body) return fail(400, 'Write a comment first.');
+                        (comments[item.number] = comments[item.number] || []).push(comment(nextComment++, body.slice(0, LIMITS.comment), 0, { mine: true }));
+                        return ok({ id: nextComment - 1, linksApproved: true });
+                    }
+                    case 'PATCH POST':
+                        if (!post || !post.mine) return fail(403, 'Only your own posts can be changed.');
+                        if (post === item && `${data.title || ''}`.trim()) item.title = `${data.title}`.trim().slice(0, LIMITS.title);
+                        post.body = `${data.body || ''}`;
+                        post.edited = true;
+                        post.updated = ago(0);
+                        return ok({ linksApproved: true });
+                    case 'DELETE POST':
+                        if (!post || !post.mine) return fail(403, 'Only your own posts can be deleted.');
+                        if (post === item) requests.splice(requests.indexOf(item), 1);
+                        else comments[item.number].splice(comments[item.number].indexOf(post), 1);
+                        return ok({});
+                    case 'POST REPORT':
+                        return post ? ok({}) : fail(404, 'This post was not found.');
+                }
+                return fail(404, 'The preview does not answer this.');
+            }
+        };
+    }
 
     // Messages from the API are plain text, so they are always shown with textContent.
     async function readBody(resp) {
@@ -47,6 +159,7 @@
             t._name = root.querySelector('#name');
             t._desc = root.querySelector('#desc');
             t._status = root.querySelector('#status');
+            t._previewNote = root.querySelector('#preview');
             t._views = {
                 list: root.querySelector('#list'),
                 item: root.querySelector('#item'),
@@ -102,7 +215,8 @@
             const t = this;
             if (!t._ready) return;
             if (property === 'key') {
-                t._boardInfo = null;
+                t._boardInfo = t._boardLoad = null;
+                t._preview = null;
                 t.refresh(true);
             } else {
                 t.refresh(true);
@@ -111,6 +225,7 @@
         connected() {
             const t = this;
             t._ready = true;
+            t._role = webui.getData('session-user-role');
             t.shadowRoot.addEventListener('click', t._onClick);
             window.addEventListener('popstate', t._onPopState);
             // page-path changes on moves inside the route, as from the list to a request. Signing in or out reloads.
@@ -131,7 +246,11 @@
         setUserRole() {
             const t = this;
             if (!t._ready) return;
-            t._boardInfo = null;
+            // Subscribing passes the role it already has, which needs no second request.
+            const role = webui.getData('session-user-role');
+            if (role === t._role) return;
+            t._role = role;
+            t._boardInfo = t._boardLoad = null;
             t.refresh(true);
         },
         props: {
@@ -152,7 +271,7 @@
             const base = t.basePath.toLowerCase();
             const path = location.pathname.replace(/\/+$/, '');
             const query = new URLSearchParams(location.search);
-            let rest = path.toLowerCase().startsWith(base) ? path.slice(base.length).replace(/^\/+/, '') : '';
+            const rest = path.toLowerCase().startsWith(base) ? path.slice(base.length).replace(/^\/+/, '') : '';
             const route = {
                 view: 'list',
                 page: toInt(query.get('page'), 1),
@@ -210,29 +329,65 @@
         },
         askToSignIn(what) {
             const t = this;
+            if (t._preview) {
+                t.setStatus(`Please sign in to ${what}. In this preview, use the simulated sign-in.`, 'info');
+                return;
+            }
             t.setStatus(`Please sign in to ${what}.`, 'info', el('a', { href: t.signinUrl(), text: 'Sign in' }));
         },
         async api(path, data, method) {
+            const t = this;
+            if (t._preview) return t._preview.answer(path, data, method);
             const resp = await webui.fetchApi(`featurerequests/${path}`, data, method);
             return await readBody(resp);
         },
-        async board() {
+        /** The board's details. Refreshes started together share one request. */
+        board() {
             const t = this;
-            if (t._boardInfo) return t._boardInfo;
+            if (t._boardLoad) return t._boardLoad;
+            const load = t._boardLoad = t.loadBoard().then(info => {
+                if (t._boardLoad === load) t._boardInfo = info;
+                return info;
+            }, ex => {
+                if (t._boardLoad === load) t._boardLoad = null;
+                throw ex;
+            });
+            return load;
+        },
+        async loadBoard() {
+            const t = this;
+            let info = t._preview ? null : await t.realBoard().catch(ex => {
+                // On a local or IP address, where My Fidelity never answers, a developer previews the board with sample requests.
+                if (!webui.isLocalhost) throw ex;
+                t._preview = previewBoard();
+                t._previewNote.textContent = `Preview with sample requests, shown only on local and IP addresses. Nothing is saved. The real board is not shown here: ${ex.message}`;
+                return null;
+            });
+            if (!info) info = t._preview.answer('board', null, 'get').json;
+            t._previewNote.hidden = !t._preview;
+            t.toggleAttribute('preview', !!t._preview);
+            t._name.textContent = info.name || '';
+            t._desc.textContent = info.description || '';
+            return info;
+        },
+        async realBoard() {
+            const t = this;
             const key = `${t.key || ''}`.trim();
             if (!key) throw new Error('Set the key attribute to a feature request board key from My Fidelity.');
-            const answer = await t.api(`board?key=${encodeURIComponent(key)}`, null, 'get');
+            let answer;
+            try {
+                answer = await t.api(`board?key=${encodeURIComponent(key)}`, null, 'get');
+            } catch (_) {
+                throw new Error('My Fidelity could not be reached.');
+            }
             if (answer.status !== 200 || !answer.json) throw new Error('This board is not available on this domain.');
-            t._boardInfo = answer.json;
-            t._name.textContent = answer.json.name || '';
-            t._desc.textContent = answer.json.description || '';
-            return t._boardInfo;
+            return answer.json;
         },
         markUnavailable(reason) {
             const t = this;
             t.setAttribute('state', 'unavailable');
             // Visitors see nothing, but a developer running the site locally sees why.
-            if (isLocal()) {
+            if (webui.isLocalhost) {
                 t.setStatus(`Feature requests unavailable: ${reason}`, 'warning');
                 return;
             }
@@ -363,7 +518,12 @@
             const title = el('div', { class: 'title' });
             title.append(t.routeLink(t.itemUrl(item.number), item.title), t.statusBadge(item.status));
             main.append(title);
-            if (item.excerpt) main.append(el('p', { class: 'excerpt', text: item.excerpt }));
+            if (item.excerpt) {
+                // One formatted line, with any formatting the 200 character cut left open tidied away.
+                const excerpt = el('webui-user-text', { class: 'excerpt', preview: '' });
+                excerpt.setText(item.excerpt);
+                main.append(excerpt);
+            }
             const meta = [`#${item.number}`, `${item.comments || 0} comment${item.comments === 1 ? '' : 's'}`, formatDate(item.created)];
             if (item.mine) meta.push('Yours');
             if (item.hidden) meta.push('Hidden by the team');
@@ -679,6 +839,7 @@
 <h2 id="name" part="name"></h2>
 <p id="desc" part="description"></p>
 </header>
+<p id="preview" class="note" part="preview" hidden></p>
 <p id="status" role="status" aria-live="polite" part="status"></p>
 <section id="list" hidden>
 <div class="toolbar">
@@ -753,6 +914,9 @@ border-radius:var(--corners, 8px);
 padding:calc(var(--padding, 8px) / 2) var(--padding, 8px);
 }
 textarea { resize:vertical; width:100%; box-sizing:border-box; }
+/* The native look ignores the background on some systems, such as WebKitGTK, leaving light text on a light box. */
+select { appearance:none; -webkit-appearance:none; cursor:pointer; background-image:linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position:right calc(var(--padding, 8px) + 5px) center, right var(--padding, 8px) center; background-size:5px 5px; background-repeat:no-repeat; padding-right:calc(var(--padding, 8px) * 2 + 10px); }
+select option { background-color:var(--color-field, Canvas); color:var(--color-field-offset, CanvasText); }
 .editor input[type="text"] { width:100%; box-sizing:border-box; }
 button, .button { cursor:pointer; text-decoration:none; display:inline-block; }
 button:disabled { cursor:default; opacity:0.6; }

@@ -163,7 +163,7 @@
         const langRules = languages[languageName] || languages.default;
         let result = '';
         let lastIndex = 0;
-        let patterns = langRules.patterns;
+        const patterns = langRules.patterns;
         while (lastIndex < safeCode.length) {
             // An escaped character (&amp; &lt; &gt; ...) is one character to the patterns: a pattern that matches
             // only part of it, such as an operator matching its "&", would split it and show its text.
@@ -177,7 +177,7 @@
                     pattern.sticky = new RegExp(pattern.regex.source, pattern.regex.flags.replace('g', '') + 'y');
                 }
                 pattern.sticky.lastIndex = lastIndex;
-                let match = pattern.sticky.exec(safeCode);
+                const match = pattern.sticky.exec(safeCode);
                 if (match) {
                     if (!bestMatch || match[0].length > bestMatch[0].length) {
                         bestMatch = match;
@@ -214,7 +214,7 @@
         preload: 'icon',
         constructor() {
             const t = this;
-            let code = t.innerHTML;
+            const code = t.innerHTML;
             t.innerHTML = '';
             t._template = webui.create('div', { html: template });
             t._label = t._template.querySelector('label > span');
@@ -265,7 +265,7 @@
         },
         loadFromSrc() {
             const t = this;
-            let src = t.src;
+            const src = t.src;
             if (!src) return;
             webui.fetchWithCache(src, false).then(content => {
                 t.setValue(content);

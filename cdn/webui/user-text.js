@@ -202,17 +202,62 @@
         return out;
     }
 
+    // Drops the last of a marker that has no partner, such as the opening ** of bold a preview's cut ended inside, so
+    // it isn't shown as typed.
+    function dropUnpaired(text, marker) {
+        const count = text.split(marker).length - 1;
+        if (count % 2 === 0) return text;
+        const at = text.lastIndexOf(marker);
+        return text.slice(0, at) + text.slice(at + marker.length);
+    }
+
+    // One line for a list of posts: block markers become plain text (a list item starts with •), code fences go, and in
+    // a post cut short (ending with …), bold, italic, or code the cut left open loses its marker. Links never work here.
+    function preview(text) {
+        const parts = [];
+        let fenced = false;
+        text.split('\n').forEach(row => {
+            if (FENCE.test(row)) { fenced = !fenced; return; }
+            let line = row.trim();
+            if (!line) return;
+            if (!fenced) {
+                while (QUOTE.test(line)) line = QUOTE.exec(line)[1].trim();
+                const item = BULLET.exec(line) || NUMBER.exec(line);
+                if (item) line = `• ${item[1]}`;
+            }
+            if (line) parts.push(line);
+        });
+        let value = parts.join(' ');
+        const cut = value.endsWith('…');
+        if (cut) value = value.slice(0, -1);
+        // Only a cut post is tidied: a * someone typed in a whole post, such as 2 * 3, stays as typed.
+        if (cut) {
+            value = dropUnpaired(value, '**');
+            // A single * once the ** pairs are counted out, then `.
+            const singles = value.replace(/\*\*/g, '');
+            if ((singles.split('*').length - 1) % 2) {
+                const at = value.search(/(?<!\*)\*(?!\*)[^*]*$/);
+                if (at !== -1) value = value.slice(0, at) + value.slice(at + 1);
+            }
+            value = dropUnpaired(value, '`');
+        }
+        const p = make('p');
+        p.append(inline(value.trimEnd() + (cut ? '…' : ''), { links: false }));
+        return p;
+    }
+
     /**
      * Visitors' text as elements: basic markdown, and nothing else. options.links lets links work, which is only for
-     * text whose links a person has approved.
+     * text whose links a person has approved. options.preview makes it one line for a list (see preview).
      */
     function render(text, options = {}) {
         const value = `${text ?? ''}`.replace(/\r\n?/g, '\n');
+        if (options.preview === true) return preview(value);
         return blocks(value, { links: options.links === true });
     }
 
     webui.define('webui-user-text', {
-        flags: ['links', 'pending'],
+        flags: ['links', 'pending', 'preview'],
         constructor() {
             const t = this;
             t._text = t.template.querySelector('#text');
@@ -222,7 +267,7 @@
         },
         attrChanged(property) {
             const t = this;
-            if (property === 'links' || property === 'pending') t.update();
+            if (property === 'links' || property === 'pending' || property === 'preview') t.update();
         },
         props: {
             text: {
@@ -255,7 +300,7 @@
         update() {
             const t = this;
             // Built off the page, then put in once.
-            t._text.replaceChildren(render(t._value, { links: t.hasAttribute('links') }));
+            t._text.replaceChildren(render(t._value, { links: t.hasAttribute('links'), preview: t.hasAttribute('preview') }));
             t._note.hidden = !t.hasAttribute('pending');
         },
         shadowTemplate: `

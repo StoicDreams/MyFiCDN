@@ -34,7 +34,7 @@ webui.define("webui-next-page", {
         const t = this;
         if (t._isRendering) return;
         t._isRendering = true;
-        let last = t._lastRender || (Date.now() - 1000);
+        const last = t._lastRender || (Date.now() - 1000);
         t._lastRender = Date.now();
         const tw = 300;
         let toWait = Math.min(tw, Math.max(0, tw - (Date.now() - last)));

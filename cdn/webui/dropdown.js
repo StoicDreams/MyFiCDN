@@ -40,19 +40,19 @@
         if (!options) return [];
         if (typeof options === 'string') {
             try {
-                let items = JSON.parse(options);
+                const items = JSON.parse(options);
                 if (!items || typeof items.forEach !== 'function') {
                     console.error('Invalid dropdown options', items, options);
                     return [];
                 }
                 return items;
             } catch (ex) {
-                let items = options.split(',');
+                const items = options.split(',');
                 return items.map(item => {
                     item = item.trim();
-                    let displayId = item.indexOf('|') !== -1 ? item.split('|') : item.split(':');
-                    let id = displayId.length === 2 ? displayId[1] : item;
-                    let display = displayId.length === 2 ? displayId[0] : item;
+                    const displayId = item.indexOf('|') !== -1 ? item.split('|') : item.split(':');
+                    const id = displayId.length === 2 ? displayId[1] : item;
+                    const display = displayId.length === 2 ? displayId[0] : item;
                     return { id, value: id, display: display };
                 });
             }
@@ -70,7 +70,7 @@
         constructor() {
             const t = this;
             t._template = t.template.querySelector('slot[name="template"]');
-            let optionTemplate = t.querySelector('[slot="template"]');
+            const optionTemplate = t.querySelector('[slot="template"]');
             if (optionTemplate) {
                 t._optionTemplate = webui.trimLinePreWhitespce(optionTemplate.innerHTML);
             }
@@ -130,7 +130,7 @@
                         t.apiMethod = 'GET';
                         break;
                     }
-                    let segments = value.split('|');
+                    const segments = value.split('|');
                     let api = value;
                     if (segments.length > 1 && ['get', 'post', 'put', 'delete', 'patch'].indexOf(segments[0].toLowerCase()) !== -1) {
                         t.apiMethod = segments[0].toUpperCase();
@@ -213,7 +213,7 @@
                 }
                 if (typeof data !== 'object') {
                     key = key.split('.').pop();
-                    let d = {};
+                    const d = {};
                     d[key] = data;
                     data = d;
                 }
@@ -241,9 +241,9 @@
             t._lid = lid;
             await webui.wait(100);
             if (t._lid !== lid) return;
-            let method = t.apiMethod;
+            const method = t.apiMethod;
             let url = t.apiUrl;
-            let ct = t.contentType || 'application/json';
+            const ct = t.contentType || 'application/json';
             let fetchData = null;
             const [hasRequiredData, data] = await t.getApiData(lid);
             // A newer load started while this one waited for data, so its options must not be cleared.
@@ -254,9 +254,9 @@
             };
             if (data) {
                 if (method.toLowerCase() === 'get') {
-                    let q = [];
+                    const q = [];
                     Object.keys(data).forEach(key => {
-                        let value = `${data[key]}`
+                        const value = `${data[key]}`
                         q.push(`${key}=${encodeURIComponent(value)}`);
                     });
                     url = `${url}?${q.join('&')}`;
@@ -282,7 +282,7 @@
                     let message = await resp.text();
                     if (t._lid !== lid) return;
                     if (resp.status < 300) {
-                        let json = await JSON.parse(message);
+                        const json = await JSON.parse(message);
                         t.setOptions(json);
                     } else {
                         if (t.headerMessage) {
@@ -299,7 +299,7 @@
         },
         connected() {
             const t = this;
-            let id = webui.uuid();
+            const id = webui.uuid();
             t._select.setAttribute('id', id);
             t._picker.setAttribute('id', `${id}-picker`);
             t._list.setAttribute('id', `${id}-list`);
@@ -332,17 +332,17 @@
         },
         applyDataChange() {
             const t = this;
-            let dn = t.dataset.name;
+            const dn = t.dataset.name;
             if (!dn || !t._optionsSet) { return; }
             if (t.multiple) {
-                let s = [];
+                const s = [];
                 t._select.querySelectorAll('option:checked').forEach(option => {
-                    let ds = option.dataset.data || '{}';
+                    const ds = option.dataset.data || '{}';
                     s.push(JSON.parse(ds));
                 });
                 webui.setData(dn, s);
             } else {
-                let s = t._select.querySelector('option:checked');
+                const s = t._select.querySelector('option:checked');
                 if (!s) {
                     webui.setData(dn, '{}');
                 } else {
@@ -357,15 +357,15 @@
             const t = this;
             t._lastOptions = options;
             options = extractOptions(options);
-            let oJson = JSON.stringify(options);
+            const oJson = JSON.stringify(options);
             if (oJson === t._oJson) return;
             t._oJson = oJson;
-            let data = options.forEach ? options : JSON.parse(options);
+            const data = options.forEach ? options : JSON.parse(options);
             if (!data.forEach) {
                 console.error('webui-dropdown data error: Invalid data loaded - Expecting an array of data.');
                 return;
             }
-            let template = t._optionTemplate;
+            const template = t._optionTemplate;
             const useList = t._useList;
             const useHtml = !!t.htmlOptions;
             const htmlKey = t.dataset.html || 'html';
@@ -386,7 +386,7 @@
                 listItems.appendChild(item);
             };
             if (t._includeNew) {
-                let option = webui.create('option', { value: t.newid, html: t.newlabel });
+                const option = webui.create('option', { value: t.newid, html: t.newlabel });
                 option.dataset.data = '{}';
                 selectItems.appendChild(option);
                 addListItem(`${t.newid}`, t.newlabel, option);
@@ -403,8 +403,8 @@
                     console.error('webui-dropdown data error: Option is missing value', item);
                     return;
                 }
-                let display = (t.dataset.display ? item[t.dataset.display] : item.display) || item.display || id;
-                let option = webui.create('option', { value: id });
+                const display = (t.dataset.display ? item[t.dataset.display] : item.display) || item.display || id;
+                const option = webui.create('option', { value: id });
                 option.dataset.data = JSON.stringify(item);
                 // Option text often comes from data, such as file names, so data is never read as markup.
                 // Only the template's own markup and an item's html field, which the page supplies, are.
@@ -426,9 +426,9 @@
             t._select.replaceChildren(selectItems);
             t._list.replaceChildren(listItems);
             t._active = undefined;
-            let dn = t.dataset.name;
+            const dn = t.dataset.name;
             if (dn) {
-                let check = webui.getData(dn);
+                const check = webui.getData(dn);
                 if (check !== undefined) {
                     value = webui.getDefined(check[t.dataset.id], check.id, check.value);
                 }

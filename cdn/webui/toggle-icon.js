@@ -79,7 +79,7 @@
         updateElements: function () {
             const t = this;
             if (t.dataset.enabled) {
-                let el = document.querySelector(t.dataset.enabled);
+                const el = document.querySelector(t.dataset.enabled);
                 if (el) {
                     // Docked as an attribute is on when present, even empty, as a toggle sets it.
                     t._enabled = !!el.docked || !!el.hasAttribute?.('docked');
@@ -93,16 +93,16 @@
                 }
             }
             t._label.innerHTML = webui.getDefined(t.label, '');
-            let themeOn = t.themeOn || t.getAttribute('theme-on');
-            let themeOff = t.themeOff || t.getAttribute('theme-off');
-            let activeTheme = t._enabled ? themeOn : themeOff;
+            const themeOn = t.themeOn || t.getAttribute('theme-on');
+            const themeOff = t.themeOff || t.getAttribute('theme-off');
+            const activeTheme = t._enabled ? themeOn : themeOff;
             if (activeTheme) {
                 t.setAttribute('theme', activeTheme);
             } else {
                 t.removeAttribute('theme');
             }
-            let iconOn = t.getIconOn();
-            let iconOff = t.getIconOff();
+            const iconOn = t.getIconOn();
+            const iconOff = t.getIconOff();
             let flagsOn = t.flagsOn || '';
             if (typeof iconOn === 'string' && iconOn.includes('|')) {
                 flagsOn += ' ' + iconOn.split('|').slice(1).join(' ');
@@ -119,7 +119,7 @@
                 t.applyFlags(flagsOff);
             }
             t._icon.setAttribute('icon', t._enabled ? t.getIconOn() : t.getIconOff());
-            let title = t._enabled ? t.getTitleOn() : t.getTitleOff();
+            const title = t._enabled ? t.getTitleOn() : t.getTitleOff();
             if (title) {
                 t._button.setAttribute('aria-label', title);
                 t.setAttribute('title', title);

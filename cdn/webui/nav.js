@@ -30,7 +30,7 @@
             if (!t.hasAttribute('aria-label')) t.setAttribute('aria-label', 'Site menu');
             t.userRole = webui.getData('session-user-role') || 0;
             t.addDataset('subscribe', 'session-user-role:setUserRole');
-            let cachedShow = webui.getData(sessionKey);
+            const cachedShow = webui.getData(sessionKey);
             if (cachedShow) {
                 Object.keys(cachedShow).forEach(key => {
                     show[key] = cachedShow[key];
@@ -48,9 +48,9 @@
         },
         async loadRoutes(url) {
             if (!url) return;
-            let loaded = await fetch(url);
+            const loaded = await fetch(url);
             if (!loaded.ok) return;
-            let data = await loaded.text();
+            const data = await loaded.text();
             this.buildNav(data);
         },
         buildLink(parent, link) {
@@ -99,14 +99,14 @@
         },
         buildNav(navJson) {
             if (!navJson) return;
-            let nav = typeof navJson === 'string' ? JSON.parse(navJson) : typeof navJson.forEach === 'function' ? navJson : [];
+            const nav = typeof navJson === 'string' ? JSON.parse(navJson) : typeof navJson.forEach === 'function' ? navJson : [];
             const t = this;
             t._navData = nav;
             t._buildNav();
         },
         _buildNav() {
             const t = this;
-            let nav = t._navData;
+            const nav = t._navData;
             if (!nav) return;
             t.classList.add('building');
             t.innerHTML = '';

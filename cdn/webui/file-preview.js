@@ -80,7 +80,7 @@
     }
     // Returns the file's data as a Blob of the given type, or null when the file only has a url.
     function toBlob(file, type) {
-        let data = file instanceof Blob ? file : (file.file instanceof Blob ? file.file : file.content);
+        const data = file instanceof Blob ? file : (file.file instanceof Blob ? file.file : file.content);
         if (data instanceof Blob) {
             return data.type === type ? data : new Blob([data], { type });
         }

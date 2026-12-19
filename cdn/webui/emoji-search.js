@@ -21,7 +21,7 @@
         },
         applyPagination() {
             const t = this;
-            let id = webui.uuid();
+            const id = webui.uuid();
             t._apid = id;
             setTimeout(async () => {
                 if (t._apid !== id) return;
@@ -93,7 +93,7 @@
             }
             t._size.value = size;
             t.setAttribute('data-subscribe', 'session-emoji-search-index:page');
-            let page = webui.getData('session-emoji-search-index:page');
+            const page = webui.getData('session-emoji-search-index:page');
             if (!page) {
                 webui.setData('session-emoji-search-index', 1);
             }
@@ -106,7 +106,7 @@
         applyFilter() {
             const t = this;
             if (typeof t._search.value !== 'string') return;
-            let filter = t._search.value.trim();
+            const filter = t._search.value.trim();
             t._filteredKeys = [];
             Object.keys(t.emojis).forEach(key => {
                 if (filter && key.indexOf(filter.toLowerCase()) === -1) return;
@@ -118,17 +118,17 @@
             const t = this;
             if (!t.emojis) { return; }
             t._grid.innerText = '';
-            let perPage = t.perPage || 20;
-            let page = t.page || 1;
+            const perPage = t.perPage || 20;
+            const page = t.page || 1;
             let startIndex = (page - 1) * perPage;
             if (startIndex > t._filteredKeys.length) {
                 startIndex = 0;
             }
-            let endIndex = startIndex + perPage;
+            const endIndex = startIndex + perPage;
             t._filteredKeys.slice(startIndex, endIndex).forEach(key => {
                 const code = `:${key}:`;
                 // A button, so the keyboard reaches it. Its name says what it does; the tooltip shows the code.
-                let el = webui.create('button', { type: 'button', title: code, 'aria-label': `Copy ${code}`, html: t.emojis[key] });
+                const el = webui.create('button', { type: 'button', title: code, 'aria-label': `Copy ${code}`, html: t.emojis[key] });
                 t._grid.appendChild(el);
                 el.addEventListener('click', ev => {
                     ev.stopPropagation();

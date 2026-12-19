@@ -63,7 +63,7 @@ webui.define("webui-app", {
             if (node.localName === 'webui-page-footer') return;
             node.remove();
         });
-        let temp = webui.create('div');
+        const temp = webui.create('div');
         temp.innerHTML = content;
         this.append(...temp.childNodes);
     },
@@ -93,9 +93,9 @@ webui.define("webui-app", {
     },
     setBodyClasses() {
         const t = this;
-        let winWidth = window.innerWidth;
+        const winWidth = window.innerWidth;
         // Flag general width by class
-        let w = winWidth > 3800 ? 'w-4k'
+        const w = winWidth > 3800 ? 'w-4k'
             : winWidth > 3400 ? 'w-wqhd'
                 : winWidth > 2500 ? 'w-qhd'
                     : winWidth > 1900 ? 'w-fhd'

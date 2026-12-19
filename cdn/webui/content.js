@@ -77,7 +77,7 @@ webui.define("webui-content", {
         t.contentAttached = true;
     },
     setSrc(value) {
-        let t = this;
+        const t = this;
         t.src = value;
         t._contentLoaded = false;
         t._renderedSrc = undefined;
@@ -145,11 +145,11 @@ webui.define("webui-content", {
                 t.contentAttached = true;
             } else {
                 if (!t.parentNode) return;
-                let temp = webui.create('div');
+                const temp = webui.create('div');
                 temp.innerHTML = webui.applyAppDataToContent(t._content);
-                let n = [];
-                let p = t.parentNode;
-                let b = t;
+                const n = [];
+                const p = t.parentNode;
+                const b = t;
                 temp.childNodes.forEach(node => {
                     n.push(node);
                 });
@@ -163,7 +163,7 @@ webui.define("webui-content", {
                 t.remove();
             }
         } catch (ex) {
-            let src = t.src || 'html';
+            const src = t.src || 'html';
             t.innerHTML = `Source ${src} failed to load:${ex}`;
             t.contentAttached = true;
         } finally {

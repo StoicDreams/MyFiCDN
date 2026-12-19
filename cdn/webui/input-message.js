@@ -22,11 +22,11 @@
       return;
     }
     ev.preventDefault();
-    let el = ev.target;
-    let text = el.value;
-    let postTab = text.slice(el.selectionEnd, text.length);
+    const el = ev.target;
+    const text = el.value;
+    const postTab = text.slice(el.selectionEnd, text.length);
     let cursorPos = el.selectionStart;
-    let tab = el.getAttribute("tab") || "\t";
+    const tab = el.getAttribute("tab") || "\t";
     ev.target.value = text.slice(0, el.selectionStart) + tab + postTab;
     cursorPos += tab.length;
     el.selectionStart = cursorPos;
@@ -127,7 +127,7 @@
     },
     connected() {
       const t = this;
-      let id = webui.uuid();
+      const id = webui.uuid();
       t._label.setAttribute("for", id);
       t._field.setAttribute("id", id);
       nameField(t, t._field);

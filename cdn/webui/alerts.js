@@ -90,7 +90,7 @@
         } else {
             let index = 0;
             while (index < alertList.length) {
-                let alert = alertList[index];
+                const alert = alertList[index];
                 if (alert.userclosed) {
                     alertList.splice(index, 1);
                     continue;
@@ -114,7 +114,7 @@
 
     function showAlertsInDrawer(drawer) {
         const t = this;
-        let el = document.querySelector(drawer);
+        const el = document.querySelector(drawer);
         if (!el) {
             showAlertsInDialog.bind(t)();
             return;
@@ -253,7 +253,7 @@
                     t.alertTitle = value;
                     break;
                 case 'dataPopup':
-                    let timing = parseInt(value);
+                    const timing = parseInt(value);
                     if (timing) {
                         popupTiming = timing;
                     }
@@ -311,8 +311,8 @@
                 return;
             };
             t._lastTrigger = lastTriggered;
-            let message = data.message;
-            let variant = data.variant || data.theme || 'info';
+            const message = data.message;
+            const variant = data.variant || data.theme || 'info';
             data.message = '';
             data.show = undefined;
             webui.setData(alertTrigger, data);

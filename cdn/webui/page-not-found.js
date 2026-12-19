@@ -29,7 +29,7 @@
         connected() {
             const t = this;
             if (t.innerHTML) return;
-            let html = webui.getData('app-not-found-html');
+            const html = webui.getData('app-not-found-html');
             if (html) {
                 t.innerHTML = webui.trimLinePreTabs(html);
                 return;

@@ -32,21 +32,21 @@
             t._scrollContainer.className = `compare-container mode-${(changeType || 'compare').toLowerCase()}`;
             const a = oldLines || [];
             const b = newLines || [];
-            let diffSequence = t._computeMyersDiff(a, b);
+            const diffSequence = t._computeMyersDiff(a, b);
             t._alignedOld = [];
             t._alignedNew = [];
             t._diffTypes = [];
             let i = 0;
             while (i < diffSequence.length) {
-                let diff = diffSequence[i];
+                const diff = diffSequence[i];
                 if (diff.type === 'equal') {
                     t._alignedOld.push(diff.oldItem);
                     t._alignedNew.push(diff.newItem);
                     t._diffTypes.push('equal');
                     i++;
                 } else {
-                    let deletes = [];
-                    let inserts = [];
+                    const deletes = [];
+                    const inserts = [];
                     while (i < diffSequence.length && diffSequence[i].type !== 'equal') {
                         if (diffSequence[i].type === 'delete') deletes.push(diffSequence[i].oldItem);
                         if (diffSequence[i].type === 'insert') inserts.push(diffSequence[i].newItem);
@@ -54,8 +54,8 @@
                     }
                     const maxLen = Math.max(deletes.length, inserts.length);
                     for (let j = 0; j < maxLen; j++) {
-                        let oldItem = deletes[j] || { isFiller: true };
-                        let newItem = inserts[j] || { isFiller: true };
+                        const oldItem = deletes[j] || { isFiller: true };
+                        const newItem = inserts[j] || { isFiller: true };
                         t._alignedOld.push(oldItem);
                         t._alignedNew.push(newItem);
                         if (deletes[j] && inserts[j]) {
@@ -170,7 +170,7 @@
                 }
             } else {
                 const contextLines = 3;
-                let visibleSet = new Set();
+                const visibleSet = new Set();
                 for (let i = 0; i < len; i++) {
                     if (t._diffTypes[i] !== 'equal') {
                         for (let j = Math.max(0, i - contextLines); j <= Math.min(len - 1, i + contextLines); j++) {
@@ -178,9 +178,9 @@
                         }
                     }
                 }
-                let sortedVisible = Array.from(visibleSet).sort((a,b) => a - b);
+                const sortedVisible = Array.from(visibleSet).sort((a,b) => a - b);
                 let lastIdx = -1;
-                for (let idx of sortedVisible) {
+                for (const idx of sortedVisible) {
                     if (lastIdx !== -1 && idx > lastIdx + 1) {
                         t._displayMap.push('gap');
                     }
@@ -200,18 +200,18 @@
             function renderNextChunk() {
                 if (t._renderId !== currentRenderId) return;
                 if (i >= t._displayMap.length) return;
-                let htmlBuffer = [];
-                let end = Math.min(i + CHUNK_SIZE, t._displayMap.length);
+                const htmlBuffer = [];
+                const end = Math.min(i + CHUNK_SIZE, t._displayMap.length);
                 for (let j = i; j < end; j++) {
-                    let mapVal = t._displayMap[j];
+                    const mapVal = t._displayMap[j];
                     if (mapVal === 'gap') {
                         htmlBuffer.push(`<div class="diff-row"><div class="diff-cell gap"><span>...</span></div></div>`);
                     } else {
-                        let oldEntry = t._alignedOld[mapVal];
-                        let newEntry = t._alignedNew[mapVal];
-                        let type = t._diffTypes[mapVal];
-                        let oldClass = (type === 'delete' || type === 'replace') ? 'delete' : '';
-                        let newClass = (type === 'insert' || type === 'replace') ? 'insert' : '';
+                        const oldEntry = t._alignedOld[mapVal];
+                        const newEntry = t._alignedNew[mapVal];
+                        const type = t._diffTypes[mapVal];
+                        const oldClass = (type === 'delete' || type === 'replace') ? 'delete' : '';
+                        const newClass = (type === 'insert' || type === 'replace') ? 'insert' : '';
                         htmlBuffer.push(`
                             <div class="diff-row">
                                 ${t._buildCellHtml(oldEntry, oldClass)}
@@ -232,15 +232,15 @@
             if (!entry || entry.isFiller) {
                 return `<div class="diff-cell empty ${typeClass}"></div>`;
             }
-            let bg = entry.background ? (entry.background.startsWith('--') ? `var(${entry.background})` : entry.background) : '';
-            let fg = entry.color ? (entry.color.startsWith('--') ? `var(${entry.color})` : entry.color) : '';
+            const bg = entry.background ? (entry.background.startsWith('--') ? `var(${entry.background})` : entry.background) : '';
+            const fg = entry.color ? (entry.color.startsWith('--') ? `var(${entry.color})` : entry.color) : '';
             let style = '';
             if (bg) style += `background-color: ${bg}; `;
             if (fg) style += `color: ${fg};`;
             // Colors and line numbers come from the caller's data, so they are escaped like the text.
             style = style ? `style="${webui.escapeHtml(style)}"` : '';
-            let num = webui.escapeHtml(`${entry.lineNumber || ''}`);
-            let text = webui.escapeHtml(`${entry.line || ''}`);
+            const num = webui.escapeHtml(`${entry.lineNumber || ''}`);
+            const text = webui.escapeHtml(`${entry.line || ''}`);
             // Color alone shows a removed or added line, which screen readers can't see, so they hear it said.
             const change = typeClass === 'delete' ? '<span class="sr">Removed: </span>' : typeClass === 'insert' ? '<span class="sr">Added: </span>' : '';
             return `

@@ -61,13 +61,13 @@
                 ev.stopPropagation();
                 ev.preventDefault();
                 if (webui.isSignedIn) {
-                    let template = t._slotContent.assignedElements()[0];
+                    const template = t._slotContent.assignedElements()[0];
                     let content = template ? template.innerHTML : '';
-                    let excludes = (t.exclude || '').split('|').map(e => e.trim());
+                    const excludes = (t.exclude || '').split('|').map(e => e.trim());
                     if (excludes.indexOf('grow') === -1) {
                         content = `${content}${flowGrow}`;
                     }
-                    let title = t.getAttribute('header') || 'Account Panel';
+                    const title = t.getAttribute('header') || 'Account Panel';
                     content = await webui.openSharedDrawer(
                         title,
                         content
@@ -132,7 +132,7 @@
         render() {
             const t = this;
             if (t._lastRender == webui.isSignedIn) return;
-            let isSignedIn = webui.isSignedIn;
+            const isSignedIn = webui.isSignedIn;
             t._lastRender = isSignedIn;
             t.toggleAttribute('signed-out', !isSignedIn);
             if (isSignedIn) {

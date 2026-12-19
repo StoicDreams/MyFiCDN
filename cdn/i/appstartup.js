@@ -18,7 +18,7 @@ window.DomInterop = (() => {
     }
     const origin = location.origin.toLowerCase();
     const parentDomain = (() => {
-        let segments = location.host.split('.')
+        const segments = location.host.split('.')
         while (segments.length > 2) { segments.shift(); }
         return segments.join('.');
     })();
@@ -27,7 +27,7 @@ window.DomInterop = (() => {
         [
             'i/framework.css'
         ].forEach(url => {
-            let link = document.createElement('link');
+            const link = document.createElement('link');
             link.rel = "stylesheet";
             link.href = `${cdnhost}/${url}`;
             document.head.appendChild(link);
@@ -37,7 +37,7 @@ window.DomInterop = (() => {
         [
             'i/tooltips.min.js',
         ].forEach(url => {
-            let script = document.createElement('script');
+            const script = document.createElement('script');
             script.src = `${cdnhost}/${url}`;
             script.async = true;
             document.head.appendChild(script);
@@ -68,9 +68,9 @@ window.DomInterop = (() => {
         'use strict';
         document.body.addEventListener("click", (ev) => {
             try {
-                let anchor = ev.target.closest('a');
+                const anchor = ev.target.closest('a');
                 if (anchor == null) { return; }
-                let href = anchor.href;
+                const href = anchor.href;
                 if (href == null) { return; }
                 if (href === 'javascript:void(0)') {
                     ev.preventDefault();
@@ -146,7 +146,7 @@ window.DomInterop = (() => {
         }
         return false;
     }
-    let scriptTags = {};
+    const scriptTags = {};
     function uuid() {
         return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
             var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
@@ -155,16 +155,16 @@ window.DomInterop = (() => {
     }
 
     (function checkForScriptTags() {
-        let results = document.querySelectorAll('.page script:not([id])');
+        const results = document.querySelectorAll('.page script:not([id])');
         results.forEach(scriptTag => {
             try {
-                let key = scriptTag.src + scriptTag.innerText;
+                const key = scriptTag.src + scriptTag.innerText;
                 if (!key) { return; }
                 scriptTag.remove();
                 if (key in scriptTags && scriptTags[key].parentElement) {
                     scriptTags[key].remove();
                 }
-                let ele = document.createElement('script');
+                const ele = document.createElement('script');
                 if (scriptTag.src) { ele.src = scriptTag.src; }
                 if (scriptTag.innerText) { ele.innerText = scriptTag.innerText; }
                 ele.id = uuid();
@@ -183,7 +183,7 @@ window.DomInterop = (() => {
             DotNetRef[key] = dotNetObjRef;
         }
         AddAlert(message, severity, requireAcknowledgment) {
-            let sevId = parseInt(severity) || 0;
+            const sevId = parseInt(severity) || 0;
             //DotNet.invokeMethodAsync("StoicDreams.TaskProxy.Maui", "AddAlert", message, sevId, !!requireAcknowledgment);
             DotNetRef['AddAlert'].invokeMethodAsync("Add", message, sevId, !!requireAcknowledgment);
         }
@@ -194,7 +194,7 @@ window.DomInterop = (() => {
         AddLink(href) {
             if (addedLinks[href]) { return; }
             addedLinks[href] = true;
-            let link = document.createElement('link');
+            const link = document.createElement('link');
             link.rel = 'stylesheet';
             link.href = href;
             document.body.appendChild(link);
@@ -203,7 +203,7 @@ window.DomInterop = (() => {
             document.title = title;
         }
         ScrollTo(selector, position, smooth = false) {
-            let els = document.querySelector(selector);
+            const els = document.querySelector(selector);
             if (els === null) { return false; }
             if (smooth) { els.scrollTo({ top: position, behavior: 'smooth' }); }
             else { els.scrollTop = position; }
@@ -211,11 +211,11 @@ window.DomInterop = (() => {
         }
         AddClass(selector, value) {
             console.log(`Add Class ${selector} ${value}`);
-            let els = document.querySelectorAll(selector);
+            const els = document.querySelectorAll(selector);
             if (els.length === 0) { return false; }
             els.forEach(el => {
                 if (!ClassesContainClass(el.className, value)) {
-                    let classes = el.className.split(' ');
+                    const classes = el.className.split(' ');
                     classes.push(value);
                     el.className = classes.join(' ');
                 }
@@ -223,11 +223,11 @@ window.DomInterop = (() => {
             return true;
         }
         RemoveClass(selector, value) {
-            let els = document.querySelectorAll(selector);
+            const els = document.querySelectorAll(selector);
             if (els.length === 0) { return false; }
             els.forEach(el => {
                 if (ClassesContainClass(el.className, value)) {
-                    let classes = el.className.split(' ');
+                    const classes = el.className.split(' ');
                     for (let i = 0; i < classes.length; ++i) {
                         if (classes === value) {
                             classes.splice(i--, 1);
@@ -239,7 +239,7 @@ window.DomInterop = (() => {
             return true;
         }
         SetClass(selector, value) {
-            let els = document.querySelectorAll(selector);
+            const els = document.querySelectorAll(selector);
             if (els.length === 0) { return false; }
             els.forEach(el => {
                 el.className = value;
@@ -281,7 +281,7 @@ window.DomInterop = (() => {
             },
             SetAuthenticatedUser: (loginId) => {
                 if (!window || !window.appInsights || !window.appInsights.setAuthenticatedUser) { return; }
-                let validatedId = loginId.replace(/[,;=| ]+/g, "_");
+                const validatedId = loginId.replace(/[,;=| ]+/g, "_");
                 window.appInsights.setAuthenticatedUser(validatedId);
             }
 

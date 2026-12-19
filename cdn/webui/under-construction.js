@@ -9,7 +9,7 @@
 webui.define("webui-under-construction", {
     connected() {
         const t = this;
-        let container = webui.create('webui-sideimage');
+        const container = webui.create('webui-sideimage');
         container.setAttribute('src', webui.cdnRoot + 'v/Vecteezy/people-are-building-a-spaceship-rocket-cohesive-teamwork-in.svg');
         container.innerHTML = webui.applyAppDataToContent(`
         <webui-flex column data-subscribe="app-under-construction:innerHTML">

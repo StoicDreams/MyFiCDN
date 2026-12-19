@@ -72,7 +72,7 @@ const webui = (() => {
         pt.push(webui.getData("page-subtitle"));
         pt.push(location.hash);
         pt = pt.filter((a) => !!a);
-        let title = pt.join(": ") || webui.getData("app-company-singular");
+        const title = pt.join(": ") || webui.getData("app-company-singular");
         if (!title) return;
         document.title = webui.replaceAppData(title);
     }
@@ -96,7 +96,7 @@ const webui = (() => {
                 if (autoSignout < minTimeout) {
                     autoSignout = minTimeout;
                 }
-                let expiresAt = lastActive + autoSignout;
+                const expiresAt = lastActive + autoSignout;
                 if (Date.now() < expiresAt) {
                     setTimeout(() => checkForRoleRefresh(), autoSignout);
                     webui.loadRoles().catch((ex) => {
@@ -203,7 +203,7 @@ const webui = (() => {
     window.appData = watchedAppData;
     let isProcessing = false;
     const watchedSessionData = (() => {
-        let sessionData = {
+        const sessionData = {
             "session-user-role": 0,
             "session-username": "Guest",
             "session-full-name": "Guest",
@@ -226,7 +226,7 @@ const webui = (() => {
         encryptPageContent: false,
         encryptPageData: "base64",
     };
-    let debug = false;
+    const debug = false;
     const memStorageCache = {};
     const STORAGE_ACCEPTED_KEY = "storage_accepted";
     const ACCEPT_SESSION_STORAGE = "1";
@@ -517,7 +517,7 @@ const webui = (() => {
          * @returns {Node}
          */
         create(name, attr) {
-            let el = document.createElement(name);
+            const el = document.createElement(name);
             return this.attachAttributes(el, attr);
         }
         /**
@@ -528,9 +528,9 @@ const webui = (() => {
          * @returns {Node}
          */
         createFromHTML(html, attr) {
-            let container = this.create("div");
+            const container = this.create("div");
             container.innerHTML = html;
-            let el = container.childNodes[0];
+            const el = container.childNodes[0];
             if (!el) return el;
             return this.attachAttributes(el, attr);
         }
@@ -630,7 +630,7 @@ const webui = (() => {
                     options.attr.push(attr);
                 }
             });
-            let defineOptions = {};
+            const defineOptions = {};
             let shadowTemplate = 0;
             let sharedSheet = null;
             let hasShadowFields = false;
@@ -654,7 +654,7 @@ const webui = (() => {
             ) {
                 options.attr.push("visible");
             }
-            let isInput = options.isInput || name.indexOf("input") !== -1;
+            const isInput = options.isInput || name.indexOf("input") !== -1;
             if (isInput) {
                 // Form values otherwise only update on input and change events, which code setting a value does not fire.
                 const valueProp = options.props?.value;
@@ -688,7 +688,7 @@ const webui = (() => {
                         t.internals_ = t.attachInternals();
                         t.addEventListener("keyup", (ev) => {
                             if (ev.key === "Enter" && ev.ctrlKey) {
-                                let form = t.internals_.form;
+                                const form = t.internals_.form;
                                 ev.preventDefault();
                                 ev.stopPropagation();
                                 form?.requestSubmit();
@@ -836,7 +836,7 @@ const webui = (() => {
                 attributeChangedCallback(property, oldValue, newValue) {
                     const t = this;
                     if (oldValue === newValue) return;
-                    let propDefined = property;
+                    const propDefined = property;
                     property = webui.toCamel(property);
                     if (property === "class") {
                         property = "_class";
@@ -939,16 +939,16 @@ const webui = (() => {
                     webui.setTheme(this, value);
                 }
                 setHeight(value) {
-                    let num = webui.pxIfNumber(value);
+                    const num = webui.pxIfNumber(value);
                     this.style.height = num;
                     this.style.minHeight = num;
                 }
                 snapshot() {
                     const t = this;
-                    let snapshot = {};
+                    const snapshot = {};
                     if (t.options?.attr?.length) {
                         t.options.attr.forEach((attr) => {
-                            let key = webui.toCamel(attr);
+                            const key = webui.toCamel(attr);
                             snapshot[key] = t[key];
                         });
                     }
@@ -974,8 +974,8 @@ const webui = (() => {
                     if (!this.isConnected) handleDataTrigger(this);
                 }
                 get hasChanges() {
-                    let a = this._snapshot;
-                    let b = this.snapshot();
+                    const a = this._snapshot;
+                    const b = this.snapshot();
                     if (a === undefined) {
                         return true;
                     }
@@ -1002,9 +1002,9 @@ const webui = (() => {
             min = min % 60;
             if (hr < 24)
                 return `${hr} hr${hr > 1 ? "s" : ""}, ${min} min, ${seconds} sec`;
-            let days = Math.floor(hr / 24);
+            const days = Math.floor(hr / 24);
             hr = hr % 24;
-            let result = [];
+            const result = [];
             result.push(`${days} day${days > 1 ? "s" : ""}`);
             min = min + hr * 60;
             seconds = seconds + min * 60;
@@ -1027,9 +1027,9 @@ const webui = (() => {
             let hr = Math.floor(min / 60);
             min = min % 60;
             if (hr < 24) return `${hr} hr${hr > 1 ? "s" : ""}, ${min} min`;
-            let days = Math.floor(hr / 24);
+            const days = Math.floor(hr / 24);
             hr = hr % 24;
-            let result = [];
+            const result = [];
             result.push(`${days} day${days > 1 ? "s" : ""}`);
             min = min + hr * 60;
             if (min > 0) {
@@ -1045,7 +1045,7 @@ const webui = (() => {
          * @returns {string}
          */
         displayLeadingZero(number, count = 2) {
-            let pad = count - `${number}`.length;
+            const pad = count - `${number}`.length;
             if (pad <= 0) return `${number}`;
             return `${"0".repeat(pad)}${number}`;
         }
@@ -1202,10 +1202,10 @@ const webui = (() => {
          */
         getBase64Size(base64String) {
             if (!base64String) return 0;
-            let clean = base64String.includes(",")
+            const clean = base64String.includes(",")
                 ? base64String.split(",")[1]
                 : base64String;
-            let padding = (clean.match(/=*$/) || [""])[0].length;
+            const padding = (clean.match(/=*$/) || [""])[0].length;
             return clean.length * 0.75 - padding;
         }
         /**
@@ -1217,7 +1217,7 @@ const webui = (() => {
         getData(...args) {
             if (args.length === 0) return undefined;
             if (args.length > 1) {
-                let result = [];
+                const result = [];
                 args.forEach((key) => {
                     result.push(webui.getData(key));
                 });
@@ -1227,8 +1227,8 @@ const webui = (() => {
                 console.error("Invalid key for webui.getData", args[0], args);
                 return;
             }
-            let key = args[0].split(":")[0];
-            let dataContainer = webui.toSnake(key, "-").startsWith("session-")
+            const key = args[0].split(":")[0];
+            const dataContainer = webui.toSnake(key, "-").startsWith("session-")
                 ? watchedSessionData
                 : watchedAppData;
             let data = webui.getNestedData(key, dataContainer);
@@ -1257,7 +1257,7 @@ const webui = (() => {
             const read = (container, name) =>
                 container[webui.toSnake(name, "-")] ?? container[name] ?? undefined;
             if (key.indexOf(".") === -1) return read(data, key);
-            let segments = key.split(".");
+            const segments = key.split(".");
             for (let index = 0; index < segments.length; ++index) {
                 if (!data) return undefined;
                 data = read(data, segments[index]);
@@ -1290,9 +1290,9 @@ const webui = (() => {
         getHtmlFromTemplate(template, data) {
             if (!template || typeof template.assignedElements !== "function")
                 return "";
-            let html = [];
+            const html = [];
             template.assignedElements().forEach((t) => {
-                let v = t.innerHTML;
+                const v = t.innerHTML;
                 if (v) {
                     html.push(v);
                 }
@@ -1306,9 +1306,9 @@ const webui = (() => {
          * @returns {string}
          */
         getQueryData(key) {
-            let data = location.search;
+            const data = location.search;
             if (!data || data[0] !== "?") return null;
-            let dict = {};
+            const dict = {};
             data.substring(1)
                 .split("&")
                 .forEach((kv) => {
@@ -1422,14 +1422,15 @@ const webui = (() => {
             return JSON.stringify(a) === JSON.stringify(b);
         }
         /**
-         * Check if the current domain is localhost.
+         * Check if the current domain is localhost, a name ending in .localhost, or an IP address, as a site in development is.
          *
          * @returns {boolean}
          */
         get isLocalhost() {
             return (
                 domain === "localhost" ||
-                domain === "[::1]" ||
+                domain.endsWith(".localhost") ||
+                domain.startsWith("[") ||
                 /^\d{1,3}(\.\d{1,3}){3}$/.test(domain)
             );
         }
@@ -1450,7 +1451,7 @@ const webui = (() => {
          */
         get isSignedIn() {
             const t = this;
-            let role = t.getDefined(t.getData("session-user-role"), 0);
+            const role = t.getDefined(t.getData("session-user-role"), 0);
             return (role & 1) !== 0;
         }
         /**
@@ -1477,7 +1478,7 @@ const webui = (() => {
          * @returns {object}
          */
         log = (() => {
-            let log = (...args) => console.log(...args);
+            const log = (...args) => console.log(...args);
             log.assert = (...args) => console.assert(...args);
             log.info = (...args) => console.info(...args);
             log.dir = (...args) => console.dir(...args);
@@ -1498,7 +1499,7 @@ const webui = (() => {
          * @returns {string}
          */
         unitIfNumber(input, unit) {
-            let num = parseFloat(input);
+            const num = parseFloat(input);
             if (num === input || `${num}` === input) {
                 return `${num}${unit}`;
             }
@@ -1560,7 +1561,7 @@ const webui = (() => {
          */
         removeWrappingPTags(html, tagPattern) {
             while (html.match(`<p><(${tagPattern})[\> ]{1}`)) {
-                let orig = html;
+                const orig = html;
                 html = html.replace(
                     new RegExp(
                         `\<p\>(\<(${tagPattern}).+\<\/\\2\>)\<\/p\>`,
@@ -1580,7 +1581,7 @@ const webui = (() => {
          * @returns {undefined}
          */
         async closeSharedDrawer() {
-            let el = document.querySelector("webui-drawer.shared");
+            const el = document.querySelector("webui-drawer.shared");
             if (!el) return;
             if (el.classList.contains("open")) {
                 el.classList.remove("open");
@@ -1613,7 +1614,7 @@ const webui = (() => {
                 container.innerHTML = header;
                 header = container;
             } else {
-                let hc = header;
+                const hc = header;
                 header = webui.create("header");
                 header.style.padding = "var(--padding)";
                 header.setAttribute("slot", "header");
@@ -1639,7 +1640,7 @@ const webui = (() => {
                 container.innerHTML = content;
                 content = container;
             }
-            let el = document.querySelector("webui-drawer.shared");
+            const el = document.querySelector("webui-drawer.shared");
             if (!el) {
                 webui.dialog({
                     title: header,
@@ -1694,7 +1695,7 @@ const webui = (() => {
          */
         removeFromParentPTag(el) {
             if (el.parentNode && el.parentNode.nodeName === "P") {
-                let p = el.parentNode;
+                const p = el.parentNode;
                 if (p.parentNode) {
                     p.parentNode.insertBefore(el, p);
                     if (p.innerHTML.trim() === "") {
@@ -1712,7 +1713,7 @@ const webui = (() => {
          * @returns {array} removed children
          */
         removeChildren(el, condition) {
-            let tr = [];
+            const tr = [];
             el.childNodes.forEach((ch) => {
                 if (typeof condition === "function") {
                     if (condition(ch)) {
@@ -1735,7 +1736,7 @@ const webui = (() => {
          * @returns {undefined}
          */
         removeClass(el, prefix) {
-            let r = [];
+            const r = [];
             el.classList.forEach((c) => {
                 if (c.startsWith(prefix)) {
                     r.push(c);
@@ -1752,7 +1753,7 @@ const webui = (() => {
          * @returns {undefined}
          */
         removeElements(parent, selector, action) {
-            let tr = [];
+            const tr = [];
             parent.querySelectorAll(selector).forEach((n) => {
                 tr.push(n);
                 if (typeof action === "function") {
@@ -1772,7 +1773,7 @@ const webui = (() => {
          */
         repeat(digit, length) {
             if (!length) return "";
-            let digits = [];
+            const digits = [];
             let index = 0;
             while (index++ < length) {
                 digits.push(digit);
@@ -1821,7 +1822,7 @@ const webui = (() => {
         replaceData(text, data) {
             if (!text.includes("{")) return text;
             if (text.indexOf("{TEMPLATE_ROWDATA}") !== -1) {
-                let rowData = webui.escapeForHTML(JSON.stringify(data));
+                const rowData = webui.escapeForHTML(JSON.stringify(data));
                 let limit = 0;
                 while (
                     text.indexOf("{TEMPLATE_ROWDATA}") !== -1 &&
@@ -1831,9 +1832,9 @@ const webui = (() => {
                 }
             }
             Object.keys(data).forEach((key) => {
-                let keyName = `${key.replace(/-/g, "_").toUpperCase()}`;
-                let rkey = `{${keyName}}`;
-                let tkey = `{TEMPLATE_${key.replace(/-/g, "_").toUpperCase()}}`;
+                const keyName = `${key.replace(/-/g, "_").toUpperCase()}`;
+                const rkey = `{${keyName}}`;
+                const tkey = `{TEMPLATE_${key.replace(/-/g, "_").toUpperCase()}}`;
                 let val = data[key];
                 if (val === undefined || val === null) {
                     val = "";
@@ -1868,7 +1869,7 @@ const webui = (() => {
                 context = t;
                 parts.shift();
             }
-            let func = parts.reduce((acc, part) => {
+            const func = parts.reduce((acc, part) => {
                 if (acc && typeof acc === "object" && part in acc) {
                     return acc[part];
                 }
@@ -1986,12 +1987,12 @@ const webui = (() => {
         setData(key, value) {
             if (!key) return;
             key = key.split(":")[0];
-            let sections = key.split(".");
+            const sections = key.split(".");
             if (sections.some((section) => UNSAFE_DATA_KEYS.has(section))) {
                 webui.log.warn(`Ignoring unsafe data key ${key}`);
                 return;
             }
-            let baseKey = webui.toSnake(sections[0], "-");
+            const baseKey = webui.toSnake(sections[0], "-");
             if (appDataLimit.indexOf(baseKey) !== -1) {
                 if (appDataOnce.indexOf(baseKey) !== -1) {
                     webui.log.warn(
@@ -2002,7 +2003,7 @@ const webui = (() => {
                 appDataOnce.push(baseKey);
             }
             const isSessionKey = baseKey.startsWith("session-");
-            let dataContainer = isSessionKey ? watchedSessionData : watchedAppData;
+            const dataContainer = isSessionKey ? watchedSessionData : watchedAppData;
             if (sections.length === 1) {
                 key = webui.toSnake(key, "-");
                 if (isSameData(dataContainer[key], value)) {
@@ -2327,7 +2328,7 @@ const webui = (() => {
          * @returns {undefined}
          */
         transferChildren(from, to) {
-            let nodes = [];
+            const nodes = [];
             from.childNodes.forEach((ch) => {
                 nodes.push(ch);
             });
@@ -2343,15 +2344,15 @@ const webui = (() => {
          * @returns {string}
          */
         trimLinePreTabs(html, tabLength = 4) {
-            let lines = [],
+            const lines = [],
                 ls = 0;
-            let tabRepl = webui.repeat(" ", tabLength);
-            let startLines = html.replace(/\t/g, tabRepl).split("\n");
+            const tabRepl = webui.repeat(" ", tabLength);
+            const startLines = html.replace(/\t/g, tabRepl).split("\n");
             let tabLen = 999;
             let index = 0;
-            for (let line of startLines) {
+            for (const line of startLines) {
                 if (index++ == 0) continue;
-                let m = line.match(/^([ ]*)/)[0].length;
+                const m = line.match(/^([ ]*)/)[0].length;
                 if (m === 0) return html;
                 if (m < tabLen) {
                     tabLen = m;
@@ -2361,8 +2362,8 @@ const webui = (() => {
                 tabLen = 0;
             }
             if (tabLen === 0) return html;
-            let rgx = new RegExp(`^[ ]{1,${tabLen}}`);
-            for (let line of startLines) {
+            const rgx = new RegExp(`^[ ]{1,${tabLen}}`);
+            for (const line of startLines) {
                 lines.push(line.replace(rgx, ""));
             }
             return lines.join("\n");
@@ -2374,7 +2375,7 @@ const webui = (() => {
          * @returns {string}
          */
         trimLinePreWhitespce(html) {
-            let lines = [];
+            const lines = [];
             html.split("\n").forEach((l) => {
                 lines.push(l.trim());
             });
@@ -2478,20 +2479,20 @@ const webui = (() => {
                 if (pendingSigninCode) {
                     const code = pendingSigninCode;
                     pendingSigninCode = null;
-                    let signin = await t.fetchApi("user/signin/code", { code: code });
+                    const signin = await t.fetchApi("user/signin/code", { code: code });
                     if (signin.status !== 200) {
-                        let message = await signin.text();
+                        const message = await signin.text();
                         t.alert(t.escapeHtml(message || "Sign-in failed. Please sign in again."), "warning");
                     }
                 }
-                let resp = await t.fetchApi(t.appConfig.rolesApi, null, "get");
+                const resp = await t.fetchApi(t.appConfig.rolesApi, null, "get");
                 if (resp.status === 200) {
-                    let cookieAge =
+                    const cookieAge =
                         parseInt(resp.headers.get("X-Cookie-Age") || "") || 30;
                     if (cookieAge > 0) {
                         t.setData("session-autosignout", cookieAge);
                     }
-                    let r = parseInt(await resp.text());
+                    const r = parseInt(await resp.text());
                     if (r >= -1) {
                         t.setData("session-user-role", r);
                     } else {
@@ -2545,7 +2546,7 @@ const webui = (() => {
                 return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(
                     /[xy]/g,
                     function (c) {
-                        let r = (Math.random() * 16) | 0,
+                        const r = (Math.random() * 16) | 0,
                             v = c == "x" ? r : (r & 0x3) | 0x8;
                         return v.toString(16);
                     },
@@ -2587,7 +2588,7 @@ const webui = (() => {
          * @returns {undefined}
          */
         unwatchAppDataChanges(handler) {
-            let index = notifyForAppDataChanges.indexOf(handler);
+            const index = notifyForAppDataChanges.indexOf(handler);
             if (index === -1) return;
             notifyForAppDataChanges.splice(index, 1);
         }
@@ -2598,7 +2599,7 @@ const webui = (() => {
          * @returns {undefined}
          */
         unwatchSessionDataChanges(handler) {
-            let index = notifyForSessionDataChanges.indexOf(handler);
+            const index = notifyForSessionDataChanges.indexOf(handler);
             if (index === -1) return;
             notifyForSessionDataChanges.splice(index, 1);
         }
@@ -2628,20 +2629,18 @@ const webui = (() => {
          * @param {number|function} milliseconds - milliseconds to wait | Method that returns true|false and flags when the wait can resolve.
          * @returns {Promise}
          */
-        wait(milliseconds) {
-            return new Promise(async (resolve) => {
-                if (typeof milliseconds === "function") {
-                    let limit = 0;
-                    let result = milliseconds(++limit);
-                    while (!result && limit < 100) {
-                        await webui.wait(100);
-                        result = milliseconds(++limit);
-                    }
-                    resolve(limit);
-                } else {
-                    setTimeout(resolve, milliseconds);
+        async wait(milliseconds) {
+            if (typeof milliseconds === "function") {
+                // A check that throws rejects the wait, rather than leaving it waiting forever.
+                let limit = 0;
+                let result = milliseconds(++limit);
+                while (!result && limit < 100) {
+                    await webui.wait(100);
+                    result = milliseconds(++limit);
                 }
-            });
+                return limit;
+            }
+            return new Promise((resolve) => setTimeout(resolve, milliseconds));
         }
     }
     const webui = new WebUI();
@@ -2656,7 +2655,7 @@ const webui = (() => {
         });
     //storage_accepted
     function getNodeKey(node) {
-        let segments = [];
+        const segments = [];
         segments.push(node.nodeName.toLowerCase());
         if (node.classList.length) {
             segments.push(node.classList[0]);
@@ -2665,8 +2664,8 @@ const webui = (() => {
         return segments.join("_");
     }
     function saveState(node) {
-        let key = getNodeKey(node);
-        let state = {};
+        const key = getNodeKey(node);
+        const state = {};
         node.dataset.state.split("|").forEach((attr) => {
             // A component can say what to save in place of what the attribute holds now, such as a drawer undocked
             // only while the window is narrow, which is saved docked. null saves nothing.
@@ -2679,8 +2678,8 @@ const webui = (() => {
         storage.setItem(key, JSON.stringify(state));
     }
     function loadState(node) {
-        let key = getNodeKey(node);
-        let item = storage.getItem(key);
+        const key = getNodeKey(node);
+        const item = storage.getItem(key);
         if (!item) return;
         let state;
         try {
@@ -2705,9 +2704,9 @@ const webui = (() => {
     function applyDataHide() {
         map.hides.forEach((el) => {
             if (!el.isConnected) return;
-            let sel = el.dataset.hide;
+            const sel = el.dataset.hide;
             if (!sel) return;
-            let found = document.querySelector(sel);
+            const found = document.querySelector(sel);
             el.style.display = found ? "" : "none";
         });
     }
@@ -2806,7 +2805,7 @@ const webui = (() => {
                 return;
             }
         }
-        let key = [el.dataset.trigger, el.dataset.bind]
+        const key = [el.dataset.trigger, el.dataset.bind]
             .filter(Boolean)
             .join("|");
         if (!key) return;
@@ -2837,7 +2836,7 @@ const webui = (() => {
                     el.localName === "button" && el.value === ""
                         ? undefined
                         : el.value;
-                let value = webui.getDefined(
+                const value = webui.getDefined(
                     typeof el.getValue === "function"
                         ? el.getValue()
                         : undefined,
@@ -2864,12 +2863,12 @@ const webui = (() => {
         }
         function getToSet(key) {
             let toSet = "setter";
-            let combinedAttrs = [el.dataset.subscribe, el.dataset.bind]
+            const combinedAttrs = [el.dataset.subscribe, el.dataset.bind]
                 .filter(Boolean)
                 .join("|");
             combinedAttrs.split("|").forEach((ds) => {
                 ds = ds.trim();
-                let kts = ds.split(":").map((part) => part.trim());
+                const kts = ds.split(":").map((part) => part.trim());
                 if (!(key === ds || kts[0] === key)) return;
                 if (kts.length === 2) {
                     toSet = kts[1];
@@ -2879,7 +2878,7 @@ const webui = (() => {
         }
         key.split("|").forEach((key) => {
             key = key.trim();
-            let toSet = getToSet(key);
+            const toSet = getToSet(key);
             if (toSet === "click") return;
             if (key.indexOf(":") !== -1) {
                 key = key.split(":")[0];
@@ -2888,11 +2887,11 @@ const webui = (() => {
             (function attempt() {
                 try {
                     value = webui.getData(key);
-                    let isNull = value === null || value === undefined;
+                    const isNull = value === null || value === undefined;
                     if (el.__setdata === undefined) {
                         el.__setdata = {};
                     }
-                    let cv =
+                    const cv =
                         typeof value === "string"
                             ? webui.hashCode(value)
                             : webui.hashCode(JSON.stringify(value));
@@ -2903,8 +2902,8 @@ const webui = (() => {
                     el.__setdata[key] = cv;
                     switch (toSet) {
                         case "setter":
-                            let field = webui.toCamel(key);
-                            let fsetter = webui.toCamel(`set-${field}`);
+                            const field = webui.toCamel(key);
+                            const fsetter = webui.toCamel(`set-${field}`);
                             if (typeof el[fsetter] === "function") {
                                 el[fsetter](value, key);
                             } else if (typeof el[field] === "function") {
@@ -3166,7 +3165,7 @@ const webui = (() => {
     }
     function registerNode(node) {
         if (!node || typeof node.getAttribute !== "function") return;
-        let def = node.getAttribute("data-default");
+        const def = node.getAttribute("data-default");
         if (def) {
             def.split("|").forEach((pair) => {
                 let [defKey, defVal] = pair.split(":");
@@ -3180,10 +3179,10 @@ const webui = (() => {
                 }
             });
         }
-        let sub = node.getAttribute("data-subscribe");
+        const sub = node.getAttribute("data-subscribe");
         if (sub) {
             sub.split("|").forEach((dk) => {
-                let dataKey = dk.split(":")[0].trim();
+                const dataKey = dk.split(":")[0].trim();
                 addSubscriber(dataKey, node);
                 setDataToEl(node, dataKey);
             });
@@ -3193,20 +3192,20 @@ const webui = (() => {
         // A checkbox or radio has a value whether or not it is checked, so it is skipped.
         const holdsValue = !def && !clickTriggers.has(node.nodeName) && !/^(checkbox|radio)$/i.test(node.getAttribute("type") || "");
         const startValue = holdsValue ? node.getAttribute("value") : null;
-        let trig = node.getAttribute("data-trigger");
+        const trig = node.getAttribute("data-trigger");
         if (trig) {
             trig.split("|").forEach((tk) => {
-                let triggerKey = tk.split(":")[0].trim();
+                const triggerKey = tk.split(":")[0].trim();
                 if (!map.triggers[triggerKey])
                     map.triggers[triggerKey] = new Set();
                 map.triggers[triggerKey].add(node);
                 if (startValue) webui.setDefault(triggerKey, startValue);
             });
         }
-        let bind = node.getAttribute("data-bind");
+        const bind = node.getAttribute("data-bind");
         if (bind) {
             bind.split("|").forEach((bk) => {
-                let bindKey = bk.split(":")[0].trim();
+                const bindKey = bk.split(":")[0].trim();
                 if (startValue) webui.setDefault(bindKey, startValue);
                 addSubscriber(bindKey, node);
                 setDataToEl(node, bindKey);
@@ -3214,7 +3213,7 @@ const webui = (() => {
                 map.triggers[bindKey].add(node);
             });
         }
-        let hide = node.getAttribute("data-hide");
+        const hide = node.getAttribute("data-hide");
         if (hide) {
             map.hides.add(node);
         }
@@ -3340,7 +3339,7 @@ const webui = (() => {
                 `${contentPage}${location.search}`,
                 appSettings.encryptPageData,
             );
-            let data = await fetch(`${pageDataEndpoint}${dataUrl}`, { signal });
+            const data = await fetch(`${pageDataEndpoint}${dataUrl}`, { signal });
             if (!data.ok) {
                 webui.log.warn("Returned page data was not ok for %o", dataUrl);
                 return {};
@@ -3357,7 +3356,7 @@ const webui = (() => {
         if (currentHash === "") return;
         setTimeout(() => {
             if (currentHash !== location.hash) return;
-            let el = webui.querySelector(
+            const el = webui.querySelector(
                 `[hash="${CSS.escape(currentHash.substring(1))}"]`,
             );
             if (!el) return;
@@ -3411,7 +3410,7 @@ const webui = (() => {
             return;
         }
         loadPageWaits = 0;
-        let page =
+        const page =
             location.pathname === "/"
                 ? "/" + appSettings.rootPage
                 : location.pathname;
@@ -3453,9 +3452,9 @@ const webui = (() => {
         if (appSettings.encryptPageContent) {
             contentUrl = encryptUrl(contentUrl, appSettings.encryptPageContent);
         }
-        let fullContentUrl = `${appSettings.pageContentEndpoint ?? webui.getData("app-content-endpoint")}${contentUrl}`;
-        let fetchContent = fetch(fullContentUrl, { signal });
-        let fetchData = fetchRemoteData(contentPage, signal);
+        const fullContentUrl = `${appSettings.pageContentEndpoint ?? webui.getData("app-content-endpoint")}${contentUrl}`;
+        const fetchContent = fetch(fullContentUrl, { signal });
+        const fetchData = fetchRemoteData(contentPage, signal);
         // A superseded load returns before awaiting this, so its rejection would otherwise go unhandled.
         fetchData.catch(() => {});
         const firstLoad = isFirstPageLoad;
@@ -3469,21 +3468,21 @@ const webui = (() => {
             scrollPageToTop();
         }
         webui.setData("page-path", page);
-        let timerStart = Date.now();
+        const timerStart = Date.now();
         let title = location.pathname;
         let subTitle = undefined;
-        let navLink = webui.querySelector(`[url="${CSS.escape(location.pathname)}"]`)?.innerText;
+        const navLink = webui.querySelector(`[url="${CSS.escape(location.pathname)}"]`)?.innerText;
         if (navLink) {
             subTitle = location.pathname;
             title = navLink.replace(/[-_]+/g, ' ').trim();
         }
         try {
-            let contentResult = await fetchContent;
+            const contentResult = await fetchContent;
             if (!contentResult.ok) {
                 throw Error("Returned page content was not ok");
             }
-            let body = await contentResult.text();
-            let elapsed = Date.now() - timerStart;
+            const body = await contentResult.text();
+            const elapsed = Date.now() - timerStart;
             // Give the old page time to fade out.
             if (!firstLoad && elapsed < 300) {
                 await transitionDelay(300 - elapsed);
@@ -3494,13 +3493,13 @@ const webui = (() => {
             webui.setData('page-title', title);
             webui.setData('page-subtitle', subTitle);
             if (body.startsWith(`<!DOCTYPE`)) {
-                let err = new Error(
+                const err = new Error(
                     `Invalid page content loaded from ${fullContentUrl}`,
                 );
                 err.status = 404;
                 throw err;
             }
-            let content = webui.applyAppDataToContent(body);
+            const content = webui.applyAppDataToContent(body);
             appSettings.app.setPageContent(
                 content,
                 watchedAppData,
@@ -3515,7 +3514,7 @@ const webui = (() => {
             }, 100);
         } catch (ex) {
             if (isStale()) return;
-            let elapsed = Date.now() - timerStart;
+            const elapsed = Date.now() - timerStart;
             if (!firstLoad && elapsed < 300) {
                 await transitionDelay(300 - elapsed);
             }
@@ -3533,7 +3532,7 @@ const webui = (() => {
             appSettings.app.setPageContent(fallbackHtml, watchedAppData);
         }
         try {
-            let data = await fetchData;
+            const data = await fetchData;
             if (isStale()) return;
             webui.setData("page-data", data);
             if (!data.forEach) {
@@ -3545,7 +3544,7 @@ const webui = (() => {
             if (isStale()) return;
             console.error("Failed loading page data", ex);
         }
-        let elapsed = Date.now() - timerStart;
+        const elapsed = Date.now() - timerStart;
         if (firstLoad) {
             // Show the page once its components are ready, so they do not pop in one at a time, but never wait
             // longer than the fade would have.
@@ -3593,7 +3592,7 @@ const webui = (() => {
             return Promise.resolve();
         }
         load = new Promise((resolve, reject) => {
-            let script = webui.create("script");
+            const script = webui.create("script");
             script.setAttribute("async", true);
             script.setAttribute("src", src);
             script.setAttribute("crossorigin", "anonymous");
@@ -3642,7 +3641,7 @@ const webui = (() => {
         ) {
             processWebUINode(el.nodeName);
         }
-        let pl = el.getAttribute("preload");
+        const pl = el.getAttribute("preload");
         if (pl && typeof pl.replace === "function") {
             parsePreloadList(pl).forEach(preloadFromAttribute);
         }
@@ -3814,7 +3813,7 @@ const webui = (() => {
                     stop();
                     handleDataTrigger(target);
                 }
-                let href = target.getAttribute("href");
+                const href = target.getAttribute("href");
                 if (href) {
                     const hasScheme = /^[a-z][a-z0-9+.-]*:/i.test(href);
                     if (hasScheme && !/^https?:/i.test(href)) {
@@ -3839,7 +3838,7 @@ const webui = (() => {
                     breakAtEnd = true;
                 }
                 if (target.dataset.setattr) {
-                    let [val, attr, sel] = target.dataset.setattr
+                    const [val, attr, sel] = target.dataset.setattr
                         .split("|")
                         .reverse();
                     if (sel) {
@@ -3853,7 +3852,7 @@ const webui = (() => {
                     break;
                 }
                 if (target.dataset.toggleclass) {
-                    let [cls, sel] = target.dataset.toggleclass
+                    const [cls, sel] = target.dataset.toggleclass
                         .split("|")
                         .reverse();
                     if (sel) {
@@ -3868,7 +3867,7 @@ const webui = (() => {
                 }
                 if (target.dataset.removeclass) {
                     target.dataset.removeclass.split(";").forEach((ds) => {
-                        let [cls, sel] = ds.split("|").reverse();
+                        const [cls, sel] = ds.split("|").reverse();
                         if (sel) {
                             webui.querySelectorAll(sel).forEach((el) => {
                                 if (removeClass(el, cls)) applyDynStyles = true;
@@ -3879,7 +3878,7 @@ const webui = (() => {
                     });
                 }
                 if (target.dataset.toggleattr) {
-                    let [attr, sel] = target.dataset.toggleattr
+                    const [attr, sel] = target.dataset.toggleattr
                         .split("|")
                         .reverse();
                     if (sel) {
@@ -3932,7 +3931,7 @@ const webui = (() => {
         // const FIVE_MINUTES_MS = 5 * 60 * 1000;
         // let lastError = {};
         function buildMessage(event) {
-            let msg = [];
+            const msg = [];
             if (event.message) {
                 msg.push(event.message);
             }
@@ -4074,7 +4073,7 @@ function setupWebuiTooltips() {
                 target = target.parentNode || target.host;
                 continue;
             }
-            let title = target.getAttribute("title");
+            const title = target.getAttribute("title");
             if (title && title != "null") {
                 moveTitle(target, title);
                 return [target, title];
@@ -4082,7 +4081,7 @@ function setupWebuiTooltips() {
                 target.removeAttribute("title");
             }
             if (titled.has(target)) return [target, titled.get(target)];
-            let ariaLabel = target.getAttribute("aria-label");
+            const ariaLabel = target.getAttribute("aria-label");
             if (ariaLabel) {
                 // A landmark or group label names a whole region for screen readers, such as the nav's "Site menu".
                 // Showing it for everything inside would flicker on and off between that region's own labels.
@@ -4109,7 +4108,7 @@ function setupWebuiTooltips() {
     let lastPointerType = "mouse";
     document.addEventListener("pointerdown", (ev) => { lastPointerType = ev.pointerType; }, { capture: true, passive: true });
     document.addEventListener("pointermove", (ev) => { lastPointerType = ev.pointerType; }, { capture: true, passive: true });
-    let tooltipDistancePadding = 30;
+    const tooltipDistancePadding = 30;
     document.body.addEventListener("click", CloseIfOpen);
     document.body.addEventListener("input", CloseIfOpen);
     let isTooltipTicking = false;
@@ -4124,7 +4123,7 @@ function setupWebuiTooltips() {
         const eventTarget = path[0];
         requestAnimationFrame(() => {
             try {
-                let [target, display] =
+                const [target, display] =
                     CheckContainersForAriaLabel(eventTarget);
                 if (!target) {
                     skippedElement = null;
@@ -4143,7 +4142,7 @@ function setupWebuiTooltips() {
                 // An element can mark the part of it whose text shows the label, and can be cut off, with data-clip,
                 // such as an option's name beside its icon.
                 const shown = target.querySelector?.("[data-clip]") || target;
-                let targetDisplay = `${shown.innerText}`.trim();
+                const targetDisplay = `${shown.innerText}`.trim();
                 if (
                     targetDisplay === display &&
                     !webui.isTextOverflowing(shown)
@@ -4153,7 +4152,7 @@ function setupWebuiTooltips() {
                     return;
                 }
                 skippedElement = null;
-                let client = target.getBoundingClientRect();
+                const client = target.getBoundingClientRect();
                 isShowing = true;
                 capturedElement = target;
                 clearInterval(visibilityTimer);
@@ -4164,7 +4163,7 @@ function setupWebuiTooltips() {
                     if (Tooltip.matches(":popover-open")) Tooltip.hidePopover();
                     Tooltip.showPopover();
                 }
-                let myposition = {
+                const myposition = {
                     x: client.left + client.width / 2 - Tooltip.clientWidth / 2,
                     y: client.top - tooltipDistancePadding,
                 };

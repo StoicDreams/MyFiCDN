@@ -17,7 +17,7 @@ webui.define('webui-page-footer', {
         t._copyright = webui.create('webui-paper', { style: 'flex:1 1 0;white-space:normal;text-align:center;' });
         t._footer.appendChild(t._copyright);
         t._footer.appendChild(webui.create('webui-poweredby'));
-        let cf = t.innerHTML;
+        const cf = t.innerHTML;
         if (cf) {
             t._contentFooter = webui.create('footer', { slot: 'content-footer' });
             t._contentFooter._template = cf;
@@ -47,8 +47,8 @@ webui.define('webui-page-footer', {
     },
     buildCopyright() {
         const t = this;
-        let currentYear = new Date().getFullYear();
-        let company = t.company || '';
+        const currentYear = new Date().getFullYear();
+        const company = t.company || '';
         let year = parseInt(t.copyright || currentYear);
         if (!year) { year = currentYear; }
         if (year <= (currentYear - 2000)) { year += 2000; }

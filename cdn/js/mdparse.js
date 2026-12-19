@@ -176,7 +176,7 @@ export class MarkdownParser {
         t.addRule('blockquote_group', /^[\s]*> ?/, (line, state) => {
             if (state.inCodeBlock || state.inTemplate) return { type: 'literal', content: line };
             let lineContent = line.replace(/^[\s]*> ?/, '');
-            let themeMatch = lineContent.match(/^\[([a-z]+)?\:?([A-Za-z-_ ]+)?\] ?/);
+            const themeMatch = lineContent.match(/^\[([a-z]+)?\:?([A-Za-z-_ ]+)?\] ?/);
             let theme = 'info';
             let cite = '';
             if (themeMatch) {
@@ -187,8 +187,8 @@ export class MarkdownParser {
             state.inBlockquote = true;
             return { type: "blockquote", content: lineContent, theme, cite };
         }, (html, token, parser) => {
-            let theme = token.theme || 'info';
-            let cite = token.cite || '';
+            const theme = token.theme || 'info';
+            const cite = token.cite || '';
             return `${html}<webui-quote theme="${parser.escapeQuote(theme)}" cite="${parser.escapeQuote(cite)}">${parser.parse(token.content.join('\n'))}</webui-quote>\n`;
         });
         t.addRule('html_line', (line, state) => {
@@ -213,7 +213,7 @@ export class MarkdownParser {
         }, (html, token, parser) => `${html}${parser.renderInline(token.content)}\n`);
         t.addRule('code_block_start', RX_FENCE, (line, state) => {
             line = line.trim();
-            let [, tag, lang, , label] = line.match(/^(`{3,}|~{3,})([^:\|;]*)(:|\||;)?(.*)/);
+            const [, tag, lang, , label] = line.match(/^(`{3,}|~{3,})([^:\|;]*)(:|\||;)?(.*)/);
             if (state.inCodeBlock) {
                 if (state.codeBlockTag === tag) {
                     state.inCodeBlock = false;
@@ -331,7 +331,7 @@ export class MarkdownParser {
                 i += 2;
                 continue;
             }
-            let c = text[i];
+            const c = text[i];
             if (!inCodeBlock) {
                 if (!inTag && c === '<' && /[a-zA-Z\/!]/.test(text[i + 1] || '')) inTag = true;
                 else if (inTag && !inStr && (c === '"' || c === "'")) { inStr = true; strChar = c; }
@@ -444,7 +444,7 @@ export class MarkdownParser {
                 state.blockquoteBuffer.length = 0;
             }
         };
-        for (let line of state.lines) {
+        for (const line of state.lines) {
             let matched = false;
             if (line.trim() === '') {
                 flushTable(); flushBlockquote();
@@ -454,7 +454,7 @@ export class MarkdownParser {
             if (state.tableBuffer.length === 1 && !t.isTableDelimiter(line, state.tableBuffer[0])) {
                 flushTable();
             }
-            for (let rule of this.rules) {
+            for (const rule of this.rules) {
                 if (typeof rule.test === 'function' ? rule.test(line, state) : rule.test.test(line)) {
                     matched = true;
                     const result = rule.processor(line, state);
@@ -504,11 +504,11 @@ export class MarkdownParser {
             state.tokens.push({ type: noParagraph ? 'no_paragraph' : 'paragraph', content: line.trim() });
         }
         flushTable(); flushBlockquote();
-        let equalizedTokens = [];
+        const equalizedTokens = [];
         let blockBuf = [];
         let inEqBlock = false;
         for (let i = 0; i < state.tokens.length; i++) {
-            let t = state.tokens[i];
+            const t = state.tokens[i];
             if (!inEqBlock && (t.type === 'code_block_start' || t.type === 'webui_code_start' || (t.type === 'literal_inline' && /^[\s]*<template\b[^>]*>/i.test(t.content)))) {
                 inEqBlock = true;
             }
@@ -584,7 +584,7 @@ export class MarkdownParser {
         let tabLen = 999;
         for (let i = 1; i < startLines.length; i++) {
             if (startLines[i].trim() === '') continue;
-            let m = startLines[i].match(/^([ ]*)/)[0].length;
+            const m = startLines[i].match(/^([ ]*)/)[0].length;
             if (m === 0) return html;
             if (m < tabLen) tabLen = m;
         }

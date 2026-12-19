@@ -50,7 +50,7 @@
         },
         applyPagination() {
             const t = this;
-            let id = webui.uuid();
+            const id = webui.uuid();
             t._apid = id;
             setTimeout(async () => {
                 if (t._apid !== id) return;
@@ -95,7 +95,7 @@
             t.style.display = 'flex';
             t.style.flexDirection = 'column';
             t.style.flexGap = 'var(--padding)';
-            let colorOptions = JSON.stringify([
+            const colorOptions = JSON.stringify([
                 { value: '', display: 'None' },
                 { value: 'black', display: 'Black' },
                 { value: 'white', display: 'White' },
@@ -118,9 +118,9 @@
             t._inputs.appendChild(t._svgContainer);
             t._iconPreview = webui.create('webui-icon', { style: 'position:absolute;height:100%;top:0;left:0;' });
             t._svgContainer.appendChild(t._iconPreview);
-            let icons = [];
+            const icons = [];
             icons.push(t._iconPreview);
-            let inputsColumn = webui.create('webui.flex', { column: '' });
+            const inputsColumn = webui.create('webui.flex', { column: '' });
             t._inputs.appendChild(inputsColumn);
             inputsColumn.appendChild(webui.create('h6', { html: `<strong>Icon Search</strong>` }));
             t._inputSearch = webui.create('webui-input-text', { 'label': `Search / Filter Icons`, value: '', placeholder: "menu" });
@@ -196,7 +196,7 @@
             t._rotate = webui.create('webui-input-range', { label: 'Rotation', min: 0, max: 355, step: 5, style: 'flex:1;' });
             {
                 function inputUpdated() {
-                    let value = parseInt(t._rotate.value) || 0;
+                    const value = parseInt(t._rotate.value) || 0;
                     icons.forEach(icon => {
                         if (value > 0) {
                             icon.setAttribute('rotate', value);
@@ -258,7 +258,7 @@
             if (cf === t._cf) return;
             t._cf = cf;
             if (typeof t._inputSearch.value !== 'string') return;
-            let filter = t._inputSearch.value.trim().toLowerCase();
+            const filter = t._inputSearch.value.trim().toLowerCase();
             const searchHandler = t.customSearch || webui.iconSearchHandler || (t._emojiEnabled && webui.proxy?.searchEmojis ? (q) => webui.proxy.searchEmojis(q) : null);
             if (filter && t._emojiEnabled && typeof searchHandler === 'function') {
                 const currentOpId = ++t._searchOpId;
@@ -272,8 +272,8 @@
                                 if (typeof item === 'string') {
                                     return { name: item.startsWith('emoji-') ? item : `emoji-${item}`, display: item };
                                 }
-                                let key = item.shortcode || item.name || item.emoji;
-                                let iconName = item.iconName || (key ? `emoji-${key.replace(/[\s-]+/g, '_').toLowerCase()}` : '');
+                                const key = item.shortcode || item.name || item.emoji;
+                                const iconName = item.iconName || (key ? `emoji-${key.replace(/[\s-]+/g, '_').toLowerCase()}` : '');
                                 return {
                                     name: iconName,
                                     display: item.display || item.name || key,
@@ -296,7 +296,7 @@
         runLocalFilter(filter) {
             const t = this;
             t._filteredKeys = [];
-            let source = t._emojiEnabled ? t._emojis : t._icons;
+            const source = t._emojiEnabled ? t._emojis : t._icons;
             const words = filter ? searchWords(filter) : [];
             source.forEach(icon => {
                 const text = words.length ? searchText(icon) : '';
@@ -309,7 +309,7 @@
         },
         buildIconCode() {
             const t = this;
-            let ico = t._iconPreview.cloneNode();
+            const ico = t._iconPreview.cloneNode();
             ico.removeAttribute('style');
             ico.removeAttribute('has-shadow');
             // Icons add these for screen readers themselves, so they do not belong in the code to copy.
@@ -323,9 +323,9 @@
             const name = ico.getAttribute('icon') || '';
             const shapedName = shape ? `${shape}_${name}` : name;
             ico.removeAttribute('shape');
-            let code = ico.outerHTML.replace(`icon="${name}"`, `icon="${shapedName}"`);
+            const code = ico.outerHTML.replace(`icon="${name}"`, `icon="${shapedName}"`);
             t._codeSample.value = code;
-            let pipeData = [];
+            const pipeData = [];
             pipeData.push(shapedName);
             ico.getAttributeNames().forEach(attr => {
                 switch (attr) {
@@ -333,7 +333,7 @@
                     case 'icon':
                         break;
                     default:
-                        let value = ico.getAttribute(attr);
+                        const value = ico.getAttribute(attr);
                         if (value) {
                             pipeData.push(`${attr}:${value}`);
                         } else {
@@ -347,7 +347,7 @@
             t._codeSamplePiped.value = `<webui-icon icon="${t.pipedValue}"></webui-icon>`;
             t._codePipedAttr.value = t.pipedValue;
             t.applyPipedValues();
-            let ev = new CustomEvent('icon-update', { detail: t.pipedValue });
+            const ev = new CustomEvent('icon-update', { detail: t.pipedValue });
             t.dispatchEvent(ev);
         },
         appendPipe(name) {
@@ -386,20 +386,20 @@
               await webui.wait(10);
           }
           t.resetOptions();
-          let pipedData = (pipedValue || '').split('|');
-          let [icon, shape] = splitShape(pipedData.shift() || '');
+          const pipedData = (pipedValue || '').split('|');
+          const [icon, shape] = splitShape(pipedData.shift() || '');
           if (shape) pipedData.unshift(`shape:${shape}`);
           pipedData.forEach(segment => {
               if (segment.indexOf(':') !== -1) {
-                  let kv = segment.split(':');
-                  let dd = t[`_${kv[0]}`];
+                  const kv = segment.split(':');
+                  const dd = t[`_${kv[0]}`];
                   if (kv[0] === 'shape') kv[1] = { tri: 'triangle', octogon: 'octo' }[kv[1]] || kv[1];
                   if (dd) {
                       dd.value = kv[1];
                   }
                   t._iconPreview.setAttribute(kv[0], kv[1]);
               } else {
-                  let toggle = t[`_${segment}Toggle`];
+                  const toggle = t[`_${segment}Toggle`];
                   if (toggle) {
                       toggle.value = true;
                   }
@@ -420,14 +420,14 @@
         },
         render() {
             const t = this;
-            let perPage = t.perPage || 20;
-            let page = t.page || 1;
+            const perPage = t.perPage || 20;
+            const page = t.page || 1;
             let startIndex = (page - 1) * perPage;
             if (startIndex > t._filteredKeys.length) {
                 startIndex = 0;
             }
-            let endIndex = startIndex + perPage;
-            let pageIcons = t._filteredKeys.slice(startIndex, endIndex);
+            const endIndex = startIndex + perPage;
+            const pageIcons = t._filteredKeys.slice(startIndex, endIndex);
             t._bottomGrid.innerHTML = '';
             t._containers.length = 0;
             if (pageIcons.length === 0) {
@@ -445,14 +445,14 @@
         },
         createIconContainer(data) {
             const t = this;
-            let icon = data.name;
-            let display = data.display || data.name;
-            let container = webui.create('button', { type: 'button', style: 'flex-direction:column;' });
+            const icon = data.name;
+            const display = data.display || data.name;
+            const container = webui.create('button', { type: 'button', style: 'flex-direction:column;' });
             container.icon = data;
-            let el = webui.create('webui-icon', { icon: t.appendPipe(icon), width: '32' });
+            const el = webui.create('webui-icon', { icon: t.appendPipe(icon), width: '32' });
             container.appendChild(el);
             container.el = el;
-            let label = webui.create('span', { text: display });
+            const label = webui.create('span', { text: display });
             container.appendChild(label);
             container.addEventListener('click', _ => {
                 t.setIcon(icon);
@@ -479,7 +479,7 @@
         async loadEmojis() {
             const t = this;
             t._emojis.length = 0;
-            let emojis = [];
+            const emojis = [];
             try {
                 const _emojiMap = await webui.fetchWithCache(emojiSource, true);
                 Object.keys(_emojiMap).forEach(key => emojis.push({

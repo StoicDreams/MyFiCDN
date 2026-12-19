@@ -328,11 +328,11 @@
             let index = 0;
             data = data.filter(d => Object.keys(d).length > 0);
             data.forEach(item => {
-                let displayItem = webui.setDefaultData(item, { name: 'Name', label: 'Missing Label', content: 'Missing Content' });
+                const displayItem = webui.setDefaultData(item, { name: 'Name', label: 'Missing Label', content: 'Missing Content' });
                 displayItem['tab-index'] = index++;
                 displayItem['tab-page'] = index;
-                let btn = webui.create('webui-button', { slot: 'tabs', 'data-dynamic': '1' });
-                let content = webui.create('webui-page-segment', { slot: 'content', 'data-dynamic': '1', 'theme': t.contentTheme || 'inherit' });
+                const btn = webui.create('webui-button', { slot: 'tabs', 'data-dynamic': '1' });
+                const content = webui.create('webui-page-segment', { slot: 'content', 'data-dynamic': '1', 'theme': t.contentTheme || 'inherit' });
                 if (templateLabel) {
                     btn.innerHTML = webui.applyAppDataToContent(templateLabel, displayItem);
                 } else {
@@ -435,9 +435,9 @@
             const bound = [t.dataset.subscribe, t.dataset.bind].filter(Boolean).join('|');
             if (bound) {
                 bound.split('|').forEach(ds => {
-                    let dss = ds.split(':').map(part => part.trim());
+                    const dss = ds.split(':').map(part => part.trim());
                     if (dss[1] !== 'setTab') return;
-                    let curTab = webui.getData(dss[0]);
+                    const curTab = webui.getData(dss[0]);
                     if (curTab !== t._index) {
                         webui.setData(dss[0], t._index);
                     }
@@ -472,7 +472,7 @@
         },
         render: function () {
             const t = this;
-            let nodes = Array.from(t.querySelectorAll('[slot="content"]')).filter(item => item.parentNode === t);
+            const nodes = Array.from(t.querySelectorAll('[slot="content"]')).filter(item => item.parentNode === t);
             t._slotContent.style.setProperty('grid-template-columns', (new Array(nodes.length).fill('100%')).join(' '));
             let tabIndex = 0;
             Array.from(t.querySelectorAll('[slot="tabs"]')).filter(item => item.parentNode === t).forEach(node => {
@@ -490,9 +490,9 @@
             if (bound) {
                 let tabIsSet = false;
                 bound.split('|').forEach(ds => {
-                    let dss = ds.split(':').map(part => part.trim());
+                    const dss = ds.split(':').map(part => part.trim());
                     if (dss.length !== 2 || dss[1] !== 'setTab') return;
-                    let cached = webui.getData(dss[0]);
+                    const cached = webui.getData(dss[0]);
                     if (cached !== undefined) {
                         t.setTab(cached);
                         tabIsSet = true;

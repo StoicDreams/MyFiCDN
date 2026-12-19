@@ -17,7 +17,6 @@
         return text || fallback;
     }
 
-    const isLocal = () => ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname) || location.hostname.endsWith('.localhost');
 
     webui.define('webui-newsletter', {
         attr: ['key', 'token', 'label', 'button', 'success'],
@@ -143,7 +142,7 @@
             const t = this;
             t.setState('unavailable');
             // Visitors see nothing, but a developer running the site locally sees why.
-            if (isLocal()) {
+            if (webui.isLocalhost) {
                 t.setStatus(`Newsletter signup unavailable: ${reason}`, 'warning');
                 return;
             }

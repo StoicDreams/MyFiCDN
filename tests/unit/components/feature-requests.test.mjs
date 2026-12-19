@@ -101,6 +101,10 @@ test('the list shows requests, their votes, and their status, as text', async ({
     await expect(rows.nth(0).locator('.title a')).toHaveAttribute('href', '/board/issue-1');
     await expect(rows.nth(0).locator('b, script')).toHaveCount(0);
     await expect(rows.nth(0).locator('.badge')).toHaveText('Planned');
+    // The preview is formatted, and what was typed as HTML stays text.
+    await expect(rows.nth(0).locator('.excerpt strong')).toHaveText('easier');
+    await expect(rows.nth(0).locator('.excerpt')).toContainText('on the eyes. <script>alert(1)</script>');
+    await expect(rows.nth(1).locator('.excerpt a')).toHaveCount(0);
     await expect(rows.nth(0).locator('webui-toggle-icon')).toHaveAttribute('label', '7');
     await expect(rows.nth(1).locator('webui-toggle-icon')).toHaveAttribute('enabled', /.*/);
     await expect(board.locator('#pager')).toBeHidden();
@@ -319,16 +323,60 @@ test('the author edits and deletes their own request', async ({ page }) => {
     await expect(board.locator('#items > li')).toHaveCount(1);
 });
 
-test('a board not available on this domain explains why on localhost', async ({ page }) => {
+// The tests run on localhost, where My Fidelity never shows a board, as on every local and IP address.
+test('on a local address, a board My Fidelity does not show is previewed with sample requests, and nothing is sent', async ({ page }) => {
+    const api = await mockBoard(page, { boardStatus: 404 });
+    const board = await openBoard(page);
+    await expect(board).toHaveAttribute('preview', '');
+    await expect(board.locator('#preview')).toBeVisible();
+    await expect(board.locator('#preview')).toContainText('This board is not available on this domain.');
+    await expect(board.locator('#name')).toHaveText('Feature requests (preview)');
+    await expect(board.locator('#items > li .title a')).toHaveText(['Dark mode', 'Export my data to CSV', 'Keyboard shortcuts', 'A mobile app', 'Show the time beside each date']);
+    await board.getByLabel('Search requests').fill('csv');
+    await board.getByRole('button', { name: 'Search' }).click();
+    await expect(board.locator('#items > li .title a')).toHaveText(['Export my data to CSV']);
+    expect(api.calls().map(c => c.name)).toEqual(['board']);
+});
+
+test('the preview asks guests to use the simulated sign-in, then takes votes, requests, and comments until a reload', async ({ page }) => {
+    const api = await mockBoard(page, { boardStatus: 404 });
+    const board = await openBoard(page);
+    const vote = board.locator('#items > li[data-number="1"] webui-toggle-icon');
+    await vote.click();
+    await expect(board.locator('#status')).toHaveText('Please sign in to vote. In this preview, use the simulated sign-in.');
+    await expect(vote).toHaveAttribute('label', '42');
+
+    await page.evaluate(() => webui.setData('session-user-role', 1));
+    await expect(board.locator('#items > li[data-number="1"] webui-toggle-icon')).toHaveAttribute('label', '42');
+    await board.locator('#items > li[data-number="1"] webui-toggle-icon').click();
+    await expect(board.locator('#items > li[data-number="1"] webui-toggle-icon')).toHaveAttribute('label', '43');
+
+    await board.getByRole('link', { name: 'Request a feature' }).click();
+    await board.getByLabel('Title').fill('Offline mode');
+    await board.getByLabel('Description').fill('Work **without** a connection');
+    await board.getByRole('button', { name: 'Submit request' }).click();
+    await expect(page).toHaveURL(/\/board\/issue-9$/);
+    await expect(board.locator('#item-box h3')).toHaveText('Offline mode');
+
+    await board.getByLabel('Add a comment').fill('Me too');
+    await board.getByRole('button', { name: 'Post comment' }).click();
+    await expect(board.locator('.comment-list > li webui-user-text #text')).toHaveText(['Me too']);
+    await expect(board.locator('#preview')).toBeVisible();
+    expect(api.calls().map(c => c.name)).toEqual(['board']);
+});
+
+test('on a site\'s own domain, a board My Fidelity does not show stays hidden, with no preview', async ({ page }) => {
     await mockBoard(page, { boardStatus: 404 });
+    await page.evaluate(() => Object.defineProperty(webui, 'isLocalhost', { get: () => false, configurable: true }));
     await page.clock.install({ time: NOW });
     const root = await mount(page, `<webui-feature-requests key="${KEY}"></webui-feature-requests>`);
     const board = root.locator('webui-feature-requests');
-    await expect(board).toHaveAttribute('state', 'unavailable');
-    await expect(board.locator('#status')).toContainText('not available on this domain');
+    await expect(board).toHaveAttribute('unavailable', '');
+    await expect(board).not.toHaveAttribute('preview', /.*/);
+    await expect(board.locator('#status')).toHaveText('');
 });
 
-test('without a key it says so', async ({ page }) => {
+test('without a key, the preview says so', async ({ page }) => {
     const root = await mount(page, '<webui-feature-requests></webui-feature-requests>');
-    await expect(root.locator('webui-feature-requests #status')).toContainText('key attribute');
+    await expect(root.locator('webui-feature-requests #preview')).toContainText('key attribute');
 });

@@ -18,8 +18,8 @@
         constructor() {
             const t = this;
             Object.keys(t.dataset).forEach(key => {
-                let subTo = t.dataset[key];
-                let setter = webui.toCamel(`set-${subTo}`);
+                const subTo = t.dataset[key];
+                const setter = webui.toCamel(`set-${subTo}`);
                 t[setter] = (value) => {
                     if (!value) {
                         webui.navigateTo('/');

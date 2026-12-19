@@ -5,9 +5,9 @@
         if (ev.key !== 'Tab' || !ev.shiftKey) { return; }
         if (!ev.target || ev.target.nodeName !== 'TEXTAREA') { return; }
         ev.preventDefault();
-        let el = ev.target;
-        let text = el.value;
-        let postTab = text.slice(el.selectionEnd, text.length);
+        const el = ev.target;
+        const text = el.value;
+        const postTab = text.slice(el.selectionEnd, text.length);
         let cursorPos = el.selectionEnd;
         if (ev.shiftKey) {
             let trimCount = 0;
@@ -39,7 +39,7 @@
         if (target.nodeName !== 'TEXTAREA') { return; }
         setTimeout(() => {
             target.style.height = `0px`;
-            let newHeight = target.scrollHeight;
+            const newHeight = target.scrollHeight;
             target.style.height = `${(newHeight)}px`;
         }, 10);
     }

@@ -40,7 +40,7 @@ webui.define('webui-nav-group', {
         return !!this.open;
     },
     setShow(value) {
-        let t = this;
+        const t = this;
         const wasOpen = !!t.open;
         // Data such as "false" from storage is text, which would otherwise count as open.
         t.open = value === true || value === 'true' || value === 1 || value === '1';

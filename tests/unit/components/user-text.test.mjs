@@ -174,3 +174,32 @@ test('data binding sets text and its link state', async ({ page }) => {
     await expect(el.locator('#text a')).toHaveCount(0);
     expect(await el.evaluate(c => c.text)).toBe('<b>plain</b>');
 });
+
+// A preview is one formatted line for a list of posts.
+async function preview(page, text) {
+    const root = await mount(page, '<webui-user-text preview links></webui-user-text>');
+    return await root.locator('webui-user-text').evaluate((c, text) => {
+        c.setText(text);
+        const box = c.shadowRoot.querySelector('#text');
+        return { html: box.innerHTML, text: box.textContent, elements: [...box.querySelectorAll('*')].map(e => ({ tag: e.localName, attributes: [...e.attributes].map(a => [a.name, a.value]) })) };
+    }, text);
+}
+
+test('preview shows one line with inline formatting, list items as •, and no lists, quotes, or code blocks', async ({ page }) => {
+    const result = await preview(page, 'A dark theme would be **much easier** on the eyes.\n\n- Follow the *system* setting\n- Or `pick` one\n> quoted\n```\ncode()\n```');
+    expect(result.html).toBe('<p>A dark theme would be <strong>much easier</strong> on the eyes. • Follow the <em>system</em> setting • Or <code>pick</code> one quoted code()</p>');
+    expectSafe(result, 'a preview');
+});
+
+test('preview tidies bold, italic, and code that a cut left open, and keeps the …', async ({ page }) => {
+    expect((await preview(page, 'Shown **bold** then **cut off…')).html).toBe('<p>Shown <strong>bold</strong> then cut off…</p>');
+    expect((await preview(page, 'An *open italic and `open code…')).html).toBe('<p>An open italic and open code…</p>');
+    // A whole post, not cut, keeps what was typed.
+    expect((await preview(page, 'Typed 2 * 3 = 6 and **half')).text).toBe('Typed 2 * 3 = 6 and **half');
+});
+
+test('preview never makes links, even when its links are approved, and shows HTML as typed', async ({ page }) => {
+    const result = await preview(page, 'See https://example.com and [this](https://example.com) <script>alert(1)</script>');
+    expect(result.elements.filter(e => e.tag === 'a')).toEqual([]);
+    expect(result.text).toBe('See https://example.com and [this](https://example.com) <script>alert(1)</script>');
+});

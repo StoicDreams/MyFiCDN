@@ -109,7 +109,7 @@
             const named = value.allOf.filter(s => s && s.$ref);
             if (named.length === 1 && value.allOf.length === 1) return refName(named[0].$ref);
         }
-        let types = Array.isArray(value.type) ? value.type : [value.type || (value.properties || value.allOf ? 'object' : value.items ? 'array' : 'any')];
+        const types = Array.isArray(value.type) ? value.type : [value.type || (value.properties || value.allOf ? 'object' : value.items ? 'array' : 'any')];
         let label = types.map(type => {
             if (type === 'array') return `array of ${typeLabel(doc, value.items, depth + 1)}`;
             return value.format && type !== 'null' ? `${type} (${value.format})` : type;
@@ -808,6 +808,8 @@ a:focus-visible, summary:focus-visible, button:focus-visible, input:focus-visibl
 .controls label { display:flex; flex-direction:column; gap:0.2rem; font-weight:bold; font-size:0.9em; }
 .controls .search { flex:1 1 16rem; }
 select, input, textarea, button { font:inherit; color:inherit; background-color:var(--oa-panel); border:1px solid var(--oa-line); border-radius:var(--corners, 3px); padding:0.4em 0.6em; box-sizing:border-box; }
+/* The native look ignores the background on some systems, such as WebKitGTK, leaving light text on a light box. */
+select { appearance:none; -webkit-appearance:none; cursor:pointer; background-image:linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position:right calc(0.6em + 5px) center, right 0.6em center; background-size:5px 5px; background-repeat:no-repeat; padding-right:calc(1.2em + 10px); }
 select option { color:#000; background-color:#fff; }
 .count { opacity:0.8; padding-bottom:0.45em; }
 .tag { margin-bottom:var(--padding, 0.5rem); }

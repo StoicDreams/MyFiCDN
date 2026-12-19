@@ -158,7 +158,7 @@ webuiDialog._pending = [];
             });
             if (!webuiDialog._handler) {
                 webuiDialog._handler = function (data) {
-                    let promise = new Promise((resolve, reject) => {
+                    const promise = new Promise((resolve, reject) => {
                         resetNodes();
                         t.content.alert = function (message, variant = 'danger') {
                             let alertNode = t.content.querySelector('webui-alert');
@@ -178,12 +178,12 @@ webuiDialog._pending = [];
                         };
                         webuiDialog.alert = t.content.alert;
                         data = data || defaultDialogOptions;
-                        let defaultSet = data.isLoading ? defaultWaitOptions : defaultDialogOptions;
+                        const defaultSet = data.isLoading ? defaultWaitOptions : defaultDialogOptions;
                         if (data.isLoading) {
                             data = { ...defaultWaitOptions, ...data };
                         }
                         t._onsubmit = async function () {
-                            let formData = new FormData(t.content);
+                            const formData = new FormData(t.content);
                             let result = undefined;
                             t.content.alert();
                             if (data.onconfirm) {
@@ -199,7 +199,7 @@ webuiDialog._pending = [];
                                     return;
                                 }
                             }
-                            let canClose = result === undefined || result === null || !!result;
+                            const canClose = result === undefined || result === null || !!result;
                             if (canClose) {
                                 resolve(formData, t.content);
                                 close(false);
@@ -285,7 +285,7 @@ webuiDialog._pending = [];
                 t.btnConfirm = replaceNode(t.btnConfirm);
             }
             function replaceNode(node) {
-                let c = node.cloneNode();
+                const c = node.cloneNode();
                 node.parentNode.insertBefore(c, node);
                 node.remove();
                 return c;

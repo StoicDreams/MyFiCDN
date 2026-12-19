@@ -21,7 +21,7 @@
                     t.setHeight(value);
                     break;
                 case 'percent':
-                    let num = parseFloat(value) || 0;
+                    const num = parseFloat(value) || 0;
                     t._box.style.width = `${num}%`;
                     break;
             }
