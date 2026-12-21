@@ -1,11 +1,11 @@
 {
 	"$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
 	"files": {
-		"includes": ["**", "!**/*.min.js", "!**/*.min.css", "!**/node_modules", "!**/test-results", "!**/.test-cache"]
+		"includes": ["**", "!**/*.min.js", "!**/*.min.css", "!**/node_modules", "!**/test-results", "!**/.test-cache", "!**/playwright-report"]
 	},
 	"overrides": [
 		{
-			"includes": ["cdn/**/*.js"],
+			"includes": ["cdn/**/*.js", "cdn/**/*.html"],
 			"linter": {
 				"rules": {
 					"suspicious": {
@@ -15,7 +15,14 @@
 					"complexity": {
 						"noUselessLoneBlockStatements": "off",
 						"noUselessThisAlias": "off",
-						"useArrowFunction": "off"
+						"useArrowFunction": "off",
+						"noArguments": "off"
+					},
+					"correctness": {
+						"noInnerDeclarations": "off"
+					},
+					"style": {
+						"useTemplate": "off"
 					}
 				}
 			}

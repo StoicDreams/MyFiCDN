@@ -1,3 +1,3 @@
 {
-  "displays its placeholder content": {"hash":"106bbeb212c7891bfd49c88ca264e9cbbfdc7311b65193fb0351a297a6f6c2df","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/loader.min.js","cdn/webui/myfi-dev-settings.min.js"]}
+  "displays its placeholder content": {"hash":"0ca504c92146442e46cc2e6553a789b9dfe512da38cdaf61cee58796d0ef7395","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/loader.min.js","cdn/webui/myfi-dev-settings.min.js"]}
 }
