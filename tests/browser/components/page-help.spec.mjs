@@ -368,6 +368,25 @@ test('place="title-bar" shows the bubble on the title bar without covering its b
     await expect.poll(() => uncovered(page.locator('header .menu'))).toBe(true);
 });
 
+test('place="title-bar" moves aside when a button on the bar grows later, such as Sign In drawn once its check returns', async ({ page }) => {
+    await page.clock.install();
+    // Laid out as the app's title bar is, so the last button growing moves the others without resizing them.
+    const help = await ready(page, TITLE_BAR.replace('<header slot="header">', '<header slot="header" style="display:flex;align-items:center">'));
+    const bubble = help.locator('button.bubble');
+    await inWindow(bubble);
+    // Long after the page loaded, when the bubble no longer checks its place on its own.
+    await page.clock.runFor(10000);
+    await page.locator('header .account').evaluate(el => { el.textContent = 'Sign in with your account'; });
+    const settled = locator => async () => {
+        await page.clock.runFor(100);
+        return uncovered(locator);
+    };
+    await expect.poll(settled(page.locator('header .alerts'))).toBe(true);
+    await expect.poll(settled(page.locator('header .account'))).toBe(true);
+    // Nothing covers the bubble either.
+    await bubble.click({ trial: true });
+});
+
 test('place="title-bar" opens the panel inside the window, and growing content keeps it there', async ({ page }) => {
     const help = await ready(page, TITLE_BAR.replace('<p class="content">Search here.</p>', '<p class="content">Search here.</p><div class="late"></div>'));
     await help.locator('button.bubble').click();

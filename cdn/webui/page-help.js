@@ -35,6 +35,16 @@
         return document.querySelector('webui-app > header, header[slot="header"]');
     }
     /**
+     * The title bar's items from its spacer on: its icons and buttons, whose sizes move the bubble. Any of them growing,
+     * such as a Sign In button drawn after the bubble was placed, moves those before it without resizing them, and changes
+     * the spacer's width.
+     */
+    function findTitleBarRow(bar, host) {
+        const all = [...bar.children].filter(el => el !== host && !el.contains(host));
+        const spacer = all.findLastIndex(el => el.localName === 'webui-flex' && el.hasAttribute('grow'));
+        return spacer === -1 ? all : all.slice(spacer);
+    }
+    /**
      * Where the title bar's icons start: the first element after the bar's last spacer (webui-flex grow), or its last
      * element. The bubble sits just left of it, so it never covers the icons.
      */
@@ -310,7 +320,7 @@
             const beside = besideSelector ? document.querySelector(besideSelector) : null;
             const besideShown = beside && isShown(beside);
             const icons = bar && !besideSelector ? findTitleBarIcons(bar, t) : null;
-            t.watchPlacement([bar, besideSelector ? beside : icons]);
+            t.watchPlacement([bar, ...(besideSelector ? [beside] : bar ? findTitleBarRow(bar, t) : [])]);
             // The space between the bubble and the element, which a site sets to match its menu's own spacing.
             const gap = parseFloat(getComputedStyle(t).getPropertyValue('--page-help-beside-gap')) || edgeGap;
             let room = Infinity;
