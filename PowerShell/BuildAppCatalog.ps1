@@ -318,6 +318,12 @@ try {
             } else {
                 Write-Warning "No supported signed Windows updater package found for $version (expected .exe.sig, .msi.sig, .nsis.zip.sig, or .msi.zip.sig)."
             }
+            # A copy installed for everyone (by the MSI, in Program Files) updates with the MSI: the per-user installer
+            # would put a second copy beside it, and its shortcuts would go on starting the old one
+            $msi = Get-PreferredSignedUpdateAsset -SignedAssets @($releaseIndex[$version]['win'].SignedAssets) -FilePatterns @('(?i)\.msi$')
+            if ($msi) {
+                $platforms['windows-x86_64-msi'] = ConvertTo-UpdateAsset -SignedAsset $msi
+            }
         } else {
             Write-Warning "Windows $version not indexed: expected a signed package and an .exe or .msi installer in win/$version."
         }
