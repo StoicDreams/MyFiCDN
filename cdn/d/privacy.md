@@ -9,11 +9,11 @@
 
 <webui-quote theme="primary">
 
-Last updated December 18, 2026. This privacy notice covers {APP_NAME}, its domain {APP_DOMAIN}, and all of {APP_COMPANY_POSSESSIVE} platforms, including software products, services, and websites. {APP_COMPANY_SINGULAR} LLC is responsible for the information described here. A site may add its own sections, which explain what that site does in more detail. This notice includes the following:
+Last updated December 22, 2026. This privacy notice covers {APP_NAME}, its domain {APP_DOMAIN}, and all of {APP_COMPANY_POSSESSIVE} platforms, including software products, services, and websites. {APP_COMPANY_SINGULAR} LLC is responsible for the information described here. A site may add its own sections, which explain what that site does in more detail. This notice includes the following:
 
 - What personal information is collected from you, how it is used, and with whom it may be shared.
 - What choices are available to you regarding the use of your data, and how to use them.
-- The security procedures in place to protect the misuse of your information.
+- The security procedures in place to protect against the misuse of your information.
 - How you can correct any inaccuracies in the information.
 
 </webui-quote>
@@ -41,6 +41,8 @@ We may share aggregated information about our users that does not identify any p
 
 When you explicitly opt in, we may contact you by email, SMS, or notification services to tell you about specials, new products or services, or changes to this privacy policy.
 
+We also send the emails your account or a purchase needs, which aren't marketing and don't depend on that choice, such as confirming your email address, resetting your password, or telling you a paid plan is about to renew.
+
 </webui-page-segment>
 
 ## Posts You Share Publicly
@@ -67,7 +69,7 @@ Don't put personal information, yours or anyone else's, in a public post.
 
 **Browser Data:** Browser data is data your browser gives us about it and the connection it has with our services. This may include your IP address, browser name, browser capabilities, etc.
 
-**Log Data:** Log data is any data collected and stored in our logs. This may include browser data, such as IP addresses, as well as metrics such as time spent on an application, page, or website. We do not put your name or email in our logs.
+**Log Data:** Log data is any data collected and stored in our logs. This may include browser data, such as IP addresses, as well as metrics such as time spent on an application, page, or website. We leave passwords and email addresses out of our logs.
 
 You can ask us to:
 
@@ -76,7 +78,7 @@ You can ask us to:
 - Delete any personal data we have collected from you, unless the law requires us to keep it.
 - Answer any concern you have about our use of your data.
 
-Browser and log data are used only for security and aggregate reporting, and are not linked to accounts, so we can't look them up by person. The one exception is the short record kept to limit public posting, described in Posts You Share Publicly below.
+Browser and log data are used only to keep our services secure and working, and for aggregate reporting. While you are signed in, our logs record which account made each request, by its number. Deleting your account removes that number from them. The separate short record kept to limit public posting is described in Posts You Share Publicly above.
 
 **How to ask:** email [{APP_SUPPORT_EMAIL}](mailto:{APP_SUPPORT_EMAIL}) from the email address on your account, or tell us how to confirm the request is yours. We answer within 30 days. We won't treat you differently for using these rights.
 
@@ -86,7 +88,7 @@ Browser and log data are used only for security and aggregate reporting, and are
 
 <webui-page-segment elevation="10">
 
-We keep account information while your account is open, and delete it when you ask us to or when the account is closed, except where the law requires us to keep it longer. Deleted information can stay in backups for a limited time before it is overwritten. Logs are kept only as long as we need them for security and reporting.
+We keep account information while your account is open, and delete it when you ask us to or when the account is closed, except where the law requires us to keep it longer. Deleted information can stay in backups for a limited time before it is overwritten. Logs are deleted after about 90 days, except the entry for a message you sent us as feedback, a newsletter sign-up, or a payment, which is kept with it as its record.
 
 </webui-page-segment>
 

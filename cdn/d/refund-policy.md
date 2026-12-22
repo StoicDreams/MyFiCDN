@@ -1,9 +1,17 @@
 <webui-page-segment elevation="10">
-    General digital goods - such as apps, games, add-on content, and books - are not eligible for a return unless applicable law states that you're eligible for a refund.
-    We strive to ensure your satisfaction with our subscription services. If you wish to cancel your subscription, please review the following refund policy:
-    Subscription services may be cancelled at any time.
-    1. **Full Refund**: If you cancel your subscription within the first 60 days from the subscriptions start date, you are eligible for a full refund of the subscription fee.
-    2. **Partial Refund**: If you cancel your subscription after the first 60 days, you will be refunded for any remaining balance, starting from the beginning of the current monthly period.
-    To initiate a cancellation and request a refund, please contact our customer support team at [{APP_SUPPORT_EMAIL}](mailto:{APP_SUPPORT_EMAIL}?subject=Refund_Request).
-    We appreciate your business and aim to provide you with the best possible service.
+
+Last updated December 22, 2026.
+
+General digital goods, such as apps, games, add-on content, and books, are not eligible for a return unless applicable law states that you're eligible for a refund.
+
+You can cancel a subscription at any time, and choose when it ends:
+
+- **End it now, within 60 days of your first payment:** you get back everything you paid for the subscription. Days in a free trial don't count toward the 60, since nothing has been paid yet.
+- **End it now, after those 60 days:** you get back the unused part of what you have paid for, from the day you cancel.
+- **End it when the time you paid for runs out:** you keep the service until then, and nothing is refunded.
+
+Cancelling during a free trial costs nothing.
+
+Where a site has a page for managing your subscription, you can cancel there. Otherwise, or if you need help, email [{APP_SUPPORT_EMAIL}](mailto:{APP_SUPPORT_EMAIL}?subject=Refund_Request). This policy doesn't limit any right to a refund that the law where you live gives you.
+
 </webui-page-segment>
