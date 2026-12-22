@@ -59,3 +59,8 @@ test('editing the definition redraws', async ({ page }) => {
     await el.locator('textarea').first().fill('WEBUI-ICON-MINE\nM0 0Q5 5 10 10z');
     await expect.poll(() => el.evaluate(c => c._iconPreview._definition)).toContain('WEBUI-ICON-MINE');
 });
+test('a whole path typed as the line definition is drawn', async ({ page }) => {
+    const el = await creator(page);
+    await el.locator('webui-input-message[label="Line Definition"] textarea').fill(bellPath);
+    await expect.poll(() => el.evaluate(c => c._inputFull.value.split('\n')[1].split('|').pop())).toBe(bellPath.split('|').pop().trim());
+});

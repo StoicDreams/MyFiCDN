@@ -83,7 +83,13 @@ const webui = (() => {
     let pendingSigninCode = (() => {
         const prefix = "#myfi-signin=";
         if (!location.hash.startsWith(prefix)) return null;
-        const code = decodeURIComponent(location.hash.substring(prefix.length));
+        let code = location.hash.substring(prefix.length);
+        try {
+            code = decodeURIComponent(code);
+        } catch {
+            // A damaged code can't sign anyone in, and must not stop the page from loading.
+            code = "";
+        }
         history.replaceState(history.state, "", location.pathname + location.search);
         return code || null;
     })();
@@ -130,14 +136,15 @@ const webui = (() => {
     let sessionPersistQueued = false;
     function notifyAppDataChanged(changeDetails) {
         if (changeDetails.type !== "update") dataTokens = null;
-        notifyForAppDataChanges.forEach((handler) => {
+        // A copy, since a handler can stop watching while it runs, which would skip the handler after it.
+        [...notifyForAppDataChanges].forEach((handler) => {
             if (!handler) return;
             handler(changeDetails, watchedAppData);
         });
     }
     function notifySessionDataChanged(changeDetails) {
         if (changeDetails.type !== "update") dataTokens = null;
-        notifyForSessionDataChanges.forEach((handler) => {
+        [...notifyForSessionDataChanges].forEach((handler) => {
             if (!handler) return;
             handler(changeDetails, watchedSessionData);
         });
@@ -233,22 +240,29 @@ const webui = (() => {
     const ACCEPT_LOCAL_STORAGE = "2";
     const cachedFetches = new Map();
     let acceptedStorage = ACCEPT_SESSION_STORAGE;
-    if (localStorage.getItem(STORAGE_ACCEPTED_KEY) === ACCEPT_LOCAL_STORAGE) {
+    /**
+     * Use the browser's "localStorage" or "sessionStorage". Reading either throws when the visitor blocks site data, and
+     * writing throws when it is full, so values are then only kept in memory.
+     */
+    function useStorage(name, action) {
+        try {
+            return action(window[name]);
+        } catch {
+            return undefined;
+        }
+    }
+    function useActiveStorage(action) {
+        return useStorage(acceptedStorage === ACCEPT_LOCAL_STORAGE ? "localStorage" : "sessionStorage", action);
+    }
+    if (useStorage("localStorage", (store) => store.getItem(STORAGE_ACCEPTED_KEY)) === ACCEPT_LOCAL_STORAGE) {
         acceptedStorage = ACCEPT_LOCAL_STORAGE;
-        Object.keys(localStorage).forEach((key) => {
-            memStorageCache[key] = localStorage.getItem(key);
-        });
-        sessionStorage.clear();
-    } else {
-        acceptedStorage = ACCEPT_SESSION_STORAGE;
-        Object.keys(sessionStorage).forEach((key) => {
-            memStorageCache[key] = sessionStorage.getItem(key);
-        });
-        localStorage.clear();
     }
-    function getActiveStorage() {
-        return acceptedStorage === ACCEPT_LOCAL_STORAGE ? localStorage : sessionStorage;
-    }
+    useActiveStorage((store) => {
+        Object.keys(store).forEach((key) => {
+            memStorageCache[key] = store.getItem(key);
+        });
+    });
+    useStorage(acceptedStorage === ACCEPT_LOCAL_STORAGE ? "sessionStorage" : "localStorage", (store) => store.clear());
     class MemStorage {
         STORAGE_ACCEPTED_KEY = STORAGE_ACCEPTED_KEY;
         ACCEPT_SESSION_STORAGE = ACCEPT_SESSION_STORAGE;
@@ -260,19 +274,15 @@ const webui = (() => {
             Object.keys(memStorageCache).forEach((key) => {
                 delete memStorageCache[key];
             });
-            getActiveStorage().clear();
+            useActiveStorage((store) => store.clear());
         }
         removeItem(key) {
             delete memStorageCache[key];
-            getActiveStorage().removeItem(key);
+            useActiveStorage((store) => store.removeItem(key));
         }
         setItem(key, value) {
             memStorageCache[key] = value;
-            try {
-                getActiveStorage().setItem(key, value);
-            } catch (_) {
-                // The value is still available from memory when browser storage is full or unavailable.
-            }
+            useActiveStorage((store) => store.setItem(key, value));
         }
         getItem(key) {
             return memStorageCache[key] ?? "";
@@ -280,18 +290,17 @@ const webui = (() => {
         acceptLocalStorage() {
             acceptedStorage = ACCEPT_LOCAL_STORAGE;
             this.setItem(STORAGE_ACCEPTED_KEY, acceptedStorage);
-            sessionStorage.clear();
-            Object.keys(memStorageCache).forEach((key) => {
-                localStorage.setItem(key, memStorageCache[key]);
-            });
+            useStorage("sessionStorage", (store) => store.clear());
+            this.saveAll();
         }
         acceptSessionStorage() {
             acceptedStorage = ACCEPT_SESSION_STORAGE;
             this.setItem(STORAGE_ACCEPTED_KEY, acceptedStorage);
-            localStorage.clear();
-            Object.keys(memStorageCache).forEach((key) => {
-                sessionStorage.setItem(key, memStorageCache[key]);
-            });
+            useStorage("localStorage", (store) => store.clear());
+            this.saveAll();
+        }
+        saveAll() {
+            Object.keys(memStorageCache).forEach((key) => this.setItem(key, memStorageCache[key]));
         }
     }
     const storage = new MemStorage();
@@ -1098,9 +1107,13 @@ const webui = (() => {
                 url = url[0] === "/" ? `${api}${url}` : `${api}/${url}`;
             }
             let headers = {};
-            if (data && data.headers) {
-                headers = data.headers;
-                delete data.headers;
+            if (data?.headers) {
+                // Copied, so the caller can send the same object again.
+                headers = { ...data.headers };
+                if (!(data instanceof FormData)) {
+                    data = { ...data };
+                    delete data.headers;
+                }
             }
             let body = data;
             const contentType = headers["Content-Type"];
@@ -1300,7 +1313,7 @@ const webui = (() => {
             return this.applyAppDataToContent(html.join("\n"), data);
         }
         /**
-         * Get query data by key from the URL.
+         * Get query data by key from the URL. Escaped characters are decoded, so a value of a%2Fb is returned as a/b.
          *
          * @param {string} key - The key to search for in the query string.
          * @returns {string}
@@ -1309,14 +1322,21 @@ const webui = (() => {
             const data = location.search;
             if (!data || data[0] !== "?") return null;
             const dict = {};
+            const decode = (text) => {
+                try {
+                    return decodeURIComponent(text);
+                } catch {
+                    return text;
+                }
+            };
             data.substring(1)
                 .split("&")
                 .forEach((kv) => {
                     const index = kv.indexOf("=");
                     if (index === -1) {
-                        dict[kv] = undefined;
+                        dict[decode(kv)] = undefined;
                     } else {
-                        dict[kv.substring(0, index)] = kv.substring(index + 1);
+                        dict[decode(kv.substring(0, index))] = decode(kv.substring(index + 1));
                     }
                 });
             if (!key) return dict;
@@ -1564,7 +1584,7 @@ const webui = (() => {
                 const orig = html;
                 html = html.replace(
                     new RegExp(
-                        `\<p\>(\<(${tagPattern}).+\<\/\\2\>)\<\/p\>`,
+                        `\<p\>(\<(${tagPattern}).+?\<\/\\2\>)\<\/p\>`,
                         "g",
                     ),
                     "$1",
@@ -2351,7 +2371,7 @@ const webui = (() => {
             let tabLen = 999;
             let index = 0;
             for (const line of startLines) {
-                if (index++ == 0) continue;
+                if (index++ == 0 || line.trim() === "") continue;
                 const m = line.match(/^([ ]*)/)[0].length;
                 if (m === 0) return html;
                 if (m < tabLen) {
@@ -2884,6 +2904,22 @@ const webui = (() => {
                 key = key.split(":")[0];
             }
             let a = 0;
+            /**
+             * Set a property. Native elements turn a missing value into the text "undefined", such as src="undefined", so
+             * with no data yet they keep what the page gave them, and data taken away leaves them empty.
+             */
+            function setProperty(name, value, hadData) {
+                const isNull = value === null || value === undefined;
+                if (!isNull || el.localName.includes("-") || typeof el[name] !== "string") {
+                    el[name] = value;
+                } else if (name === "value") {
+                    el.value = "";
+                } else if (hadData && el.hasAttribute(name)) {
+                    el.removeAttribute(name);
+                } else if (hadData) {
+                    el[name] = "";
+                }
+            }
             (function attempt() {
                 try {
                     value = webui.getData(key);
@@ -2918,13 +2954,13 @@ const webui = (() => {
                                     typeof el[fsetter],
                                 ) !== -1
                             ) {
-                                el[fsetter] = value;
+                                setProperty(fsetter, value, pcv !== undefined);
                             } else if (
                                 ["number", "string", "object"].indexOf(
                                     typeof el[field],
                                 ) !== -1
                             ) {
-                                el[field] = value;
+                                setProperty(field, value, pcv !== undefined);
                             } else if (
                                 !el.localName.includes("-") &&
                                 webui.hasSetter(el, "value")
@@ -2942,7 +2978,7 @@ const webui = (() => {
                                         Math.min(1000, Math.pow(2, a)),
                                     );
                                 } else if (webui.hasSetter(el, "value")) {
-                                    el.value = value;
+                                    setProperty("value", value, true);
                                 }
                             }
                             break;
@@ -2974,7 +3010,7 @@ const webui = (() => {
                                     typeof el[toSet],
                                 ) !== -1
                             ) {
-                                el[toSet] = value;
+                                setProperty(toSet, value, pcv !== undefined);
                             } else {
                                 if (a++ < 4) {
                                     el.__setdata[key] = pcv;
@@ -3074,11 +3110,10 @@ const webui = (() => {
             return;
         }
         currentPageUrl = pageUrl;
-        const pageState = { appData: JSON.stringify(watchedAppData) };
         if (replace) {
-            window.history.replaceState(pageState, document.title, pageUrl);
+            window.history.replaceState(null, "", pageUrl);
         } else {
-            window.history.pushState(pageState, document.title, pageUrl);
+            window.history.pushState(null, "", pageUrl);
         }
         loadPage();
     }
@@ -3168,7 +3203,10 @@ const webui = (() => {
         const def = node.getAttribute("data-default");
         if (def) {
             def.split("|").forEach((pair) => {
-                let [defKey, defVal] = pair.split(":");
+                // Only the first colon separates, so a value can be a url or a time.
+                const split = pair.indexOf(":");
+                let defKey = split === -1 ? pair : pair.substring(0, split);
+                let defVal = split === -1 ? undefined : pair.substring(split + 1);
                 if (defVal === undefined) {
                     // A value on its own is the default for the key this element binds to.
                     defVal = defKey;
@@ -3424,10 +3462,10 @@ const webui = (() => {
                 index < webui.appConfig.dynNavRoutes.length;
                 ++index
             ) {
-                if (
-                    contentPage.startsWith(webui.appConfig.dynNavRoutes[index])
-                ) {
-                    contentPage = webui.appConfig.dynNavRoutes[index];
+                // The route itself or anything under it, but not another page whose name starts the same.
+                const route = webui.appConfig.dynNavRoutes[index];
+                if (contentPage === route || contentPage.startsWith(route.endsWith("/") ? route : `${route}/`)) {
+                    contentPage = route;
                     break;
                 }
             }
@@ -3520,10 +3558,8 @@ const webui = (() => {
             }
             if (isStale()) return;
             clearPageData();
-            if (!navLink) {
-                webui.setData('page-title', 'Page Not Found');
-                webui.setData('page-subtitle', location.pathname);
-            }
+            webui.setData('page-title', navLink ? title : 'Page Not Found');
+            webui.setData('page-subtitle', location.pathname);
             let fallbackHtml = webui.getData("app-not-found-html");
             if (!fallbackHtml) {
                 webui.log.error("Failed loading page content", ex);
@@ -3904,28 +3940,10 @@ const webui = (() => {
     window.addEventListener("keydown", updateActivity);
     window.addEventListener("click", updateActivity);
     window.addEventListener("scroll", updateActivity);
-    window.addEventListener("popstate", (ev) => {
+    window.addEventListener("popstate", () => {
         // The browser has already moved through history, so pushing here would destroy forward entries.
         currentPageUrl = getCurrentPageUrl();
         loadPage();
-        if (ev.state) {
-            if (ev.state.appData) {
-                const appData = JSON.parse(ev.state.appData);
-                Object.keys(appData).forEach((key) => {
-                    if (
-                        ["page-path", "page-title", "page-subtitle"].indexOf(
-                            key,
-                        ) !== -1
-                    )
-                        return;
-                    watchedAppData[key] = appData[key];
-                });
-                Object.keys(watchedAppData).forEach((key) => {
-                    if (key in appData || isPersistentDataKey(key)) return;
-                    delete watchedAppData[key];
-                });
-            }
-        }
     });
     window.addEventListener("load", () => {
         // const FIVE_MINUTES_MS = 5 * 60 * 1000;
@@ -3962,7 +3980,8 @@ const webui = (() => {
             const message = buildMessage(event);
             if (!message) return true;
             console.error(event.error || event.reason || event);
-            webui.alert(message, "danger");
+            // Alerts show HTML, and an error's text can hold anything.
+            webui.alert(webui.escapeHtml(message), "danger");
             return true;
         }
         window.addEventListener("error", errorHandler);
@@ -3977,7 +3996,8 @@ const webui = (() => {
         resizeTimer = setTimeout(() => {
             webui.applyDynamicStyles();
             Object.keys(resizeSubscribers).forEach((key) => {
-                resizeSubscribers[key](ev);
+                // One can be removed by another that ran before it.
+                resizeSubscribers[key]?.(ev);
             });
         }, 150);
     });

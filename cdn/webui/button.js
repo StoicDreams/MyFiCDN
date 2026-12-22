@@ -48,7 +48,7 @@ webui.define("webui-button", {
             const href = t.getAttribute('href');
             if (href && !t.hasAttribute('disabled')) {
                 const linkTarget = t.getAttribute('target');
-                const external = /^https?:/i.test(href) || href.startsWith('//');
+                const external = /^(https?|mailto|tel|sms):/i.test(href) || href.startsWith('//');
                 if (linkTarget && linkTarget !== '_self') {
                     window.open(href, linkTarget, 'noopener');
                 } else if (external && (ev.ctrlKey || ev.metaKey)) {

@@ -191,3 +191,13 @@ test('popups are read out by screen readers as they arrive', async ({ page }) =>
     await expect(popup(page)).toHaveAttribute('aria-live', 'polite');
     await expect(popup(page)).toContainText('Heads up');
 });
+test('alerts show where the browser gives no crypto.subtle, as on a plain http address', async ({ page }) => {
+    const root = await mount(page, '<webui-alerts></webui-alerts>');
+    await page.evaluate(() => customElements.whenDefined('webui-alerts'));
+    await page.evaluate(() => {
+        Object.defineProperty(crypto, 'subtle', { configurable: true, value: undefined });
+        return webui.alert('Saved over http', 'success');
+    });
+    await expect(page.locator('.webui-alerts-popup webui-alert')).toContainText('Saved over http');
+    await expect(root.locator('webui-alerts')).toHaveCount(1);
+});

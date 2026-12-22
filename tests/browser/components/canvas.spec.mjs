@@ -94,3 +94,15 @@ test('a finger drags it to scroll', async ({ page }) => {
     });
     await expect.poll(() => el.evaluate(c => c.getScroll())).toBe(60);
 });
+test('the wheel is left to the page when everything fits', async ({ page }) => {
+    const root = await mount(page, '<webui-canvas height="300"></webui-canvas>');
+    const el = root.locator('webui-canvas');
+    const takesWheel = text => el.evaluate((c, text) => {
+        c.setFromText(text);
+        const wheel = new WheelEvent('wheel', { deltaY: 10, cancelable: true });
+        c._canvas.dispatchEvent(wheel);
+        return wheel.defaultPrevented;
+    }, text);
+    await expect.poll(() => takesWheel('one line')).toBe(false);
+    await expect.poll(() => takesWheel('line\n'.repeat(200))).toBe(true);
+});

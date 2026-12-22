@@ -174,3 +174,22 @@ test('data-bind with spaces around a key and its method still loads the data', a
     await el.evaluate(e => e.setValue(3));
     await expect.poll(() => page.evaluate(() => webui.getData('pager-row'))).toEqual({ i: 2 });
 });
+test('emptied data leaves data-current empty', async ({ page }) => {
+    const el = await pager(page, 'per-page="20" data-current="pg-emptied"');
+    await el.evaluate((c, data) => c.setData(data), rows(5));
+    await expect.poll(() => page.evaluate(() => webui.getData('pg-emptied')?.length)).toBe(5);
+    await el.evaluate(c => c.setData([]));
+    await expect.poll(() => page.evaluate(() => webui.getData('pg-emptied'))).toEqual([]);
+    await el.evaluate((c, data) => c.setData(data), rows(3));
+    await expect.poll(() => page.evaluate(() => webui.getData('pg-emptied')?.length)).toBe(3);
+    await el.evaluate(c => c.setData(undefined));
+    await expect.poll(() => page.evaluate(() => webui.getData('pg-emptied'))).toEqual([]);
+});
+test('typing a page past the last one goes to the last one', async ({ page }) => {
+    const el = await pager(page, 'per-page="20"');
+    await el.evaluate((c, data) => c.setData(data), rows(50));
+    await expect(el).toHaveAttribute('page-count', '3');
+    await el.locator('input').fill('99');
+    await expect(el.locator('input')).toHaveValue('3');
+    await expect.poll(() => el.evaluate(c => c.page)).toBe(3);
+});

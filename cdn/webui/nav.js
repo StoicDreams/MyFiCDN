@@ -48,16 +48,21 @@
         },
         async loadRoutes(url) {
             if (!url) return;
-            const loaded = await fetch(url);
-            if (!loaded.ok) return;
-            const data = await loaded.text();
-            this.buildNav(data);
+            try {
+                const loaded = await fetch(url);
+                if (!loaded.ok) return;
+                const data = await loaded.text();
+                this.buildNav(data);
+            } catch (ex) {
+                webui.log.warn(`Failed loading navigation from ${url}`, ex);
+            }
         },
+        /** Adds a link or group. Returns whether it was added, since some only show for certain roles. */
         buildLink(parent, link) {
             const t = this;
             let el = null;
             if (link.role && link.role > 0 && (link.role & t.userRole) === 0) {
-                return;
+                return false;
             }
             if (link.url) {
                 el = webui.create('webui-nav-link');
@@ -81,12 +86,12 @@
                     show[link.name] = el.isOpen;
                     webui.setData(sessionKey, show);
                 });
-                link.children.forEach(child => {
-                    t.buildLink(el, child);
-                });
+                const added = link.children.map(child => t.buildLink(el, child));
+                // A group whose links are all for other roles would open to nothing.
+                if (added.length && !added.includes(true)) return false;
             } else {
                 console.error('Invalid nav item', link);
-                return;
+                return false;
             }
             if (link.icon) {
                 el.setAttribute('icon', link.icon);
@@ -96,6 +101,7 @@
             }
             el.setAttribute('name', link.name);
             parent.appendChild(el);
+            return true;
         },
         buildNav(navJson) {
             if (!navJson) return;

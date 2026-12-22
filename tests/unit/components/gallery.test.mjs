@@ -105,3 +105,8 @@ test('an image stack written inside is one item, shown whole in the viewer with 
     await expect(gallery.locator('webui-flex webui-image-stack')).toHaveCount(0);
     await expect(gallery.locator('webui-flex > img')).toHaveAttribute('src', '/a.png');
 });
+test('a file name with a plain percent sign still shows', async ({ page }) => {
+    await page.route('**/percent.json', route => route.fulfill({ json: [{ src: '/img/100%.png' }], contentType: 'application/json', body: '[{"src":"/img/100%.png"}]' }));
+    const root = await mount(page, '<webui-gallery src="/percent.json"></webui-gallery>');
+    await expect(root.locator('webui-gallery webui-card')).toHaveAttribute('aria-label', '100%.png');
+});

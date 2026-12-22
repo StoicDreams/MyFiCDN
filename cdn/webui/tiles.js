@@ -56,13 +56,7 @@
                     t.filter();
                     break;
                 case 'label':
-                    if (value) {
-                        t._grid.setAttribute('role', 'list');
-                        t._grid.setAttribute('aria-label', value);
-                    } else {
-                        t._grid.removeAttribute('role');
-                        t._grid.removeAttribute('aria-label');
-                    }
+                    webui.setOrRemoveAttribute(t._grid, 'aria-label', value || null);
                     t.markItems();
                     break;
             }
@@ -70,6 +64,13 @@
         connected() {
             const t = this;
             t._tools.hidden = !t.getAttribute('find');
+            t.watchTiles();
+        },
+        reconnected() {
+            this.watchTiles();
+        },
+        watchTiles() {
+            const t = this;
             t._observer.observe(t, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['data-find', 'hidden'] });
             t.filter();
         },
@@ -98,9 +99,13 @@
          */
         markItems() {
             const t = this;
-            const isList = t.hasAttribute('label') && !!t.getAttribute('label');
-            [...t.children].forEach(tile => {
-                if (tile.hasAttribute('slot')) return;
+            const tiles = [...t.children].filter(tile => !tile.hasAttribute('slot'));
+            const named = !!t.getAttribute('label');
+            // The list item role would hide that a tile is a button or link, so those are a named group instead.
+            const controls = tiles.some(tile => tile.matches('button, a[href], webui-button, webui-link'));
+            const isList = named && !controls;
+            webui.setOrRemoveAttribute(t._grid, 'role', named ? (controls ? 'group' : 'list') : null);
+            tiles.forEach(tile => {
                 if (isList && !tile.hasAttribute('role')) {
                     tile.setAttribute('role', 'listitem');
                     tile.dataset.tileRole = '';

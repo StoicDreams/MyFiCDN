@@ -3,7 +3,7 @@
 
     With `find`, a field above the tiles, labeled with its value, finds them as you type. A tile shows when every word typed is in its `data-find`, or in its text when it has none, ignoring case. Beside the field it says how many tiles there are, or how many of them match, using `count-label` as the singular and plural, such as `project|projects`. When nothing matches, it shows `empty`. Setting the `query` property finds tiles as typing does, and each change sends a `filter` event with `query`, `shown`, and `total` in its `detail`.
 
-    With `label`, the tiles are a list by that name for screen readers, and each tile is one of its items, unless the page gave it a role of its own. A tile with the `hidden` attribute stays hidden and is not counted.
+    With `label`, the tiles are a list by that name for screen readers, and each tile is one of its items, unless the page gave it a role of its own. When any tile is a button or link, they are a group by that name instead, so each is still announced as what it is. A tile with the `hidden` attribute stays hidden and is not counted.
 </webui-page-segment>
 
 <webui-side-by-side>

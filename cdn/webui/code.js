@@ -248,7 +248,7 @@
                     break;
                 case 'lines':
                     t._code.style.height = value ? `calc((${value} * var(--line-height)) + (2 * var(--padding)))` : '';
-                    t._code.style.maxHeight = `calc((${value} * var(--line-height)) + (2 * var(--padding)))`;
+                    t._code.style.maxHeight = t._code.style.height;
                     break;
                 case 'nocopy':
                     if (value === null || value === 'undefined') {
@@ -268,9 +268,10 @@
             const src = t.src;
             if (!src) return;
             webui.fetchWithCache(src, false).then(content => {
-                t.setValue(content);
+                // A file asked for since then is the one to show.
+                if (t.src === src) t.setValue(content);
             }).catch(ex => {
-                t.setValue(`Failed to load file ${src}: ${ex}`);
+                if (t.src === src) t.setValue(`Failed to load file ${src}: ${ex}`);
             });
         },
         props: {

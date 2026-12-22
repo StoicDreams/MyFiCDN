@@ -30,8 +30,12 @@
                 if (webui.isLocalhost) {
                     webui.setData('session-user-role', 0);
                 } else {
-                    await webui.fetchApi('user/signout');
+                    const signedOut = await webui.fetchApi('user/signout').then(resp => resp.ok, () => false);
                     await webui.loadRoles();
+                    if (!signedOut && webui.isSignedIn) {
+                        webui.alert('You could not be signed out. Please try again later.', 'danger');
+                        return;
+                    }
                 }
                 webui.alert('You have been signed out.', 'success');
             }

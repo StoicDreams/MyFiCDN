@@ -16,3 +16,9 @@ test('shows an error when the source cannot load', async ({ page }) => {
     const root = await mount(page, '<webui-standard-methods></webui-standard-methods>');
     await expect(root.locator('webui-standard-methods webui-alert')).toContainText(/Loading|Failed/);
 });
+test('a parameter shows its default', async ({ page }) => {
+    const root = await mount(page, '<webui-standard-methods></webui-standard-methods>');
+    const button = root.locator('webui-button[hash="displayLeadingZero"]');
+    await button.click();
+    await expect(root.locator('webui-standard-methods')).toContainText('= 2');
+});

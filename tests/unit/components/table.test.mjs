@@ -149,3 +149,11 @@ test('removing columns empties the header', async ({ page }) => {
     await el.evaluate(c => c.removeAttribute('columns'));
     await expect(el.locator('th')).toHaveCount(0);
 });
+test('column-formats set after the data is shown redraws the rows', async ({ page }) => {
+    const root = await mount(page, '<webui-table columns="Name"></webui-table>');
+    const el = root.locator('webui-table');
+    await el.evaluate(c => c.setData([{ Name: '<b>Bold</b>' }]));
+    await expect(el.locator('td')).toHaveText('<b>Bold</b>');
+    await el.evaluate(c => c.setAttribute('column-formats', 'Name:html'));
+    await expect(el.locator('td b')).toHaveText('Bold');
+});

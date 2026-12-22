@@ -1823,6 +1823,19 @@ webui-side-by-side>webui-flex[align="center"] {
     .auto-maxcontent> :not(:first-child) {
         margin-top: calc(2 * var(--padding));
     }
+
+    /* Stacked, an image comes after the text it goes with, also when it sits first beside it. */
+    webui-sideimage[reverse] {
+        flex-direction: column-reverse;
+    }
+
+    webui-sideimage[reverse]> :not(:first-child) {
+        margin-top: 0;
+    }
+
+    webui-sideimage[reverse]> :first-child {
+        margin-top: calc(2 * var(--padding));
+    }
 }
 
 a.btn:link,
@@ -1987,6 +2000,19 @@ webui-nav-link,
     padding: calc(0.1 * var(--padding));
 }
 
+/*
+ * A group's button fills the menu and has its text, as links do: a button is otherwise only as wide as its name, in the
+ * browser's own font. No more specific than a site's own rule for buttons, so that still wins.
+ */
+webui-nav-group>:where(.navlink) {
+    box-sizing: border-box;
+    width: 100%;
+    font-family: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+}
+
+webui-nav-group>.navlink>webui-icon:first-child,
 webui-nav-link>a>webui-icon,
 webui-nav-link>a>svg,
 webui-nav-link>a>img {

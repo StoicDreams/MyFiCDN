@@ -24,3 +24,17 @@ test('a closed group takes no room: the item after it follows at once, and its l
     await expect(root.locator('webui-nav-group[name="Inner"] > button.navlink')).toBeVisible();
     await expect(root.locator(`webui-nav-link[name="${long}"]`)).toBeHidden();
 });
+
+test('a group opens from anywhere across the menu, as a link does, not only from its name', async ({ page }) => {
+    const root = await mount(page, `<webui-nav style="display:block;width:300px">
+<webui-nav-group name="Help"><webui-nav-link name="Guide" url="/guide"></webui-nav-link></webui-nav-group>
+<webui-nav-link name="A page" url="/page"></webui-nav-link>
+</webui-nav>`);
+    const link = root.locator('webui-nav-link[name="Guide"]');
+    await expect(link).toBeHidden();
+    const group = await root.locator('webui-nav-group > button.navlink').boundingBox();
+    const below = await root.locator('webui-nav-link[name="A page"] > a').boundingBox();
+    // Near the end of the page link below it, on the group's row.
+    await page.mouse.click(below.x + below.width - 12, group.y + group.height / 2);
+    await expect(link).toBeVisible();
+});

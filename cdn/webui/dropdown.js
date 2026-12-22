@@ -259,7 +259,7 @@
                         const value = `${data[key]}`
                         q.push(`${key}=${encodeURIComponent(value)}`);
                     });
-                    url = `${url}?${q.join('&')}`;
+                    if (q.length) url = `${url}${url.includes('?') ? '&' : '?'}${q.join('&')}`;
                 } else {
                     if (ct === 'multipart/form-data') {
                         const formData = new FormData();

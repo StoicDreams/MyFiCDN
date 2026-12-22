@@ -79,7 +79,7 @@
             t._topGrid.appendChild(t._rightGrid);
             t._iconOptions = webui.create('webui-flex', { name: 'icon-options', justify: 'center' });
             t.appendChild(t._iconOptions);
-            const inputsColumn = webui.create('webui.flex', { column: '' });
+            const inputsColumn = webui.create('webui-flex', { column: '' });
             inputsColumn.appendChild(webui.create('h6', { html: `<strong>Movement Modifiers</strong>` }));
             inputsColumn.appendChild(webui.create('p', { class: "pl-4", html: `<strong>CTRL</strong> Precision Movement` }));
             inputsColumn.appendChild(webui.create('p', { class: "pl-4", html: `<strong>SHIFT</strong> Move Pair` }));
@@ -248,7 +248,8 @@
                 if (t._previewPath.getAttribute('d') !== ds) {
                     t._previewPath.setAttribute('d', ds);
                 }
-                if (t._inputPath.value !== ds) {
+                // Not while it is being typed, which would move the cursor.
+                if (!t._isTypingPath && t._inputPath.value !== ds) {
                     t._inputPath.value = ds;
                 }
                 const lines = checkForValidInput();
@@ -593,7 +594,7 @@
                     t._modPath = values.length;
                     if (!skipPathUpdate) {
                         t._selectPath.value = t._modPath;
-                        t._inputDefShade = lineShades[t._modPath - 1];
+                        t._inputDefShade.value = lineShades[t._modPath - 1];
                     }
                 }
                 return values;
@@ -607,12 +608,17 @@
                 setPreview();
             });
             t._inputPath.addEventListener('input', _ => {
+                // Drawn once it is a whole path, a start point and 11 curves, not at each step of typing one.
+                const typed = t._inputPath.value.replace(/\s+/g, ' ').trim();
+                const [path, typedShade] = typed.split('|').reverse();
+                if ((path.match(/-?\d+(\.\d+)?/g) || []).length !== 2 + 4 * (pathCoords.length - 1)) return;
                 const values = checkForValidInput();
-                const value = values.join('\n');
-                if (t._inputFull.value !== value) {
-                    t._inputFull.value = value;
-                }
+                const shade = typedShade ?? lineShades[t._modPath - 1];
+                values[t._modPath] = shade ? `${shade}|${path}` : path;
+                t._inputFull.value = values.join('\n');
+                t._isTypingPath = true;
                 setPreview();
+                t._isTypingPath = false;
             });
             t._bottomGrid = webui.create('webui-grid', { gap: '1', theme: 'inherit', width: '100', height: '100' });
             t.appendChild(t._bottomGrid);

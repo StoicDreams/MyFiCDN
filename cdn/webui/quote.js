@@ -11,11 +11,9 @@ webui.define("webui-quote", {
         t._cite = t.template.querySelector('cite');
     },
     attr: ['cite', 'elevation', 'theme'],
-    connected() {
+    attrChanged(property, value) {
         const t = this;
-        if (t.cite) {
-            t._cite.innerHTML = t.cite;
-        }
+        if (property === 'cite') t._cite.innerHTML = value || '';
     },
     shadowTemplate: `
 <slot></slot>

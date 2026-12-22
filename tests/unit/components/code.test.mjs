@@ -122,3 +122,17 @@ test('lines sets how many lines show, and removing it lets the code size itself'
     await root.locator('webui-code').evaluate(c => c.removeAttribute('lines'));
     await expect.poll(() => code.evaluate(c => c.style.height)).toBe('');
 });
+test('a slower answer for an earlier src does not replace the newer one', async ({ page }) => {
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    await page.route('**/slow.txt', async route => { await held; return route.fulfill({ body: 'slow' }); });
+    await page.route('**/fast.txt', route => route.fulfill({ body: 'fast' }));
+    const root = await mount(page, '<webui-code src="/slow.txt"></webui-code>');
+    const el = root.locator('webui-code');
+    await expect.poll(() => el.evaluate(c => typeof c.loadFromSrc)).toBe('function');
+    await el.evaluate(c => c.setAttribute('src', '/fast.txt'));
+    await expect(el.locator('code')).toHaveText('fast');
+    release();
+    await page.evaluate(() => webui.fetchWithCache('/slow.txt', false));
+    await expect(el.locator('code')).toHaveText('fast');
+});

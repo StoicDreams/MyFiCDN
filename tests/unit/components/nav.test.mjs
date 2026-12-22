@@ -53,3 +53,12 @@ test('is a navigation landmark', async ({ page }) => {
     const root = await mount(page, '<webui-nav></webui-nav>');
     await expect(root.getByRole('navigation', { name: 'Site menu' })).toBeAttached();
 });
+test('a group shows only when the user has a role for something in it', async ({ page }) => {
+    const root = await mount(page, '<webui-nav></webui-nav>');
+    const nav = root.locator('webui-nav');
+    await nav.evaluate(c => c.buildNav([{ name: 'Home', url: '/' }, { name: 'Staff', children: [{ name: 'Users', url: '/users', role: 4 }] }]));
+    await expect(nav.locator('webui-nav-link')).toHaveCount(1);
+    await expect(nav.locator('webui-nav-group')).toHaveCount(0);
+    await page.evaluate(() => webui.setData('session-user-role', 4));
+    await expect(nav.locator('webui-nav-group webui-nav-link')).toHaveAttribute('url', '/users');
+});

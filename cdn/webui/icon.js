@@ -203,7 +203,7 @@ Stroke line joins: miter|round|bevel
                     break;
                 case 'icon':
                     if (!value) return;
-                    const idata = value.split('|');
+                    const idata = value.split('|').filter((segment, index) => index === 0 || segment.trim());
                     const [icon, shape] = splitShape(idata.shift());
                     if (shape) idata.unshift(`shape:${shape}`);
                     // Flags the last piped value added are removed when this one leaves them out, so icon="bell|fill"

@@ -8,7 +8,15 @@
 "use strict"
 {
     const videoFile = /\.(mp4|webm|ogv|mov)([?#]|$)/i;
-    const fileName = src => decodeURIComponent(`${src || ''}`.split(/[?#]/)[0].split('/').pop() || '');
+    const fileName = src => {
+        const name = `${src || ''}`.split(/[?#]/)[0].split('/').pop() || '';
+        try {
+            return decodeURIComponent(name);
+        } catch {
+            // A name with a plain % in it, such as 100%.png, is shown as it is.
+            return name;
+        }
+    };
     /** A gallery item from JSON: `{ name, src, poster, type }`, where `type: 'video'` or a video file makes it a video. */
     const fromJson = item => ({
         name: `${item.name ?? fileName(item.src)}`,

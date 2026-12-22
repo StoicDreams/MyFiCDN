@@ -18,3 +18,10 @@ test('gap, min, max, width, and height set their values', async ({ page }) => {
     await el.evaluate(c => c.setAttribute('width', '40'));
     await expect.poll(() => el.evaluate(c => c.style.getPropertyValue('--min'))).toBe('40px');
 });
+test('removing columns takes them away', async ({ page }) => {
+    const root = await mount(page, '<webui-grid columns="1fr 2fr"></webui-grid>');
+    const el = root.locator('webui-grid');
+    await expect.poll(() => el.evaluate(c => c.style.getPropertyValue('--columns'))).toBe('1fr 2fr');
+    await el.evaluate(c => c.removeAttribute('columns'));
+    await expect.poll(() => el.evaluate(c => c.style.getPropertyValue('--columns'))).toBe('');
+});

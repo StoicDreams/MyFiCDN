@@ -105,7 +105,7 @@
         },
         applyFilter() {
             const t = this;
-            if (typeof t._search.value !== 'string') return;
+            if (!t.emojis || typeof t._search.value !== 'string') return;
             const filter = t._search.value.trim();
             t._filteredKeys = [];
             Object.keys(t.emojis).forEach(key => {
@@ -121,7 +121,7 @@
             const perPage = t.perPage || 20;
             const page = t.page || 1;
             let startIndex = (page - 1) * perPage;
-            if (startIndex > t._filteredKeys.length) {
+            if (startIndex >= t._filteredKeys.length) {
                 startIndex = 0;
             }
             const endIndex = startIndex + perPage;

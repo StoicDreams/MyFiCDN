@@ -34,7 +34,7 @@
         return chtml;
     }
     function createError(message) {
-        return webui.create('webui-alert', { variant: 'danger', text: message, show: true });
+        return webui.create('webui-alert', { variant: 'danger', text: message, show: true, 'data-report-error': '' });
     }
     webui.define("webui-report", {
         content: true,
@@ -96,17 +96,25 @@
             const t = this;
             t.render();
         },
+        clearErrors() {
+            this.querySelectorAll(':scope > [data-report-error]').forEach(error => error.remove());
+        },
+        showError(message) {
+            const t = this;
+            t.clearErrors();
+            t.appendChild(createError(message));
+        },
         loadData(refresh) {
             const t = this;
             if (!t.sortColumn) {
-                t.appendChild(createError('Report is missing default sort-column'));
+                t.showError('Report is missing default sort-column');
                 return;
             }
             if (!t.sortOrder) {
                 t.sortOrder = 'asc';
             }
             if (!t.api) {
-                t.appendChild(createError('Report is missing api'));
+                t.showError('Report is missing api');
                 return;
             }
             const request = {
@@ -153,7 +161,8 @@
                 });
                 return;
             }
-            const json = JSON.stringify(request);
+            // The api too, so changing it loads the report again.
+            const json = JSON.stringify([t.api, request]);
             if (!refresh && t._req === json) return;
             if (refresh) {
                 t._req = undefined;
@@ -180,6 +189,7 @@
                     .then(async resp => {
                         if (t._req !== json) return;
                         if (resp.status === 200) {
+                            t.clearErrors();
                             const data = await resp.json();
                             // The table and pagination load their scripts on demand, so the data can arrive first.
                             // Before they are defined, setData doesn't exist and set properties would hide their setters.
@@ -212,11 +222,15 @@
                             if (!ex && resp.status === 401) {
                                 ex = 'You are not authorized to view this report';
                             }
-                            t.appendChild(createError(`API Error: ${ex}`));
+                            // Asking for the same thing again tries again.
+                            if (t._req === json) t._req = undefined;
+                            t.showError(`API Error: ${ex}`);
                         }
                     })
                     .catch(ex => {
-                        t.appendChild(createError(`API Error: ${ex}`));
+                        if (t._req !== json) return;
+                        t._req = undefined;
+                        t.showError(`API Error: ${ex}`);
                     });
             }, 400);
         },

@@ -11,10 +11,16 @@ webui.define("webui-cards", {
     async buildContentFromSource() {
         const t = this;
         if (!t.src) return;
-        const result = await fetch(t.src);
-        if (!result.ok) return;
-        const cards = await result.text();
-        t.setCards(cards);
+        const src = t.src;
+        try {
+            const result = await fetch(src);
+            if (!result.ok) return;
+            const cards = await result.text();
+            // Cards asked for since then are the ones to show.
+            if (t.src === src) t.setCards(cards);
+        } catch (ex) {
+            webui.log.warn(`Failed loading cards from ${src}`, ex);
+        }
     },
     setCards(json) {
         const t = this;
@@ -35,7 +41,7 @@ webui.define("webui-cards", {
                 t.appendChild(card);
             });
         } catch (ex) {
-            t.innerHTML = `Error parsing card information: ${ex}`;
+            t.textContent = `Error parsing card information: ${ex}`;
         }
     },
     attrChanged(property, value) {

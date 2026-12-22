@@ -41,6 +41,7 @@
                 case 'src':
                     t._fallback.hidden = true;
                     t._video.hidden = false;
+                    t._toggle.hidden = false;
                     t._video.src = value || '';
                     if (t._visible) t.play();
                     break;
@@ -55,8 +56,8 @@
                     break;
                 case 'width':
                 case 'height':
-                    t._video.setAttribute(property, value);
-                    t._fallback.setAttribute(property, value);
+                    webui.setOrRemoveAttribute(t._video, property, value);
+                    webui.setOrRemoveAttribute(t._fallback, property, value);
                     break;
             }
         },
@@ -69,11 +70,15 @@
                 return;
             }
             t._observer = new IntersectionObserver(entries => {
-                t._visible = entries.some(entry => entry.isIntersecting);
+                // The last one is how it is now, after scrolling past quickly.
+                t._visible = entries[entries.length - 1].isIntersecting;
                 if (t._visible) t.play();
                 else t._video.pause();
             }, { threshold: 0.25 });
             t._observer.observe(t);
+        },
+        reconnected() {
+            this._observer?.observe(this);
         },
         disconnected() {
             const t = this;

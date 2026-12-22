@@ -46,3 +46,10 @@ test('the icon link in the header has a name for screen readers', async ({ page 
     const root = await mount(page, '<webui-card name="JSON Formatter" link="/json-formatter"><p>Body</p></webui-card>');
     await expect(root.locator('webui-card header a')).toHaveAttribute('aria-label', 'Open JSON Formatter');
 });
+test('removing width takes the limits away', async ({ page }) => {
+    const root = await mount(page, '<webui-card name="A" width="200"></webui-card>');
+    const el = root.locator('webui-card');
+    await expect.poll(() => el.evaluate(c => c.style.maxWidth)).toBe('200px');
+    await el.evaluate(c => c.removeAttribute('width'));
+    await expect.poll(() => el.evaluate(c => [c.style.maxWidth, c.style.minWidth])).toEqual(['', '']);
+});

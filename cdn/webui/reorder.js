@@ -217,9 +217,14 @@
         disconnected() {
             const t = this;
             if (!t._drag) return;
-            t._drag.stop();
-            t._drag.marker?.remove();
+            const drag = t._drag;
             t._drag = null;
+            drag.stop();
+            drag.marker?.remove();
+            if (!drag.started) return;
+            drag.item.style.opacity = drag.opacity;
+            drag.item.removeAttribute('reorder-moving');
+            t.removeAttribute('dragging');
         },
         shadowTemplate: `
 <slot></slot>

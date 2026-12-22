@@ -71,6 +71,20 @@ test('webui.getQueryData reads the query string', async ({ page }) => {
         return [empty, webui.getQueryData('a'), webui.getQueryData('b'), webui.getQueryData()];
     })).toEqual([null, '1', 'x=y', { a: '1', b: 'x=y' }]);
 });
+test('webui.getQueryData decodes values, and leaves one that is not encoded right as it is', async ({ page }) => {
+    expect(await page.evaluate(() => {
+        history.replaceState(null, '', '?path=a%2Fb%3D1&bad=100%');
+        return [webui.getQueryData('path'), webui.getQueryData('bad')];
+    })).toEqual(['a/b=1', '100%']);
+});
+test('webui.fetchApi leaves the headers on the data it was given', async ({ page }) => {
+    await page.route('**/keep-headers', route => route.fulfill({ body: route.request().headers()['x-kept'] || 'missing' }));
+    expect(await page.evaluate(async () => {
+        const data = { a: 1, headers: { 'x-kept': 'yes' } };
+        const send = () => webui.fetchApi('http://localhost:3199/keep-headers', data).then(r => r.text());
+        return [await send(), await send()];
+    })).toEqual(['yes', 'yes']);
+});
 test('webui.getSearchData is the same as getQueryData', async ({ page }) => {
     expect(await page.evaluate(() => {
         history.replaceState(null, '', '?a=1');

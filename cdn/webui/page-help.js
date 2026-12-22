@@ -198,10 +198,12 @@
                     // A drag ends with a click on the bubble, which should not open it.
                     t._suppressClick = wasPointerUp;
                     const rect = t._float.getBoundingClientRect();
-                    webui.storage.setItem(t.getStorageKey(), JSON.stringify({
+                    t._moved = {
                         right: Math.round(window.innerWidth - rect.right),
                         bottom: Math.round(window.innerHeight - rect.bottom),
-                    }));
+                    };
+                    webui.storage.setItem(t.getStorageKey(), JSON.stringify(t._moved));
+                    t.placeDefault();
                 },
             });
             t._bubble.addEventListener('pointerup', () => t.classList.remove('dragging'));
@@ -284,6 +286,10 @@
             // The app's footer and title bar can render after this, so look for them again shortly.
             t.placeDefault();
             t._footerTimers = [100, 500, 1500, 3000].map(ms => setTimeout(() => t.placeDefault(), ms));
+        },
+        reconnected() {
+            // Taking it off the page hid the bubble and stopped the listeners, so both start again where it was put.
+            this.connected();
         },
         disconnected() {
             const t = this;
@@ -381,6 +387,23 @@
             bottom = Math.min(bottom, window.innerHeight - height);
             t._float.style.setProperty('--page-help-title-right', `${Math.max(0, Math.round(right))}px`);
             t._float.style.setProperty('--page-help-title-bottom', `${Math.max(0, Math.round(bottom))}px`);
+            if (space && bar) t.avoidTitle(bar.getBoundingClientRect(), start, end, icons.getBoundingClientRect());
+        },
+        /**
+         * A bubble a visitor moved along the title bar keeps its place there, except where this page's title or the bar's
+         * icons need it, since titles differ from page to page. The place they chose stays saved.
+         */
+        avoidTitle(bar, start, end, row) {
+            const t = this;
+            const { _moved: moved } = t;
+            if (!moved || !t._float.classList.contains('placed') || t.classList.contains('dragging')) return;
+            const { width, height } = t._float.getBoundingClientRect();
+            const top = window.innerHeight - moved.bottom - height;
+            // Moved off the bar, or on another row of a wrapped one, it covers nothing here.
+            const isOnRow = top < Math.min(bar.bottom, row.bottom) && top + height > Math.max(bar.top, row.top);
+            const left = window.innerWidth - moved.right - width;
+            const free = isOnRow && end - start >= width ? clamp(left, start, end - width) : left;
+            t._float.style.right = `${Math.round(window.innerWidth - free - width)}px`;
         },
         /** Shows the bubble's label only when it fits the room given. Returns whether the bubble fits at all. */
         fitBubble(room) {
@@ -402,8 +425,12 @@
             const t = this;
             const saved = readSaved(t.getStorageKey(), ['right', 'bottom']);
             if (!saved) return;
+            t._moved = saved;
             t.setPosition(saved.right, saved.bottom);
-            requestAnimationFrame(() => t.keepInView());
+            requestAnimationFrame(() => {
+                t.keepInView();
+                t.placeDefault();
+            });
         },
         /** Positions the bubble by distance from the right and bottom, so it keeps its corner as the window resizes. */
         setPosition(right, bottom) {
@@ -426,6 +453,7 @@
         /** Forgets where the bubble and panel were moved, and the panel's size. */
         resetPosition() {
             const t = this;
+            t._moved = null;
             webui.storage.removeItem(t.getStorageKey());
             webui.storage.removeItem(t.getPanelStorageKey());
             ['right', 'bottom'].forEach(side => t._float.style.removeProperty(side));

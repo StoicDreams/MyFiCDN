@@ -64,3 +64,12 @@ test('a message set while in use is read out: a problem at once, other news when
     await root.locator('#b').evaluate(el => el.setValue('Hi', 'danger'));
     await expect(root.locator('#b')).toHaveAttribute('role', 'note');
 });
+test('text that happens to be JSON is still shown as the message', async ({ page }) => {
+    const root = await mount(page, '<webui-alert></webui-alert>');
+    const alert = root.locator('webui-alert');
+    await alert.evaluate(el => el.setValue('"Not found"', 'danger'));
+    await expect(alert).toHaveText('Not found');
+    await alert.evaluate(el => el.setValue('5', 'danger'));
+    await expect(alert).toHaveText('5');
+    await expect(alert).toHaveAttribute('show');
+});

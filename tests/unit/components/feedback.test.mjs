@@ -89,3 +89,16 @@ test('removing its theme removes the theme from its icon', async ({ page }) => {
     await el.evaluate(c => c.removeAttribute('theme'));
     await expect(icon).not.toHaveAttribute('theme');
 });
+test('an empty message is rejected with data-json-name too, and answers are shown as text', async ({ page }) => {
+    let posts = 0;
+    await page.route('**/fb', route => { posts++; return route.fulfill({ status: 400, body: '<b>Nope</b>' }); });
+    const { el, dialog, content } = await feedback(page, 'data-post="http://localhost:3199/fb" data-json-name="msg"');
+    await el.evaluate(c => c.click());
+    await dialog.locator('#dlg-confirm').click();
+    await expect(content.locator('#alert')).toContainText('Please provide a message');
+    await content.locator('webui-input-message textarea').fill('Hi');
+    await dialog.locator('#dlg-confirm').click();
+    await expect(content.locator('#alert')).toContainText('<b>Nope</b>');
+    await expect(content.locator('#alert b')).toHaveCount(0);
+    expect(posts).toBe(1);
+});

@@ -42,18 +42,21 @@ webui.define("webui-alert", {
     setValue(options, variant) {
         const t = this;
         if (typeof options === 'string') {
+            const text = options;
             try {
-                options = JSON.parse(options);
+                options = JSON.parse(text);
             } catch {
-                options = { text: options };
+                options = { text };
             }
+            // Text that happens to be JSON, such as a number or a quoted error, is still a message.
+            if (text && (options === null || typeof options !== 'object')) options = { text: `${options}` };
         }
         if (!options) {
             t.removeAttribute('show');
             return;
         }
         if (variant) {
-            options.variant = variant;
+            options = { ...options, variant };
         }
         if (options.theme) {
             t.setVariant(options.theme);

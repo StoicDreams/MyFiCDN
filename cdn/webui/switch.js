@@ -203,6 +203,31 @@ button:focus-visible {
 outline: var(--focus-outline, 2px solid currentColor);
 outline-offset: -4px;
 }
+/* With the tabs attribute it looks like tabs along the top edge of what they show, the chosen one open to it. */
+:host([tabs]) {
+display: flex;
+--switch-line: var(--color-line-strong, color-mix(in srgb, currentColor 25%, transparent));
+}
+:host([tabs]) [role="radiogroup"] {
+flex: 1;
+min-width: 0;
+border: none;
+border-radius: 0;
+box-shadow: inset 0 -1px var(--switch-line);
+}
+:host([tabs]) button {
+flex: 0 0 auto;
+padding: 0.55em 0.95em;
+border: 1px solid transparent;
+border-top-width: 3px;
+border-bottom-color: var(--switch-line);
+border-radius: 6px 6px 0 0;
+}
+:host([tabs]) button[aria-checked="true"] {
+background-color: var(--color-background);
+color: inherit;
+border-color: var(--switch-color) var(--switch-line) transparent;
+}
 </style>
 `
     });

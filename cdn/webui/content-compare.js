@@ -108,7 +108,9 @@
             if (N === 0 && M === 0) return [];
             if (N === 0) return b.map((_, j) => ({ type: 'insert', bi: j }));
             if (M === 0) return a.map((_, i) => ({ type: 'delete', ai: i }));
-            const max = N + M;
+            // Time and memory grow with the square of the number of changes, so two texts with little in common are
+            // shown as all removed and all added rather than freezing the page.
+            const max = Math.min(N + M, 2000);
             const off = max + 1;
             const V = new Int32Array(2 * max + 3);
             const trace = [];
@@ -129,7 +131,7 @@
                     }
                 }
             }
-            return [];
+            return [...a.map((_, i) => ({ type: 'delete', ai: i })), ...b.map((_, j) => ({ type: 'insert', bi: j }))];
         },
         _backtrackMyers(trace, N, M, d) {
             let x = N;

@@ -479,6 +479,21 @@ test('place="title-bar-center" stays where a visitor moved it', async ({ page })
     expect(await inMiddle(help.locator('button.bubble'))).toBe(false);
 });
 
+test('a bubble moved along the title bar never covers a title that grows to reach it, and keeps its saved place', async ({ page }) => {
+    const help = await ready(page, CENTER_BAR);
+    await expect.poll(() => inMiddle(help.locator('button.bubble'))).toBe(true);
+    await drag(page, help, -150, 0);
+    await expect.poll(() => saved(page, 'center-test')).not.toBeNull();
+    const kept = await saved(page, 'center-test');
+    const title = page.locator('header h1');
+    await title.evaluate(el => { el.innerHTML = '<span style="display:inline-block;width:600px">A long title</span>'; });
+    await expect.poll(async () => {
+        const a = await box(help.locator('button.bubble')), b = await box(title);
+        return a.left >= b.right || a.right <= b.left;
+    }).toBe(true);
+    expect(await saved(page, 'center-test')).toEqual(kept);
+});
+
 test('page-help-open and page-help-close tell the page when the panel opens and closes', async ({ page }) => {
     const help = await ready(page);
     await page.evaluate(() => {
@@ -550,4 +565,16 @@ test('--page-help-beside-gap sets the space between the bubble and the element b
         return Math.round(document.querySelector('.home').getBoundingClientRect().left - bubble.right);
     });
     await expect.poll(space).toBe(44);
+});
+test('moved elsewhere on the page, its bubble still shows and opens the help', async ({ page }) => {
+    const help = await ready(page, `${HELP}<section id="elsewhere"></section>`);
+    await expect(help.locator('button.bubble')).toBeVisible();
+    // Moving it takes it off the page and puts it back, which it handles a moment later.
+    await help.evaluate(c => new Promise(resolve => {
+        const reconnected = c.reconnected;
+        c.reconnected = function () { reconnected.call(this); resolve(); };
+        document.querySelector('#elsewhere').append(c);
+    }));
+    await help.locator('button.bubble').click();
+    await expect(panel(help)).toBeVisible();
 });

@@ -33,3 +33,10 @@ test('a dropdown moved out of the page, as webui-content holds hidden content, s
     await expect.poll(() => page.evaluate(() => webui.getData('dd-held-filter.newsletterId'))).toBe('2');
     expect(await page.evaluate(() => webui.getData('session-dd-held'))).toBe('2');
 });
+test('an api with a query of its own keeps it when data is added', async ({ page }) => {
+    const urls = [];
+    await page.route('**/dd-query**', route => { urls.push(new URL(route.request().url()).search); return route.fulfill({ contentType: 'application/json', body: '[]' }); });
+    await page.evaluate(() => webui.setData('dd-owner', { ownerId: '5' }));
+    await mount(page, '<webui-dropdown api="get|http://localhost:3199/dd-query?kind=a" data-api="dd-owner"></webui-dropdown>');
+    await expect.poll(() => urls).toEqual(['?kind=a&ownerId=5']);
+});

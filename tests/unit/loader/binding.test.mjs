@@ -249,3 +249,17 @@ test('a field inside bound tabs never writes to a binding around the tabs', asyn
     await expect(root.getByRole('checkbox', { name: 'Inner pick' })).toBeChecked();
     expect(await page.evaluate(() => webui.getData('bind-outer'))).toBe('kept');
 });
+test('data-default keeps everything after the first colon', async ({ page }) => {
+    await mount(page, '<span data-default="bd-link:https://a.test/b:c"></span>');
+    await expect.poll(() => page.evaluate(() => webui.getData('bd-link'))).toBe('https://a.test/b:c');
+});
+test('a native attribute bound to missing data is left as written, and emptied when its data goes', async ({ page }) => {
+    const root = await mount(page, '<a href="/start" data-subscribe="bn-link:href">Link</a>');
+    const link = root.locator('a');
+    await page.evaluate(() => webui.setData('bn-other', 1));
+    await expect(link).toHaveAttribute('href', '/start');
+    await page.evaluate(() => webui.setData('bn-link', '/next'));
+    await expect.poll(() => link.evaluate(a => a.pathname)).toBe('/next');
+    await page.evaluate(() => webui.setData('bn-link', undefined));
+    await expect(link).not.toHaveAttribute('href');
+});

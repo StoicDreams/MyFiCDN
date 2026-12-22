@@ -178,3 +178,10 @@ test('each icon in the list is a button the keyboard reaches, named by the icon'
     const name = await el.evaluate(c => c._containers[1].icon.display || c._containers[1].icon.name);
     await expect(el.getByRole('button', { name, exact: true }).first()).toBeVisible();
 });
+test('an icon ending in a pipe is taken as that icon', async ({ page }) => {
+    const root = await mount(page, '<webui-icon-search></webui-icon-search>');
+    const el = root.locator('webui-icon-search');
+    await expect.poll(() => el.evaluate(c => typeof c.setIconFromCode)).toBe('function');
+    await el.evaluate(c => c.setIconFromCode('star|fill|'));
+    await expect.poll(() => el.evaluate(c => [c._iconPreview.getAttribute('icon'), c._iconPreview.hasAttribute('fill')])).toEqual(['star', true]);
+});

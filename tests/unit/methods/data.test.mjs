@@ -258,3 +258,19 @@ test('webui.loadRoles first exchanges a sign-in code from the address', async ({
     await page.evaluate(() => webui.loadRoles());
     expect(calls.map(call => call[0])).toEqual(['code', 'roles', 'roles']);
 });
+test('a damaged sign-in code does not stop the page from loading', async ({ page }) => {
+    await page.goto('/__blank#myfi-signin=%');
+    await expect.poll(() => page.evaluate(() => typeof webui)).toBe('object');
+    expect(await page.evaluate(() => location.hash)).toBe('');
+});
+test('webui.watchAppDataChanges runs every handler when one stops watching as it runs', async ({ page }) => {
+    expect(await page.evaluate(() => {
+        const ran = [];
+        const once = () => { ran.push('once'); webui.unwatchAppDataChanges(once); };
+        const other = () => { ran.push('other'); };
+        webui.watchAppDataChanges(once);
+        webui.watchAppDataChanges(other);
+        webui.setData('wa-key', 1);
+        return ran;
+    })).toEqual(['once', 'other']);
+});

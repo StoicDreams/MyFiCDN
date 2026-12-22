@@ -405,7 +405,6 @@
                     const items = inCategory.filter(option => scheme === 'light' ? option.scheme === 'light' : option.scheme !== 'light');
                     items.forEach(option => {
                         const tile = themeTile(option, current);
-                        tile.setAttribute('role', 'listitem');
                         tiles.appendChild(tile);
                     });
                     if (!items.length) box.appendChild(webui.create('span', { class: 'note', text: `No ${label.toLowerCase()} themes here.` }));

@@ -18,7 +18,7 @@ test('a target opens one new window and leaves this page alone', async ({ page }
         el.click();
         return calls;
     });
-    expect(opened).toEqual([['/about', '_blank']]);
+    expect(opened).toEqual([['/about', '_blank', 'noopener']]);
     await expect(page).toHaveURL(/__blank/);
 });
 test('a link is reached and followed with the keyboard, and named as a link', async ({ page }) => {
@@ -43,4 +43,10 @@ test('without an href or a trigger it is plain text, and a removed href takes th
     await root.locator('webui-link').first().evaluate(el => el.removeAttribute('href'));
     await expect(root.locator('webui-link').first()).not.toHaveAttribute('tabindex');
     await expect(root.locator('webui-link').first()).not.toHaveAttribute('role');
+});
+test('a #part link stays on this page', async ({ page }) => {
+    const root = await mount(page, '<webui-link href="#part">Part</webui-link>');
+    await page.evaluate(() => { history.replaceState(null, '', '/somewhere'); });
+    await root.locator('webui-link').click();
+    await expect(page).toHaveURL(/\/somewhere#part$/);
 });

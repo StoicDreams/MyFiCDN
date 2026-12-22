@@ -132,3 +132,11 @@ test('fill keeps the panes inside the visible part of what scrolls them, so only
     await page.evaluate(() => { document.getElementById('box').style.height = '600px'; });
     await expect.poll(() => scrolls(page, box, 'y')).toBe(false);
 });
+test('moved into a narrower place, it shows one pane', async ({ page }) => {
+    const root = await mount(page, '<div style="width:1200px"><webui-split-panes><p slot="start">One</p><p slot="end">Two</p></webui-split-panes></div><div id="slim" style="width:500px"></div>');
+    const el = root.locator('webui-split-panes');
+    await expect(el.locator('.bar')).toBeVisible();
+    await el.evaluate(c => document.querySelector('#slim').append(c));
+    await expect(el).toHaveAttribute('narrow', '');
+    await expect(el.locator('.bar')).toBeHidden();
+});

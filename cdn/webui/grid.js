@@ -19,6 +19,10 @@
                     t.style.gap = webui.pxIfNumber(value);
                     break;
                 case 'columns':
+                    if (value === null || value === undefined) {
+                        t.style.removeProperty('--columns');
+                        break;
+                    }
                     const num = parseInt(value);
                     if (num === t.columns || `${num}` === t.columns) {
                         t.style.setProperty('--columns', `repeat(${num}, minmax(var(--min), var(--max)))`);

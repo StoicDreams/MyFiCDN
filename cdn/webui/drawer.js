@@ -186,6 +186,15 @@
             t.applyWidth(parseFloat(t.getAttribute('width')));
             // The window can come back at its full size without a resize reaching the page, such as after the
             // screen was locked, so the docking is checked again whenever it shows or gets focus.
+            t.watchShown();
+        },
+        reconnected() {
+            const t = this;
+            t.watchShown();
+            t.checkResponsiveDocking();
+        },
+        watchShown() {
+            const t = this;
             if (!t._onShown) {
                 t._onShown = () => {
                     if (document.visibilityState === 'visible') t.checkResponsiveDocking();

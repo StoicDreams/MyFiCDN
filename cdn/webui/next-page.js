@@ -15,9 +15,6 @@ webui.define("webui-next-page", {
         t.name = "Next Page";
         t.icon = 'circle_arrow|backing';
         t.family = 'regular';
-        t.appendChild(t._preContent);
-        t.appendChild(t._link);
-        t.appendChild(t._postContent);
     },
     attr: ['name', 'href', 'icon'],
     setValue(value) {
@@ -58,6 +55,8 @@ webui.define("webui-next-page", {
     },
     connected() {
         const t = this;
+        // Not in the constructor, where adding children makes document.createElement fail.
+        t.append(t._preContent, t._link, t._postContent);
         t._preContent.classList.add('mt-a', 'flex-grow');
         t._preContent.setAttribute('column', true);
         t._preContent.setAttribute('justify', 'center');

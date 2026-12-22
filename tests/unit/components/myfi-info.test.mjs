@@ -118,3 +118,19 @@ test('works as a button from the keyboard', async ({ page }) => {
     await page.keyboard.press('Space');
     await expect.poll(() => page.evaluate(() => window.__clicks)).toBe(2);
 });
+test('a sign-out that fails says so', async ({ page }) => {
+    const { root, el } = await info(page);
+    await page.evaluate(() => {
+        Object.defineProperty(webui, 'isLocalhost', { configurable: true, value: false });
+        webui.setData('session-user-role', 1);
+        window.__alerts = [];
+        webui.alert = (message, variant) => { window.__alerts.push([message, variant]); };
+        webui.fetchApi = async () => new Response('Down', { status: 500 });
+        webui.loadRoles = async () => {};
+    });
+    await el.evaluate(c => c.click());
+    const signout = root.locator('webui-drawer.shared webui-button[name="signout"]');
+    await expect(signout).toBeAttached();
+    await signout.evaluate(b => b.click());
+    await expect.poll(() => page.evaluate(() => window.__alerts)).toEqual([['You could not be signed out. Please try again later.', 'danger']]);
+});

@@ -19,8 +19,16 @@ webui.define('webui-flex', {
     setStyles() {
         const t = this;
         const a = t.attributes;
-        if (!!a.justify) { t.style.justifyContent = `${a.justify.value}`; }
-        if (!!a.align) { t.style.alignItems = `${a.align.value}`; }
+        // A removed attribute takes its own style away, but not one the page set.
+        [['justify', 'justifyContent'], ['align', 'alignItems']].forEach(([attr, style]) => {
+            if (a[attr]) {
+                t.style[style] = a[attr].value;
+                t[`_${attr}Set`] = true;
+            } else if (t[`_${attr}Set`]) {
+                t.style[style] = '';
+                t[`_${attr}Set`] = false;
+            }
+        });
         if (a.gap && a.gap.value) { t.style.gap = `${t.getDim(t.attributes.gap.value)}`; }
         else { t.style.gap = 'var(--flexgap,var(--padding,1em))'; }
     },

@@ -210,3 +210,17 @@ test('items in a row move with Alt+Left and Alt+Right, and drop beside the item 
     await page.mouse.up();
     await expect.poll(() => order(page)).toEqual(['b', 'c', 'a']);
 });
+test('a list taken off the page during a drag comes back with nothing still being moved', async ({ page }) => {
+    const el = await list(page);
+    const grip = el.locator('[data-id="a"] .grip');
+    await grip.hover();
+    await page.mouse.down();
+    const a = await grip.boundingBox();
+    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2 + 15, { steps: 3 });
+    await expect(el).toHaveAttribute('dragging', '');
+    await el.evaluate(c => { const parent = c.parentNode; c.remove(); parent.append(c); });
+    await expect(el).not.toHaveAttribute('dragging');
+    await expect(el.locator('[reorder-moving]')).toHaveCount(0);
+    await page.mouse.up();
+    await expect.poll(() => order(page)).toEqual(['a', 'b', 'c']);
+});

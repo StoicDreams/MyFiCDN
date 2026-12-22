@@ -221,17 +221,17 @@ test.describe('categories', () => {
     test('choosing a tile applies its theme and marks it, and the category shown stays shown', async ({ page }) => {
         await mount(page, `<webui-theme-selector panel>${categorized}</webui-theme-selector>`);
         await tabs(page).nth(1).click();
-        await panel(page).getByRole('listitem', { name: 'Sage' }).click();
+        await panel(page).getByRole('button', { name: 'Sage' }).click();
         await expect(page.locator('html')).toHaveAttribute('data-theme', 'sage');
-        await expect(panel(page).getByRole('listitem', { name: 'Sage' })).toHaveAttribute('aria-pressed', 'true');
-        await expect(panel(page).getByRole('listitem', { name: 'Porcelain' })).toHaveAttribute('aria-pressed', 'false');
+        await expect(panel(page).getByRole('button', { name: 'Sage' })).toHaveAttribute('aria-pressed', 'true');
+        await expect(panel(page).getByRole('button', { name: 'Porcelain' })).toHaveAttribute('aria-pressed', 'false');
         await expect(shownCategory(page)).toHaveAttribute('data-category', 'Organic');
     });
 
     test('opened again, it starts on the category of the theme in use', async ({ page }) => {
         await mount(page, `<webui-theme-selector panel>${categorized}</webui-theme-selector>`);
         await tabs(page).nth(1).click();
-        await panel(page).getByRole('listitem', { name: 'Moss' }).click();
+        await panel(page).getByRole('button', { name: 'Moss' }).click();
         await mount(page, `<webui-theme-selector panel>${categorized}</webui-theme-selector>`);
         await expect(shownCategory(page)).toHaveAttribute('data-category', 'Organic');
     });

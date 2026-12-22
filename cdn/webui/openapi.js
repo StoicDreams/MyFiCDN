@@ -541,7 +541,9 @@
         _openFromHash() {
             const t = this;
             if (typeof t.hash !== 'string' || !location.hash) return;
-            const target = decodeURIComponent(location.hash.slice(1));
+            let target = location.hash.slice(1);
+            // A hash that isn't one of this component's can hold anything, even a plain %.
+            try { target = decodeURIComponent(target); } catch { }
             const entry = (t._ops || []).find(e => e.details.dataset.hash === target);
             if (!entry) return;
             entry.details.open = true;

@@ -41,6 +41,11 @@ webui.define("webui-card", {
         if (t.width) {
             t.style.maxWidth = `${t.width}px`;
             t.style.minWidth = `${(t.width * 0.7)}px`;
+            t._widthSet = true;
+        } else if (t._widthSet) {
+            t.style.maxWidth = '';
+            t.style.minWidth = '';
+            t._widthSet = false;
         }
         const n = webui.create('section');
         n.classList.add('flex-grow');

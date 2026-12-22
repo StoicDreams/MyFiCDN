@@ -489,9 +489,12 @@ test.describe('a new page starts at the top', () => {
         main.scrollTop = 2000;
         return main.scrollTop;
     });
-    // The about page has loaded and finished fading in, so nothing replaces the added content afterwards.
+    // The about page has loaded and finished fading in, so nothing replaces the added content afterwards. Its second
+    // part loads on its own a moment later, and must be in too: text added above just after a scroll moves the place.
     const aboutShown = async page => {
         await expect(page.locator('webui-app')).toContainText('More information coming soon');
+        await expect(page.locator('webui-app')).toContainText('About Web UI Framework');
+        await expect(page.locator('webui-app :not(:defined)')).toHaveCount(0);
         await expect(page.locator('webui-app main')).not.toHaveClass(/transition/);
     };
     const mainScroll = page => page.evaluate(() => document.querySelector('webui-app').main.scrollTop);
@@ -552,4 +555,45 @@ test.describe('a new page starts at the top', () => {
         await expect(place).toBeInViewport();
         expect(await mainScroll(page)).toBeGreaterThan(0);
     });
+});
+test('back within a page keeps its data and current app data', async ({ page }) => {
+    await expect(page.locator('webui-app')).toContainText('More information coming soon');
+    await page.evaluate(() => { webui.setData('page-kept', 'kept'); webui.setData('app-live', 'old'); webui.updateHash('part'); });
+    await expect(page).toHaveURL(/#part$/);
+    await page.evaluate(() => webui.setData('app-live', 'new'));
+    await page.goBack();
+    await expect(page).toHaveURL(/\/about$/);
+    // A second move goes through the same path, so once it is handled the move back is over.
+    await page.evaluate(() => webui.updateHash('again'));
+    await expect(page).toHaveURL(/#again$/);
+    expect(await page.evaluate(() => [webui.getData('page-kept'), webui.getData('app-live')])).toEqual(['kept', 'new']);
+});
+test('the framework works when the browser blocks site storage', async ({ page }) => {
+    await page.addInitScript(() => {
+        for (const name of ['localStorage', 'sessionStorage']) {
+            Object.defineProperty(window, name, { configurable: true, get() { throw new DOMException('Denied', 'SecurityError'); } });
+        }
+    });
+    await page.reload();
+    await expect(page.locator('webui-app')).toContainText('More information coming soon');
+    expect(await page.evaluate(() => { webui.storage.setItem('blocked', 'kept'); return webui.storage.getItem('blocked'); })).toBe('kept');
+});
+test('a page whose name only starts like a dynamic route is a page of its own', async ({ page }) => {
+    await expect(page.locator('webui-app')).toContainText('More information coming soon');
+    // /content is a dynamic route in appConfig.json, and /contentious is not under it.
+    const asked = page.waitForRequest(/contentious/);
+    await page.evaluate(() => webui.navigateTo('/contentious'));
+    await asked;
+    await expect.poll(() => page.evaluate(() => webui.getData('page-title'))).toBe('Page Not Found');
+});
+test('an error is shown as text', async ({ page }) => {
+    await expect(page.locator('webui-app')).toContainText('More information coming soon');
+    await page.evaluate(() => {
+        window.__alerts = [];
+        webui.alert = message => { window.__alerts.push(message); };
+        // The error here is the test's own, so the harness must not take it for a real one.
+        window.__reportTestError = () => {};
+        window.dispatchEvent(new ErrorEvent('error', { message: 'Bad <img src=x>', cancelable: true }));
+    });
+    expect(await page.evaluate(() => window.__alerts)).toEqual(['Unhandled Error: Bad &lt;img src=x&gt;']);
 });

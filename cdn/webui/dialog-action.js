@@ -132,7 +132,8 @@
                                             message = webui.getResponseHeader(resp, ...t.headerMessage.split('|')) || message;
                                         }
                                         if (message) {
-                                            webui.alert(message, 'success');
+                                            // Alerts show HTML, and this is text from the API.
+                                            webui.alert(webui.escapeHtml(`${message}`), 'success');
                                         }
                                     } else {
                                         resolve(false);

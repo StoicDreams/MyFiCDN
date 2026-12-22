@@ -31,6 +31,8 @@
     cursorPos += tab.length;
     el.selectionStart = cursorPos;
     el.selectionEnd = cursorPos;
+            // As typing does, so a bound value and the field's height follow.
+            el.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
   }
   webui.define("webui-input-message", {
     constructor() {

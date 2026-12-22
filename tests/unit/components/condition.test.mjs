@@ -97,3 +97,10 @@ test('unchanged output keeps the existing nodes', async ({ page }) => {
     expect(kept).toBe(true);
 });
 
+test('removing value shows the invalid content', async ({ page }) => {
+    const root = await mount(page, '<webui-condition value="1"><template slot="valid"><p>Yes</p></template><template slot="invalid"><p>No</p></template></webui-condition>');
+    await expect(root).toContainText('Yes');
+    await root.locator('webui-condition').evaluate(c => c.removeAttribute('value'));
+    await expect(root).toContainText('No');
+    await expect(root).not.toContainText('Yes');
+});

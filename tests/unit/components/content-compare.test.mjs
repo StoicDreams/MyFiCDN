@@ -59,3 +59,12 @@ test('colors and line numbers from data are text, never markup', async ({ page }
     await expect(el.locator('.diff-cell.delete .num')).toHaveText('<b>1</b>');
     await expect(el.locator('.diff-cell.delete')).not.toHaveAttribute('onmouseover');
 });
+test('long texts with nothing in common show every line as replaced', async ({ page }) => {
+    const el = await compare(page);
+    const types = await el.evaluate(c => {
+        const make = prefix => Array.from({ length: 3000 }, (_, i) => ({ line: `${prefix}${i}` }));
+        c.setDiff([{ line: 'same' }, ...make('a')], [{ line: 'same' }, ...make('b')]);
+        return [c._diffTypes.length, c._diffTypes[0], [...new Set(c._diffTypes.slice(1))]];
+    });
+    expect(types).toEqual([3001, 'equal', ['replace']]);
+});

@@ -222,3 +222,7 @@ test('the shape first wins when both readings fit, and other underscores are lef
     await expect(el).toHaveAttribute('shape', 'circle');
     await expect.poll(() => el.evaluate(c => c._iconRequest)).toBe('emoji-crossed_swords');
 });
+test('empty segments in a piped icon are skipped', async ({ page }) => {
+    const root = await mount(page, '<webui-icon icon="star||fill|"></webui-icon>');
+    await expect(root.locator('webui-icon')).toHaveAttribute('fill');
+});

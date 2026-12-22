@@ -129,16 +129,15 @@ webuiDialog._pending = [];
             t.btnClose = t.template.querySelector('#dlg-close');
             t.btnConfirm = t.template.querySelector('#dlg-confirm');
             t.btnCancel = t.template.querySelector('#dlg-cancel');
-            let close = () => { };
-            document.body.addEventListener('keyup', ev => {
-                if (ev.key === 'Escape' && !t._ignoreBackdropClick) {
-                    close(true);
-                }
-            });
+            // The dialog showing now. Each one closes only itself, since another can open before it is done.
+            let current = null;
+            const close = canceled => current?.close(canceled);
+            // Escape, unless something open inside the dialog, such as a dropdown's list, used it to close itself.
             t.dialog.addEventListener('cancel', ev => {
-                if (t._ignoreBackdropClick) {
-                    ev.preventDefault();
-                }
+                // Fields and components inside have cancel events of their own.
+                if (ev.target !== t.dialog) return;
+                ev.preventDefault();
+                if (!t._ignoreBackdropClick) close(true);
             });
             t.btnClose.addEventListener('click', () => close(true));
             t.dialog.addEventListener('click', ev => {
@@ -158,8 +157,32 @@ webuiDialog._pending = [];
             });
             if (!webuiDialog._handler) {
                 webuiDialog._handler = function (data) {
+                    let promiseClose;
                     const promise = new Promise((resolve, reject) => {
+                        const previous = current;
+                        const self = current = {
+                            busy: false,
+                            ended: false,
+                            end(canceled) {
+                                if (self.ended) return;
+                                self.ended = true;
+                                if (data.onclose) { data.onclose(); }
+                                if (canceled) reject('canceled');
+                            },
+                            close(canceled) {
+                                if (current === self) {
+                                    content.alert();
+                                    current = null;
+                                    webuiDialog.alert = webui.alert;
+                                    t.dialog.close();
+                                }
+                                self.end(canceled);
+                            },
+                        };
+                        // One left open is canceled, unless it is waiting for its onconfirm, which may have opened this one.
+                        if (previous && !previous.busy) previous.end(true);
                         resetNodes();
+                        const content = t.content;
                         t.content.alert = function (message, variant = 'danger') {
                             let alertNode = t.content.querySelector('webui-alert');
                             if (!alertNode && !message) return;
@@ -183,27 +206,25 @@ webuiDialog._pending = [];
                             data = { ...defaultWaitOptions, ...data };
                         }
                         t._onsubmit = async function () {
-                            const formData = new FormData(t.content);
-                            let result = undefined;
-                            t.content.alert();
+                            // A second click or Enter while the first is still being handled must not send it twice.
+                            if (self.busy || self.ended) return;
+                            const formData = new FormData(content);
+                            content.alert();
                             if (data.onconfirm) {
-                                if (data.onconfirm.constructor && data.onconfirm.constructor.name === 'AsyncFunction') {
-                                    result = await data.onconfirm(formData, t.content);
-                                } else {
-                                    result = data.onconfirm(formData, t.content);
+                                self.busy = true;
+                                let result = false;
+                                try {
+                                    result = await data.onconfirm(formData, content);
+                                } finally {
+                                    self.busy = false;
+                                    // Another dialog took its place, so nobody can answer this one again.
+                                    if (!result && current !== self) self.end(true);
                                 }
-                                if (result && result.then) {
-                                    result = await result;
-                                }
-                                if (!result) {
-                                    return;
-                                }
+                                if (!result) return;
                             }
-                            const canClose = result === undefined || result === null || !!result;
-                            if (canClose) {
-                                resolve(formData, t.content);
-                                close(false);
-                            }
+                            if (self.ended) return;
+                            resolve(formData);
+                            self.close(false);
                         };
                         t._ignoreBackdropClick = !!data.ignoreBackdropClick;
                         t.dialog.style.minWidth = data.minWidth || '';
@@ -222,14 +243,7 @@ webuiDialog._pending = [];
                             t.dialog.classList.remove('isloading');
                             t.dialog.removeAttribute('data-hideclose');
                         }
-                        close = (canceled) => {
-                            t.content.alert();
-                            if (data.onclose) { data.onclose(); }
-                            if (canceled) reject('canceled');
-                            t.dialog.close();
-                            close = () => { };
-                            webuiDialog.alert = webui.alert;
-                        };
+                        promiseClose = () => self.close();
                         t.btnCancel.addEventListener('click', () => close(true));
                         t.btnConfirm.addEventListener('click', ev => {
                             ev.preventDefault();
@@ -238,9 +252,7 @@ webuiDialog._pending = [];
                         t.dialog.showModal();
                         focusFirstInput();
                     });
-                    promise.close = () => {
-                        close();
-                    };
+                    promise.close = () => promiseClose();
                     return promise;
                 };
             }

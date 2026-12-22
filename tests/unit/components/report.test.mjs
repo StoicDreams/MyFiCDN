@@ -173,3 +173,23 @@ test('action column templates escape row values from the api', async ({ page }) 
     expect(JSON.parse(await el.locator('td webui-button').getAttribute('data-value')).Message).toBe(message);
     await expect.poll(() => page.evaluate(() => window.__hacked)).toBeUndefined();
 });
+test('a failed load can be tried again, and its error goes away once rows load', async ({ page }) => {
+    let fail = true;
+    await page.route('**/report-api', route => (fail
+        ? route.fulfill({ status: 500, body: 'Down' })
+        : route.fulfill({ contentType: 'application/json', body: '{"items":[{"Name":"Back"}],"page":1,"total":1}' })));
+    const root = await mount(page, '<webui-report api="http://localhost:3199/report-api" columns="Name" sort-column="Name"></webui-report>');
+    const el = root.locator('webui-report');
+    await expect(el.locator('webui-alert')).toContainText('API Error: Down');
+    fail = false;
+    await el.evaluate(c => c.loadData());
+    await expect(el.locator('td')).toHaveText(['Back']);
+    await expect(el.locator('webui-alert')).toHaveCount(0);
+});
+test('changing the api loads from the new one', async ({ page }) => {
+    const { el } = await report(page);
+    await expect(el.locator('td')).toHaveText(['A', 'B']);
+    await page.route('**/other-api', route => route.fulfill({ contentType: 'application/json', body: '{"items":[{"Name":"Other"}],"page":1,"total":1}' }));
+    await el.evaluate(c => c.setAttribute('api', 'http://localhost:3199/other-api'));
+    await expect(el.locator('td')).toHaveText(['Other']);
+});

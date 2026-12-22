@@ -354,3 +354,19 @@ test('removing data-dockable and data-moveable takes their buttons away', async 
     await drawer.evaluate(d => d.removeAttribute('data-moveable'));
     await expect(drawer.locator('[slot="footer"] button[data-setattr]')).toHaveCount(0);
 });
+test('moved elsewhere on the page, it still checks its docking when the window gets focus', async ({ page }) => {
+    const root = await mount(page, '<webui-drawer data-dockable docked="true"></webui-drawer><section id="elsewhere"></section>');
+    const drawer = root.locator('webui-drawer');
+    await expect(drawer).toHaveAttribute('id', /./);
+    // Moving it takes it off the page and puts it back, which it handles a moment later.
+    await drawer.evaluate(c => new Promise(resolve => {
+        const reconnected = c.reconnected;
+        c.reconnected = function () { reconnected.call(this); resolve(); };
+        document.querySelector('#elsewhere').append(c);
+    }));
+    await page.evaluate(() => {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, get: () => 600 });
+        window.dispatchEvent(new Event('focus'));
+    });
+    await expect(drawer).not.toHaveAttribute('docked');
+});

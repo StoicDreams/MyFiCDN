@@ -1,8 +1,8 @@
 {
-  "checked": 1797863327177,
+  "checked": 1797912979978,
   "dependencies": [
     {
-      "current": "1.66.0",
+      "current": "1.66.1",
       "dev": true,
       "file": "package.json",
       "inRange": "1.66.1",
@@ -10,10 +10,10 @@
       "name": "@playwright/test",
       "newest": "1.66.1",
       "notices": [],
-      "range": "^1.66.0",
-      "step": "patch",
-      "update": "npm install '@playwright/test@1.66.1' --save-dev",
-      "updateInRange": "npm install '@playwright/test@1.66.1' --save-dev",
+      "range": "^1.66.1",
+      "step": "",
+      "update": null,
+      "updateInRange": null,
       "vulnerable": []
     },
     {

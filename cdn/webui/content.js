@@ -85,7 +85,8 @@ webui.define("webui-content", {
     },
     async loadSrc() {
         const t = this;
-        if (!t.src || t.src === 'html') {
+        const src = t.src;
+        if (!src || src === 'html') {
             return;
         }
         if (t._contentLoaded && t._contentLoaded === t.src) {
@@ -104,6 +105,8 @@ webui.define("webui-content", {
                 content = await fetch(t.src);
                 content = content.ok ? await content.text() : null;
             }
+            // The src changed while this one loaded, and that one's content is the one to show.
+            if (t.src !== src) return;
             if (!content) {
                 t._contentLoaded = false;
                 content = `Failed to load content from ${t.src}`;
@@ -114,6 +117,7 @@ webui.define("webui-content", {
             t._content = content;
             t._isLoading = false;
         } catch (ex) {
+            if (t.src !== src) return;
             t._contentLoaded = false;
             t._content = `Source ${t.src} failed to load:${ex}`;
             t._isLoading = false;
@@ -134,9 +138,10 @@ webui.define("webui-content", {
             return;
         }
         t.classList.add('loading');
+        const src = t.src;
         try {
             await t.loadSrc();
-            if (!t._content) return;
+            if (!t._content || t.src !== src) return;
             if (t.hasAttribute('slot') || t.hasAttribute('nest')) {
                 // Rendering again on every reveal would discard the state of everything inside.
                 if (t._renderedSrc === t.src && t._contentLoaded) return;

@@ -70,6 +70,12 @@
             t.checkNarrow();
             t.applyRatio();
         },
+        reconnected() {
+            const t = this;
+            t._sizeObserver.observe(t);
+            t.watchFill();
+            t.checkNarrow();
+        },
         disconnected() {
             const t = this;
             t._sizeObserver.disconnect();

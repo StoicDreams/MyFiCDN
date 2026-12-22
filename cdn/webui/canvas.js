@@ -93,7 +93,8 @@
         wrapAllLines() {
             const t = this;
             t._ctx.font = getComputedStyle(t).font;
-            const maxWidth = t._canvas.width - 50;
+            // Before it has a size there is nothing to wrap to.
+            const maxWidth = t._canvas.width > 50 ? t._canvas.width - 50 : Infinity;
             t._wrappedLines = [];
             let lineNumber = 0;
             for (const lineObj of t._lines) {
@@ -222,6 +223,8 @@
         },
         onWheel(e) {
             const t = this;
+            // With nothing to scroll here, the page scrolls.
+            if (t._contentHeight <= t._canvas.height) return;
             e.preventDefault();
             const multi = e.shiftKey && e.ctrlKey ? 4 : e.ctrlKey ? 3 : e.shiftKey ? 2 : 0.2;
             t.setScroll(t._scrollTop + (e.deltaY * multi));

@@ -22,7 +22,6 @@
             const t = this;
             /** The images, top of the stack first. */
             t._order = [];
-            t.setAttribute('role', 'group');
         },
         attrChanged(property, value) {
             const t = this;
@@ -143,6 +142,8 @@
         },
         connected() {
             const t = this;
+            // Not in the constructor, where adding an attribute makes document.createElement fail.
+            if (!t.hasAttribute('role')) t.setAttribute('role', 'group');
             if (!t.hasAttribute('transition')) t.style.setProperty('--image-stack-transition', `${DEFAULT_TRANSITION}ms`);
             t.sync();
             t.render();

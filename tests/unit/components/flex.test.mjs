@@ -20,3 +20,11 @@ test('page styles and inline styles can hide it', async ({ page }) => {
     await expect(shown).toBeVisible();
 });
 
+test('removing justify and align takes their styles away', async ({ page }) => {
+    const root = await mount(page, '<webui-flex justify="center" align="end"></webui-flex>');
+    const el = root.locator('webui-flex');
+    const styles = () => el.evaluate(c => [c.style.justifyContent, c.style.alignItems]);
+    await expect.poll(styles).toEqual(['center', 'end']);
+    await el.evaluate(c => { c.removeAttribute('justify'); c.removeAttribute('align'); });
+    await expect.poll(styles).toEqual(['', '']);
+});

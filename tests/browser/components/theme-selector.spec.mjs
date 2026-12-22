@@ -41,11 +41,11 @@ test.describe('categories', () => {
         await tabs(page).nth(1).click();
         const organic = panel(page).locator('.category[data-category="Organic"]');
         await expect(organic).toMatchAriaSnapshot(`
-          - list "Light themes":
-            - listitem "Sage"
-          - list "Dark themes":
-            - listitem "Moss"
-            - listitem "Rosewood"
+          - group "Light themes":
+            - button "Sage"
+          - group "Dark themes":
+            - button "Moss"
+            - button "Rosewood"
         `);
         await expect(organic.locator('webui-split-panes')).toBeVisible();
     });

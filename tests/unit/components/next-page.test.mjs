@@ -29,3 +29,9 @@ test('data subscriptions fill its sections and set the page', async ({ page }) =
     await expect(el.locator('webui-flex.next-page-post')).toContainText('After');
     await expect(el.locator('webui-button')).toContainText('Continue to Docs');
 });
+test('it can be made with webui.create once it is defined', async ({ page }) => {
+    const root = await mount(page, '<webui-next-page></webui-next-page>');
+    await page.evaluate(() => customElements.whenDefined('webui-next-page'));
+    await root.evaluate(el => el.append(webui.create('webui-next-page', { id: 'made' })));
+    await expect.poll(() => page.evaluate(() => document.querySelector('#made') instanceof customElements.get('webui-next-page'))).toBe(true);
+});

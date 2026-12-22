@@ -86,3 +86,12 @@ test('a video that cannot load shows its poster as an image instead', async ({ p
     await expect(video(root)).toBeHidden();
     await expect(root.locator('webui-loop-video button')).toBeHidden();
 });
+test('a video that loads after a broken one has its pause button again', async ({ page }) => {
+    await serveClip(page);
+    const root = await mount(page, loop('/test-media/missing.webm'));
+    const el = root.locator('webui-loop-video');
+    await expect(el.locator('button')).toBeHidden();
+    await el.evaluate(c => c.setAttribute('src', '/test-media/loop.webm'));
+    await expect(el.locator('button')).toBeVisible();
+    await expect.poll(() => isPlaying(root)).toBe(true);
+});

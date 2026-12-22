@@ -30,7 +30,18 @@
                             const alert = content.querySelector('#alert');
                             const input = content.querySelector('webui-input-message');
                             alert.removeAttribute('show');
+                            const showMessage = (message, variant) => {
+                                // Text, since it can come from the server.
+                                alert.innerText = message;
+                                alert.setAttribute('variant', variant);
+                                alert.setAttribute('show', true);
+                            };
                             let body = input.value.trim();
+                            if (!body) {
+                                showMessage('Please provide a message.', 'info');
+                                resolve(false);
+                                return;
+                            }
                             let ct = 'text/plain';
                             if (t.dataset.jsonName) {
                                 ct = 'application/json';
@@ -43,7 +54,7 @@
                                 data.append(t.dataset.formName, body);
                                 body = data;
                             }
-                            if (body) {
+                            {
                                 fetch(postUrl, {
                                     method: 'POST',
                                     credentials: 'include',
@@ -56,26 +67,17 @@
                                     .then(async result => {
                                         const body = await result.text();
                                         if (result.status >= 200 && result.status < 300) {
-                                            webui.alert(body, 'success');
+                                            webui.alert(webui.escapeHtml(body), 'success');
                                             resolve(true);
                                         } else {
-                                            alert.innerHTML = `${body}`;
-                                            alert.setAttribute('variant', 'danger');
-                                            alert.setAttribute('show', true);
+                                            showMessage(body || `Your feedback could not be sent (${result.status}).`, 'danger');
                                             resolve(false);
                                         }
                                     })
                                     .catch(err => {
-                                        alert.innerHTML = `${err}`;
-                                        alert.setAttribute('variant', 'danger');
-                                        alert.setAttribute('show', true);
+                                        showMessage(`${err}`, 'danger');
                                         resolve(false);
                                     });
-                            } else {
-                                alert.innerHTML = 'Please provide a message.';
-                                alert.setAttribute('variant', 'info');
-                                alert.setAttribute('show', true);
-                                resolve(false);
                             }
                         });
                     };

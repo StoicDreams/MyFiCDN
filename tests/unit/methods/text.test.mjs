@@ -239,3 +239,9 @@ test('webui.parseMarkdown puts nested lists inside their item, as HTML requires'
     expect(structure.after).toBe('After');
     expect(html).not.toMatch(/<ul>\s*<ul>|<\/li>\s*<ul>/);
 });
+test('webui.trimLinePreTabs shifts lines around a blank one', async ({ page }) => {
+    expect(await page.evaluate(() => webui.trimLinePreTabs('a\n    b\n\n        c'))).toBe('a\nb\n\n    c');
+});
+test('webui.removeWrappingPTags unwraps each of two on one line', async ({ page }) => {
+    expect(await page.evaluate(() => webui.removeWrappingPTags('<p><div>a</div></p><p><div>b</div></p>', 'div'))).toBe('<div>a</div><div>b</div>');
+});

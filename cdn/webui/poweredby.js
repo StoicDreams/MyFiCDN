@@ -12,7 +12,6 @@ webui.define('webui-poweredby', {
         t.anchor = webui.create('a');
         t.anchor.setAttribute('href', 'https://webui.stoicdreams.com');
         t.anchor.innerHTML = 'Web UI';
-        t.appendChild(t.anchor);
     },
     attr: ['version'],
     attrChanged(property, value) {
@@ -25,8 +24,10 @@ webui.define('webui-poweredby', {
     },
     connected() {
         const t = this;
+        // Not in the constructor, where adding children makes document.createElement fail.
+        t.appendChild(t.anchor);
         if (!t.version) {
-            t.setAttribute("version", "0.11.190");
+            t.setAttribute("version", "0.11.191");
             webui.setData('webui-version', t.getAttribute('version'));
         }
     },

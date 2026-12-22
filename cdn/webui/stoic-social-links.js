@@ -12,7 +12,7 @@ webui.define('webui-stoic-social-links', {
         if (!t.innerHTML) {
             t.innerHTML = webui.trimLinePreTabs(`
             <webui-paper class="mx-a">
-                <a class="pa-1" title="Sponser us to help support development" href="https://github.com/sponsors/StoicDreams">
+                <a class="pa-1" title="Sponsor us to help support development" href="https://github.com/sponsors/StoicDreams">
                 <webui-icon icon="badge_dollar|bordered"></webui-icon>
                 </a>
                 <a class="pa-1" title="Link to Stoic Dreams Discord server" href="https://discord.gg/5X4YSDFdHD">

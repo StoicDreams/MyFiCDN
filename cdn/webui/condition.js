@@ -47,7 +47,8 @@
                     t.checkConditions();
                     break;
                 case 'value':
-                    t.dataset.value = value;
+                    if (value === null || value === undefined) delete t.dataset.value;
+                    else t.dataset.value = value;
                     t.checkConditions();
                     break;
             }

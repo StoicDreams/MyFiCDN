@@ -35,3 +35,18 @@ test('removing card-width removes the width from its cards', async ({ page }) =>
     await el.evaluate(c => c.removeAttribute('card-width'));
     await expect(el.locator('webui-card')).not.toHaveAttribute('width');
 });
+test('a slower answer for an earlier src does not replace the newer cards', async ({ page }) => {
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    await page.route('**/slow.json', async route => { await held; return route.fulfill({ body: '[{"name":"Slow"}]' }); });
+    await page.route('**/fast.json', route => route.fulfill({ body: '[{"name":"Fast"}]' }));
+    const root = await mount(page, '<webui-cards></webui-cards>');
+    const el = root.locator('webui-cards');
+    await expect.poll(() => el.evaluate(c => typeof c.buildContentFromSource)).toBe('function');
+    const first = el.evaluate(c => { c.src = '/slow.json'; window.__slow = c.buildContentFromSource(); c.src = '/fast.json'; return c.buildContentFromSource(); });
+    await first;
+    await expect(el.locator('webui-card')).toHaveAttribute('name', 'Fast');
+    release();
+    await page.evaluate(() => window.__slow);
+    await expect(el.locator('webui-card')).toHaveAttribute('name', 'Fast');
+});

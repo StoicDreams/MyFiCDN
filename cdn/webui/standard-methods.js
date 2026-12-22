@@ -181,7 +181,6 @@
             alert.setValue({ text: 'Loading Web UI Methods' }, 'info');
             webui.fetchWithCache(`${srcRoot}/webui/loader.js`).then(data => {
                 const extracted = extractClassBody(data);
-                window.src = extracted;
                 data = parseWebUIMethods(data);
                 // Method names share their first letters, such as setData and setTheme, so two letters would not tell them apart.
                 const tabs = webui.create('webui-tabs', { pad: 'var(--padding)', vertical: true, 'transition-timing': 200, 'tab-display': 'label', 'data-subscribe': 'session-components-tab-index:setTab' });
@@ -238,7 +237,7 @@
                             md += `\n#### Parameters\n`;
                             method.parameters.forEach(a => {
                                 const type = a.type ? a.type : 'any';
-                                const def = a.def ? `= ${a.def} ` : '';
+                                const def = a.default ? `= ${webui.escapeCode(a.default)} ` : '';
                                 md += `> [tertiary] **${a.name}**:${fixSpecialCharacters(type)} ${fixSpecialCharacters(def)}
 `;
                                 if (a.description) {

@@ -94,6 +94,7 @@
                         });
                         Object.assign(t.columnFormats, cf);
                     }
+                    t.render();
                     break;
                 case 'columns':
                     t._columns = [];
@@ -251,10 +252,7 @@
             t.appendChild(t._table);
             t.render();
             // Titles change length as fonts load or the page's text size changes, which changes the header's height.
-            if (typeof ResizeObserver === 'function' && !t._overhangObserver) {
-                t._overhangObserver = new ResizeObserver(() => t.reserveOverhang());
-                t._overhangObserver.observe(t._table);
-            }
+            t.watchOverhang();
             setTimeout(() => {
                 // The first key in data-subscribe or data-bind that is for the rows: with no method, or with setData.
                 const entry = [t.dataset.subscribe, t.dataset.bind].filter(Boolean).join('|')
@@ -268,6 +266,15 @@
                     }
                 }
             }, 1);
+        },
+        watchOverhang() {
+            const t = this;
+            if (typeof ResizeObserver !== 'function' || t._overhangObserver) return;
+            t._overhangObserver = new ResizeObserver(() => t.reserveOverhang());
+            t._overhangObserver.observe(t._table);
+        },
+        reconnected() {
+            this.watchOverhang();
         },
         disconnected() {
             const t = this;

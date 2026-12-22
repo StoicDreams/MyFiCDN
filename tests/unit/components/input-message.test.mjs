@@ -90,3 +90,11 @@ test('readonly keeps the text from being changed, Shift+Tab included', async ({ 
     await el.evaluate(c => c.removeAttribute('readonly'));
     await expect(el.locator('textarea')).toBeEditable();
 });
+test('a tab typed with Shift+Tab is reported as input', async ({ page }) => {
+    const root = await mount(page, '<webui-input-message tab data-trigger="im-tab"></webui-input-message>');
+    const field = root.locator('webui-input-message textarea');
+    await field.fill('abc');
+    await field.focus();
+    await page.keyboard.press('Shift+Tab');
+    await expect.poll(() => page.evaluate(() => webui.getData('im-tab')?.replace('abc', '').length)).toBeGreaterThan(0);
+});

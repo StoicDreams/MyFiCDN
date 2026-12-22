@@ -42,7 +42,9 @@
                 if (!link || !t.contains(link) || !t._tabs) return;
                 const url = new URL(link.getAttribute('href'), location.href);
                 if (url.origin !== location.origin || !/\/components\/?$/.test(url.pathname) || !url.hash) return;
-                const index = t._names.indexOf(decodeURIComponent(url.hash.substring(1)));
+                let name = url.hash.substring(1);
+                try { name = decodeURIComponent(name); } catch { }
+                const index = t._names.indexOf(name);
                 if (index === -1) return;
                 ev.preventDefault();
                 ev.stopPropagation();

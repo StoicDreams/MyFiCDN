@@ -67,13 +67,12 @@
                 t.setValue(t.pageCount);
             });
             t._input.addEventListener('input', _ => {
-                const page = parseInt(t._input.value) || t.page;
-                if (page !== t.page) {
-                    t.setValue(page);
-                    if (t._input.value !== t.page) {
-                        t._input.value = t.page;
-                    }
-                }
+                const typed = parseInt(t._input.value);
+                if (!typed) return;
+                // A page past the last one goes to the last one.
+                const page = t.pageCount > 0 ? Math.min(typed, t.pageCount) : typed;
+                if (page !== t.page) t.setValue(page);
+                if (typed !== t.page) t._input.value = t.page;
             });
         },
         props: {
@@ -251,6 +250,9 @@
             if (t._data.length === 0) {
                 t.page = 1;
                 t.totalCount = 0;
+                // Nothing is left to show, rather than what was shown last.
+                current = t.perPage === 1 ? undefined : [];
+                t._currentData = current;
                 if (t.dataCurrent) {
                     webui.setData(t.dataCurrent, current);
                 }
@@ -370,8 +372,8 @@
                 }
             }
             if (value === undefined || value === null) {
-                if (t._data !== undefined) {
-                    t._data = undefined;
+                if (t._data?.length) {
+                    t._data = [];
                     t.process();
                 }
                 return;

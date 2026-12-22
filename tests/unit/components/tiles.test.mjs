@@ -103,3 +103,24 @@ test('a label makes the tiles a named list whose tiles are its items, keeping ro
     await expect(el.locator('.tile').first()).not.toHaveAttribute('role');
     await expect(el.locator('.tile').nth(1)).toHaveAttribute('role', 'article');
 });
+test('tiles that are buttons or links keep that role, in a named group', async ({ page }) => {
+    const root = await mount(page, '<webui-tiles label="Themes"><button type="button">Moss</button><a href="/sage">Sage</a></webui-tiles>');
+    const el = root.locator('webui-tiles');
+    await expect(el.getByRole('button', { name: 'Moss' })).toHaveCount(1);
+    await expect(el.getByRole('link', { name: 'Sage' })).toHaveCount(1);
+    await expect(el.locator('.grid')).toHaveAttribute('role', 'group');
+    await expect(el.locator('.grid')).toHaveAttribute('aria-label', 'Themes');
+});
+test('tiles moved elsewhere on the page still count changes', async ({ page }) => {
+    const root = await mount(page, '<webui-tiles find="Find" count-label="fruit|fruits"><div class="tile">Apple</div></webui-tiles><section id="elsewhere"></section>');
+    const el = root.locator('webui-tiles');
+    await expect(el.locator('.count')).toHaveText('1 fruit');
+    await el.evaluate(c => {
+        const reconnected = c.reconnected;
+        window.__back = new Promise(resolve => { c.reconnected = function () { reconnected.call(this); resolve(); }; });
+        document.querySelector('#elsewhere').append(c);
+        return window.__back;
+    });
+    await el.evaluate(c => c.querySelector('.tile').setAttribute('hidden', ''));
+    await expect(el.locator('.count')).toHaveText('0 fruits');
+});

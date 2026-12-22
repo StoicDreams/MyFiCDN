@@ -77,12 +77,13 @@ webui.define('webui-link', {
         });
         t.addEventListener('click', _ => {
             if (t.href) {
-                if (t.target) {
-                    window.open(t.href, t.target);
-                } else if (t.href[0] === '/') {
-                    webui.navigateTo(t.href);
-                } else {
+                if (t.target && t.target !== '_self') {
+                    window.open(t.href, t.target, 'noopener');
+                } else if (/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(t.href)) {
                     window.location.href = t.href;
+                } else {
+                    // Any address within the site, including "#part", which the browser would take from the home page.
+                    webui.navigateTo(t.href);
                 }
             }
         });

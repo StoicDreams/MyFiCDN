@@ -148,7 +148,7 @@
                 webui.addAlert = async (message, variant, options = {}) => {
                     const showPopup = options?.popup !== false;
                     const msg = message.nodeName ? message.innerText : message;
-                    const hc = await webui.hashSHA256(`${variant}-${msg}`);
+                    const hc = `${variant}-${msg}`;
                     for (let index = alertList.length - 1; index >= 0; --index) {
                         if (!alertList[index].userclosed) continue;
                         alertList[index].remove();

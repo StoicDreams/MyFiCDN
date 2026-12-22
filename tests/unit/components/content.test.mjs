@@ -72,3 +72,18 @@ test('nodetach keeps children while hidden', async ({ page }) => {
     await el.evaluate(c => c.removeAttribute('visible'));
     await expect(el.locator('p')).toHaveCount(1);
 });
+test('content for an earlier src does not show once the src has changed', async ({ page }) => {
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    let slowAsked = false;
+    await page.route('**/slow.md', async route => { slowAsked = true; await held; return route.fulfill({ body: '<p>Slow</p>' }); });
+    await page.route('**/fast.md', route => route.fulfill({ body: '<p>Fast</p>' }));
+    const root = await mount(page, '<webui-content nest src="/slow.md"></webui-content>');
+    const el = root.locator('webui-content');
+    await expect.poll(() => slowAsked).toBe(true);
+    await el.evaluate(c => c.setAttribute('src', '/fast.md'));
+    await expect(el).toHaveText('Fast');
+    release();
+    await page.evaluate(() => fetch('/slow.md').then(r => r.text()));
+    await expect(el).toHaveText('Fast');
+});

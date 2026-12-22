@@ -28,3 +28,16 @@ const focused = page => page.evaluate(() => {
     return active ? `${active.tagName.toLowerCase()}${active.name ? `[name=${active.name}]` : ''}` : null;
 });
 
+test('Escape closes a list open in the dialog first, then the dialog', async ({ page }) => {
+    const el = await ready(page);
+    await open(page, { content: '<webui-select label="Pick" options="a,b,c"></webui-select>' });
+    const select = page.locator('webui-select');
+    await select.locator('button').first().click();
+    await expect.poll(() => select.evaluate(c => c.isOpen())).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect.poll(() => select.evaluate(c => c.isOpen())).toBe(false);
+    await expect(el.locator('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(el.locator('dialog')).toBeHidden();
+    await expect.poll(() => result(page)).toBe('canceled');
+});

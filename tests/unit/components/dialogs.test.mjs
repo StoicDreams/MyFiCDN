@@ -234,3 +234,70 @@ test('confirm: false leaves out the confirm button, for content that closes the 
     await open(page, { content: '<p>Plain</p>' });
     await expect(el.locator('#dlg-confirm')).toHaveText('Ok');
 });
+test('confirming twice before onconfirm answers handles it once', async ({ page }) => {
+    const el = await ready(page);
+    await page.evaluate(() => {
+        window.__confirms = 0;
+        window.__result = 'open';
+        webui.dialog({ content: 'x', onconfirm: () => { window.__confirms++; return new Promise(resolve => { window.__answer = resolve; }); } })
+            .then(() => { window.__result = 'confirmed'; });
+    });
+    await el.locator('#dlg-confirm').click();
+    await el.locator('#dlg-confirm').click();
+    await page.evaluate(() => window.__answer(true));
+    await expect.poll(() => result(page)).toBe('confirmed');
+    expect(await page.evaluate(() => window.__confirms)).toBe(1);
+});
+test('a dialog can be confirmed again after its onconfirm returns false', async ({ page }) => {
+    const el = await ready(page);
+    await page.evaluate(() => {
+        window.__tries = 0;
+        window.__result = 'open';
+        webui.dialog({ content: 'x', onconfirm: () => (++window.__tries === 1 ? Promise.resolve(false) : true) })
+            .then(() => { window.__result = 'confirmed'; });
+    });
+    await el.locator('#dlg-confirm').click();
+    await expect.poll(() => page.evaluate(() => window.__tries)).toBe(1);
+    await expect(el.locator('dialog')).toBeVisible();
+    await el.locator('#dlg-confirm').click();
+    await expect.poll(() => result(page)).toBe('confirmed');
+});
+test('a late answer from a closed dialog leaves the next one open', async ({ page }) => {
+    const el = await ready(page);
+    await page.evaluate(() => {
+        window.__first = 'open';
+        webui.dialog({ content: 'First', onconfirm: () => new Promise(resolve => { window.__answer = resolve; }) })
+            .then(() => { window.__first = 'confirmed'; }, reason => { window.__first = reason; });
+    });
+    await el.locator('#dlg-confirm').click();
+    await el.locator('#dlg-close').click();
+    await expect.poll(() => page.evaluate(() => window.__first)).toBe('canceled');
+    await open(page, { content: '<p>Second</p>' });
+    // The dialog has taken the answer once a promise that waits on it has run.
+    await page.evaluate(async () => { window.__answer(true); await new Promise(resolve => setTimeout(resolve)); });
+    await expect(el.locator('form p')).toHaveText('Second');
+    await expect(el.locator('dialog')).toBeVisible();
+    expect(await result(page)).toBe('open');
+});
+test('opening a dialog cancels one left open, and one opened by onconfirm lets the first finish', async ({ page }) => {
+    const el = await ready(page);
+    await open(page, { content: 'Left open' });
+    await page.evaluate(() => {
+        window.__outer = 'open';
+        webui.dialog({ content: 'Outer', onconfirm: () => webui.dialog({ content: '<p>Really?</p>' }).then(() => true) })
+            .then(() => { window.__outer = 'confirmed'; }, reason => { window.__outer = reason; });
+    });
+    await expect.poll(() => result(page)).toBe('canceled');
+    await el.locator('#dlg-confirm').click();
+    await expect(el.locator('form p')).toHaveText('Really?');
+    await el.locator('#dlg-confirm').click();
+    await expect.poll(() => page.evaluate(() => window.__outer)).toBe('confirmed');
+    await expect(el.locator('dialog')).toBeHidden();
+});
+test('a dialog opened from onclose stays open', async ({ page }) => {
+    const el = await ready(page);
+    await page.evaluate(() => { webui.dialog({ content: 'First', onclose: () => { webui.dialog({ content: '<p>Next</p>' }); } }); });
+    await el.locator('#dlg-confirm').click();
+    await expect(el.locator('form p')).toHaveText('Next');
+    await expect(el.locator('dialog')).toBeVisible();
+});

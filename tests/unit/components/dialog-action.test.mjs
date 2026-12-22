@@ -109,3 +109,12 @@ test('a dialog in a table row shows row values as typed, and fills page placehol
     await page.evaluate(() => webui.setData('da-plain', 1));
     await expect(root.locator('webui-dialogs form p.plain')).toHaveText(appName);
 });
+test('a success message from the api is shown as text', async ({ page }) => {
+    await page.route('**/da-api', route => route.fulfill({ body: 'Saved <b>it</b>' }));
+    const root = await action(page);
+    await page.evaluate(() => webui.setData('da-open', { id: 7 }));
+    await root.locator('webui-dialogs #dlg-confirm').click();
+    const alert = page.locator('.webui-alerts-popup webui-alert');
+    await expect(alert).toContainText('Saved <b>it</b>');
+    await expect(alert.locator('b')).toHaveCount(0);
+});

@@ -92,6 +92,8 @@
         },
         setupComponent() {
             const t = this;
+            // Its own lists, since those above are shared by every icon search on the page.
+            Object.assign(t, { _filteredKeys: [], _viewEl: [], _icons: [], _emojis: [], _containers: [] });
             t.style.display = 'flex';
             t.style.flexDirection = 'column';
             t.style.flexGap = 'var(--padding)';
@@ -120,7 +122,7 @@
             t._svgContainer.appendChild(t._iconPreview);
             const icons = [];
             icons.push(t._iconPreview);
-            const inputsColumn = webui.create('webui.flex', { column: '' });
+            const inputsColumn = webui.create('webui-flex', { column: '' });
             t._inputs.appendChild(inputsColumn);
             inputsColumn.appendChild(webui.create('h6', { html: `<strong>Icon Search</strong>` }));
             t._inputSearch = webui.create('webui-input-text', { 'label': `Search / Filter Icons`, value: '', placeholder: "menu" });
@@ -259,10 +261,11 @@
             t._cf = cf;
             if (typeof t._inputSearch.value !== 'string') return;
             const filter = t._inputSearch.value.trim().toLowerCase();
+            // A search still waiting or running is for what was typed before this.
+            const currentOpId = ++t._searchOpId;
+            clearTimeout(t._searchDebounceTimer);
             const searchHandler = t.customSearch || webui.iconSearchHandler || (t._emojiEnabled && webui.proxy?.searchEmojis ? (q) => webui.proxy.searchEmojis(q) : null);
             if (filter && t._emojiEnabled && typeof searchHandler === 'function') {
-                const currentOpId = ++t._searchOpId;
-                clearTimeout(t._searchDebounceTimer);
                 t._searchDebounceTimer = setTimeout(async () => {
                     try {
                         const results = await searchHandler(filter, t);
@@ -287,6 +290,7 @@
                     } catch (err) {
                         webui.log?.warn?.('Custom icon search failed, falling back to local filter:', err);
                     }
+                    if (t._searchOpId !== currentOpId) return;
                     t.runLocalFilter(filter);
                 }, 250);
                 return;
@@ -386,7 +390,7 @@
               await webui.wait(10);
           }
           t.resetOptions();
-          const pipedData = (pipedValue || '').split('|');
+          const pipedData = (pipedValue || '').split('|').filter((segment, index) => index === 0 || segment.trim());
           const [icon, shape] = splitShape(pipedData.shift() || '');
           if (shape) pipedData.unshift(`shape:${shape}`);
           pipedData.forEach(segment => {
@@ -423,7 +427,7 @@
             const perPage = t.perPage || 20;
             const page = t.page || 1;
             let startIndex = (page - 1) * perPage;
-            if (startIndex > t._filteredKeys.length) {
+            if (startIndex >= t._filteredKeys.length) {
                 startIndex = 0;
             }
             const endIndex = startIndex + perPage;

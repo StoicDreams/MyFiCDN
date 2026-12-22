@@ -111,3 +111,9 @@ test('bringing an image to the top fires change', async ({ page }) => {
     await root.getByRole('button', { name: 'Bring to front: Toolbox' }).click();
     await expect.poll(() => page.evaluate(() => window.__stackTop)).toBe('Toolbox');
 });
+test('it can be made with webui.create once it is defined', async ({ page }) => {
+    const root = await mount(page, '<webui-image-stack></webui-image-stack>');
+    await page.evaluate(() => customElements.whenDefined('webui-image-stack'));
+    await root.evaluate(el => el.append(webui.create('webui-image-stack', { id: 'made' })));
+    await expect.poll(() => page.evaluate(() => document.querySelector('#made') instanceof customElements.get('webui-image-stack'))).toBe(true);
+});
