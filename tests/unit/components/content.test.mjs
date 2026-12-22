@@ -87,3 +87,22 @@ test('content for an earlier src does not show once the src has changed', async 
     await page.evaluate(() => fetch('/slow.md').then(r => r.text()));
     await expect(el).toHaveText('Fast');
 });
+test('content that includes itself says so, rather than loading without end', async ({ page }) => {
+    let requests = 0;
+    await page.route('**/loop-*.md', route => {
+        requests++;
+        const next = route.request().url().includes('loop-a') ? 'b' : 'a';
+        return route.fulfill({ body: `<p>${next === 'b' ? 'A' : 'B'}</p><webui-content src="/loop-${next}.md" load-delay="0"></webui-content>` });
+    });
+    const root = await mount(page, '<webui-content src="/loop-a.md" load-delay="0"></webui-content>');
+    await expect(root.locator('webui-content')).toHaveText('Source /loop-a.md is not shown here, because it includes itself.');
+    expect(requests).toBe(2);
+    await mount(page, '<webui-content nest src="/loop-b.md" load-delay="0"></webui-content>');
+    await expect(root).toContainText('Source /loop-b.md is not shown here, because it includes itself.');
+});
+test('the same content can be used twice on a page', async ({ page }) => {
+    await page.route('**/pair.md', route => route.fulfill({ body: '<webui-content src="/part.md" load-delay="0"></webui-content><webui-content src="/part.md" load-delay="0"></webui-content>' }));
+    await page.route('**/part.md', route => route.fulfill({ body: '<p>Part</p>' }));
+    const root = await mount(page, '<webui-content src="/pair.md" load-delay="0"></webui-content>');
+    await expect(root.locator('p')).toHaveText(['Part', 'Part']);
+});

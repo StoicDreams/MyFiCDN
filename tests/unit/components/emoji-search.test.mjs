@@ -32,3 +32,14 @@ test('each emoji is a button named for the code it copies', async ({ page }) => 
     const el = await search(page);
     await expect(el.getByRole('button', { name: /^Copy :.+:$/ }).first()).toBeVisible();
 });
+test('opens on the page shown last', async ({ page }) => {
+    await page.evaluate(() => webui.setData('session-emoji-search-index', 3));
+    const el = await search(page);
+    await expect.poll(() => el.evaluate(c => c.page)).toBe(3);
+    await expect.poll(() => page.evaluate(() => webui.getData('session-emoji-search-index'))).toBe(3);
+});
+test('says so when the emojis cannot be loaded', async ({ page }) => {
+    await page.route('**/i/emojis.json', route => route.fulfill({ status: 503, body: '' }));
+    const root = await mount(page, '<webui-emoji-search></webui-emoji-search>');
+    await expect(root.locator('webui-emoji-search .grid')).toHaveText('The emojis could not be loaded. Please try again later.');
+});

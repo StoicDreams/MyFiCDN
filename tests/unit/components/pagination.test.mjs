@@ -193,3 +193,17 @@ test('typing a page past the last one goes to the last one', async ({ page }) =>
     await expect(el.locator('input')).toHaveValue('3');
     await expect.poll(() => el.evaluate(c => c.page)).toBe(3);
 });
+test('a page past the end goes to the last one when the total shrinks', async ({ page }) => {
+    const el = await pager(page, 'per-page="10" data-subscribe="pg-shrink:setValue"');
+    await el.evaluate(c => { c.totalCount = 50; c.page = 5; });
+    await expect.poll(() => page.evaluate(() => webui.getData('pg-shrink'))).toBe(5);
+    await el.evaluate(c => { c.totalCount = 12; });
+    await expect.poll(() => page.evaluate(() => webui.getData('pg-shrink'))).toBe(2);
+});
+test('a page given as text still counts as a number', async ({ page }) => {
+    const el = await pager(page, 'per-page="10"');
+    await el.evaluate(c => { c.totalCount = 500; c.page = '2'; });
+    await expect.poll(() => el.evaluate(c => c.page)).toBe(2);
+    await el.locator('webui-button.next').evaluate(b => b.click());
+    await expect.poll(() => el.evaluate(c => c.page)).toBe(3);
+});

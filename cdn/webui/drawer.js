@@ -53,7 +53,7 @@
             t.footerSlot = t.template.querySelector('slot[name=footer]');
             // Content changes can replace the footer. Rebuilding is a no-op when it is still in place.
             const observer = new MutationObserver(() => t.buildFooterContent());
-            observer.observe(t, { childList: true, subtree: true });
+            observer.observe(t, { childList: true });
             // Docked, it undocks too, so it stays closed instead of taking up the side of the page.
             t.addEventListener('click', ev => {
                 if (!ev.target.closest || !ev.target.closest('.drawer-close')) return;
@@ -264,7 +264,8 @@
         },
         buildFooterContent() {
             const t = this;
-            let fb = t.querySelectorAll('[slot="footer"]');
+            // Only its own, not the footer of something shown in it, such as a card.
+            let fb = t.querySelectorAll(':scope > [slot="footer"]');
             let content = '';
             if (this.dataMoveable) { content += moveableTemplate(moveSlots(t.getAttribute('data-moveable'))); }
             if (this.dataDockable && !this._forceUndocked) { content += dockableTemplate; }

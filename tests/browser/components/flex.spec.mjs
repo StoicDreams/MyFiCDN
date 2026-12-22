@@ -28,3 +28,12 @@ test('wrap-at changes its layout without a ResizeObserver loop error', async ({ 
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     expect(errors.filter(e => e.includes('ResizeObserver'))).toEqual([]);
 });
+test('changing wrap-at changes where it wraps', async ({ page }) => {
+    const root = await mount(page, '<webui-flex wrap-at="300" style="width:400px"></webui-flex>');
+    const el = root.locator('webui-flex');
+    await expect(el).not.toHaveAttribute('wrap');
+    await el.evaluate(c => c.setAttribute('wrap-at', '500'));
+    await expect(el).toHaveAttribute('wrap', '');
+    await el.evaluate(c => c.setAttribute('wrap-at', '300'));
+    await expect(el).not.toHaveAttribute('wrap');
+});

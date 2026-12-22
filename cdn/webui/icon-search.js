@@ -47,6 +47,16 @@
         _containers: [],
         connected() {
             this.setupComponent();
+            this._previewReady?.resolve();
+        },
+        /** Resolves once the preview is made, when this connects. */
+        previewReady() {
+            const t = this;
+            if (!t._previewReady) {
+                t._previewReady = {};
+                t._previewReady.promise = new Promise(resolve => { t._previewReady.resolve = resolve; });
+            }
+            return t._previewReady.promise;
         },
         applyPagination() {
             const t = this;
@@ -386,9 +396,7 @@
         async setIconFromCode(pipedValue) {
           const t = this;
           // The preview is made once the icon list loads, which can be after a page sets an icon.
-          while (!t._iconPreview) {
-              await webui.wait(10);
-          }
+          if (!t._iconPreview) await t.previewReady();
           t.resetOptions();
           const pipedData = (pipedValue || '').split('|').filter((segment, index) => index === 0 || segment.trim());
           const [icon, shape] = splitShape(pipedData.shift() || '');
@@ -415,9 +423,7 @@
         async setIcon(icon) {
             const t = this;
             t._current = icon;
-            while (!t._iconPreview) {
-                await webui.wait(10);
-            }
+            if (!t._iconPreview) await t.previewReady();
             t._iconPreview.setAttribute('icon', icon);
             t._updateSwitchIcons?.();
             t.buildIconCode();

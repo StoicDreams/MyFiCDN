@@ -137,6 +137,15 @@ webui.define("webui-content", {
             }
             return;
         }
+        if (t.includesItself()) {
+            t._content = `Source ${t.src} is not shown here, because it includes itself.`;
+            t._contentLoaded = t.src;
+            t._renderedSrc = t.src;
+            t.textContent = t._content;
+            t.contentAttached = true;
+            t.classList.add('loaded');
+            return;
+        }
         t.classList.add('loading');
         const src = t.src;
         try {
@@ -146,12 +155,11 @@ webui.define("webui-content", {
                 // Rendering again on every reveal would discard the state of everything inside.
                 if (t._renderedSrc === t.src && t._contentLoaded) return;
                 t._renderedSrc = t.src;
-                t.innerHTML = webui.applyAppDataToContent(t._content);
+                t.replaceChildren(...t.buildContent().childNodes);
                 t.contentAttached = true;
             } else {
                 if (!t.parentNode) return;
-                const temp = webui.create('div');
-                temp.innerHTML = webui.applyAppDataToContent(t._content);
+                const temp = t.buildContent();
                 const n = [];
                 const p = t.parentNode;
                 const b = t;
@@ -175,6 +183,39 @@ webui.define("webui-content", {
             t.classList.remove('loading');
             t.classList.add('loaded');
         }
+    },
+    /** The addresses this content came from: those of every webui-content it is inside or was put on the page by, then its own. */
+    sourceChain() {
+        const t = this;
+        const chain = [...(t._srcChain || [])];
+        for (let node = t.parentNode || t.getRootNode().host; node; node = node.parentNode || node.host) {
+            if (node.localName !== 'webui-content') continue;
+            chain.push(...(node._srcChain || []));
+            if (node.src && node.src !== 'html') chain.push(new URL(node.src, document.baseURI).href);
+        }
+        return chain;
+    },
+    /** Whether showing src here would show it inside itself, which would load it again without end. */
+    includesItself() {
+        const t = this;
+        if (!t.src || t.src === 'html') return false;
+        try {
+            return t.sourceChain().includes(new URL(t.src, document.baseURI).href);
+        } catch {
+            return false;
+        }
+    },
+    /** The loaded content, off the page, with the content it loads in turn told where it came from. */
+    buildContent() {
+        const t = this;
+        const holder = webui.create('div');
+        holder.innerHTML = webui.applyAppDataToContent(t._content);
+        const nested = holder.querySelectorAll('webui-content');
+        if (nested.length) {
+            const chain = [...new Set([...t.sourceChain(), new URL(t.src, document.baseURI).href])];
+            nested.forEach(el => { el._srcChain = chain; });
+        }
+        return holder;
     },
     _detachChildrenIfNeeded() {
         const t = this;

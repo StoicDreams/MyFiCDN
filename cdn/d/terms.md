@@ -102,7 +102,7 @@ The materials appearing in {APP_NAME}, on {APP_DOMAIN}, and other {APP_COMPANY_P
 
 These terms, and any claim relating to {APP_NAME}, {APP_DOMAIN}, or any other {APP_COMPANY_POSSESSIVE} web sites and software, are governed by the laws of the State of Tennessee and applicable United States federal law, without regard to conflict of law provisions. Any dispute will be heard in the state or federal courts located in Tennessee, and you and {APP_COMPANY_SINGULAR} agree to the jurisdiction of those courts, unless the law where you live gives you the right to bring a claim in your local courts.
 
-We may suspend or close an account, or stop providing a feature, if it is used in a way that breaks these terms, puts others at risk, or exposes {APP_COMPANY_SINGULAR} to legal liability. You may stop using {APP_NAME} and ask us to close your account at any time.
+We may suspend or close an account, or stop providing a feature, if it is used in a way that breaks these terms, puts others at risk, or exposes {APP_COMPANY_SINGULAR} to legal liability. You may stop using {APP_NAME} at any time, and close your account yourself on your [account page](https://www.stoicdreams.com/account).
 
 If any part of these terms is found unenforceable, the rest stays in effect. These terms, together with our [Privacy Policy](/privacy) and any sections a site adds, are the whole agreement between you and {APP_COMPANY_SINGULAR} about {APP_NAME}. If we don't enforce a part of these terms, we haven't waived it.
 

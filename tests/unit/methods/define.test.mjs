@@ -146,3 +146,22 @@ test('elements get the snapshot and hasChanges helpers', async ({ page }) => {
         return [first, same, el.hasChanges, JSON.parse(el.snapshot()).thing];
     })).toEqual([true, false, true, 'b']);
 });
+test('webui.define waits to run connected until an element taken off the page straight away is back on it', async ({ page }) => {
+    const root = await mount(page, '<div id="spot"></div>');
+    await page.evaluate(() => {
+        window.__calls = [];
+        const log = name => function () { window.__calls.push(`${this.id} ${name} ${this.isConnected}`); };
+        webui.define('app-brief', { connected: log('connected'), reconnected: log('reconnected') });
+        const el = window.__brief = document.createElement('app-brief');
+        el.id = 'brief';
+        document.getElementById('spot').append(el);
+        el.remove();
+    });
+    // One added after it runs after it, so by then the first has had its turn.
+    await root.evaluate(r => { const el = document.createElement('app-brief'); el.id = 'next'; r.append(el); });
+    await expect.poll(() => page.evaluate(() => window.__calls)).toEqual(['next connected true']);
+    await page.evaluate(() => document.getElementById('spot').append(window.__brief));
+    await expect.poll(() => page.evaluate(() => window.__calls)).toEqual(['next connected true', 'brief connected true']);
+    await page.evaluate(() => { window.__brief.remove(); document.getElementById('spot').append(window.__brief); });
+    await expect.poll(() => page.evaluate(() => window.__calls.at(-1))).toBe('brief reconnected true');
+});

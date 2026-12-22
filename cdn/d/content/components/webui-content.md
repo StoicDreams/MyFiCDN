@@ -11,7 +11,7 @@
 - **`height`** and **`width`:** set its size. Numbers are pixels.
 - **`nodetach`:** keeps its content on the page when it scrolls out of view, rather than setting it aside until it is back. Use it for content that must keep running, such as a video or a form being filled.
 - **`nofix`:** lets its height change while its content is set aside, rather than holding the height it had.
-- **`slot`** or **`nest`:** keeps the loaded content inside the element. Otherwise the content takes the element's place.
+- **`slot`** or **`nest`:** keeps the loaded content inside the element. Otherwise the content takes the element's place. Content that includes itself, directly or through other content it loads, shows a message in place of loading again.
 
 
 <webui-side-by-side>

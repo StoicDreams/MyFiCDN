@@ -80,6 +80,8 @@
                 get() { return this._page; },
                 set(v) {
                     const t = this;
+                    // A number, since text such as "2" would make the next page "21".
+                    v = parseInt(v);
                     if (!v || t._page === v) return;
                     t._page = v;
                     t._index = t.page - 1;
@@ -92,6 +94,7 @@
                 get() { return this._perPage; },
                 set(v) {
                     const t = this;
+                    v = parseInt(v);
                     if (!v || t._perPage === v) return;
                     t._perPage = v;
                     t.calcPageCount();
@@ -112,6 +115,11 @@
                     t._totalCount = v || 0;
                     t._total.innerText = v.toLocaleString('en-US');
                     t.calcPageCount();
+                    // Fewer rows, such as after some were deleted, can leave the current page past the end.
+                    if (t._pageCount > 0 && t._page > t._pageCount) {
+                        t.page = t._pageCount;
+                        return;
+                    }
                     t.process();
                 }
             },

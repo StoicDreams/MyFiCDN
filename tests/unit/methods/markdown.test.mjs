@@ -161,3 +161,38 @@ test.describe('webui.parseMarkdown inline', () => {
         expect(await md(page, 'cache me', true)).toBe('cache me');
     });
 });
+test.describe('webui.parseMarkdown stability', () => {
+    test('words that are also the names of object members are plain text', async ({ page }) => {
+        for (const word of ['constructor', 'toString', '__proto__x', 'hasOwnProperty']) expect(await md(page, word.replace('__x', ''))).toContain(word.replace(/_/g, '').slice(0, 5));
+        expect(await md(page, 'constructor')).toBe('<p>constructor</p>');
+    });
+    test('a quote with a pipe in it shows once, and a quoted table is only a table', async ({ page }) => {
+        expect(await mdDom(page, '> a | b\n> c', div => [div.children.length, div.textContent.split('a | b').length - 1])).toEqual([1, 1]);
+        expect(await mdDom(page, '> | A | B |\n> | --- | --- |\n> | 1 | 2 |', div =>
+            [div.children.length, div.querySelectorAll('webui-quote table').length, div.querySelectorAll('p').length])).toEqual([1, 1, 0]);
+    });
+    test('thousands of nested quotes still parse', async ({ page }) => {
+        expect(await md(page, `${'>'.repeat(3000)} deep`)).toContain('deep');
+    });
+    test('a < that never closes stays on its own line', async ({ page }) => {
+        expect(await mdDom(page, 'x <y and\nnext\nlast', div => [...div.querySelectorAll('p')].map(p => p.textContent))).toHaveLength(3);
+        // One that does close is still read as one tag.
+        expect(await mdDom(page, '<b\ntitle="t">Bold</b>', div => div.querySelector('b').title)).toBe('t');
+    });
+    test('the cache keeps only so much', async ({ page }) => {
+        await md(page, 'ready');
+        const [size, again] = await page.evaluate(() => {
+            const first = webui.parseMarkdown('line 0');
+            for (let i = 1; i < 2000; i++) webui.parseMarkdown(`line ${i}`);
+            return [webui.markdown.cache.size, webui.parseMarkdown('line 0') === first];
+        });
+        expect(size).toBeLessThan(1000);
+        expect(again).toBe(true);
+    });
+    test('links still allow spaces around and inside their address', async ({ page }) => {
+        const href = text => mdDom(page, text, div => div.querySelector('a')?.getAttribute('href'));
+        expect(await href('[a]( /b )')).toBe('/b');
+        expect(await href('[a](mailto:a@b.com?subject=Two Words)')).toBe('mailto:a@b.com?subject=Two Words');
+        expect(await href('[a]()')).toBe('');
+    });
+});

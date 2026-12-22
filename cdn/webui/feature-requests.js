@@ -254,6 +254,10 @@
             t.refresh(true);
         },
         props: {
+            /** The base path to put before "/new", which is nothing at the site's root, since "//new" is another site. */
+            linkRoot: {
+                get() { return this.basePath === '/' ? '' : this.basePath; }
+            },
             basePath: {
                 get() {
                     let base = `${this.base || '/feature-requests'}`.trim();
@@ -304,7 +308,7 @@
             return `${t.basePath}${search ? `?${search}` : ''}`;
         },
         itemUrl(number, cpage) {
-            return `${this.basePath}/issue-${number}${cpage > 1 ? `?cpage=${cpage}` : ''}`;
+            return `${this.linkRoot}/issue-${number}${cpage > 1 ? `?cpage=${cpage}` : ''}`;
         },
         go(url) {
             const t = this;
@@ -417,7 +421,7 @@
                 await Promise.all(['webui-user-text', 'webui-toggle-icon', 'webui-pagination'].map(name => customElements.whenDefined(name)));
                 if (stale()) return;
                 t.removeAttribute('unavailable');
-                t._newLink.setAttribute('href', `${t.basePath}/new`);
+                t._newLink.setAttribute('href', `${t.linkRoot}/new`);
                 t._backLinks.forEach(a => a.setAttribute('href', t.listUrl({})));
                 t.showView(route.view);
                 if (route.view === 'list') await t.loadList(route, stale);

@@ -27,3 +27,13 @@ test('height sets both dimensions', async ({ page }) => {
     const root = await mount(page, '<webui-emoji height="20"></webui-emoji>');
     await expect.poll(() => root.locator('webui-emoji').evaluate(el => [el.style.height, el.style.width])).toEqual(['20px', '20px']);
 });
+test('the next emoji asks for the map again when it failed to load', async ({ page }) => {
+    let requests = 0;
+    await page.route('**/i/emojis.json', route => (++requests === 1 ? route.fulfill({ status: 503, body: '' }) : route.fallback()));
+    const failed = page.waitForEvent('console', m => m.text().includes('Failed to load emoji map'));
+    const root = await mount(page, '<webui-emoji emoji="grinning"></webui-emoji>');
+    await failed;
+    await mount(page, '<webui-emoji emoji="grinning"></webui-emoji>');
+    await expect(root.locator('webui-emoji')).not.toHaveText('');
+    expect(requests).toBe(2);
+});

@@ -242,9 +242,12 @@
                 case 'lang':
                     webui.removeClass(t._code, 'language-');
                     t._pre.removeAttribute('languagetag');
-                    if (!value) return;
-                    t._pre.setAttribute('languagetag', value);
-                    t._code.classList.add(`language-${webui.toSnake(value.replace(/[ ]+/g, '-'), '-')}`);
+                    if (value) {
+                        t._pre.setAttribute('languagetag', value);
+                        t._code.classList.add(`language-${webui.toSnake(value.replace(/[ ]+/g, '-'), '-')}`);
+                    }
+                    // Code already shown is highlighted again for its new language.
+                    if (t._value !== undefined) t.setValue(t._value);
                     break;
                 case 'lines':
                     t._code.style.height = value ? `calc((${value} * var(--line-height)) + (2 * var(--padding)))` : '';

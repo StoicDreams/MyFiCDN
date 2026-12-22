@@ -85,6 +85,8 @@ Stroke line joins: miter|round|bevel
                 })
                 .catch(ex => {
                     noteMissingIcon(name, ex);
+                    // Only an icon that isn't there is remembered. A lost connection or a busy server is asked again next time.
+                    if (!/ status 4\d\d$/.test(ex?.message || '')) delete cache[name];
                     return notFoundDef;
                 });
         }

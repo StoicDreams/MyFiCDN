@@ -93,7 +93,7 @@
             }
             t._size.value = size;
             t.setAttribute('data-subscribe', 'session-emoji-search-index:page');
-            const page = webui.getData('session-emoji-search-index:page');
+            const page = webui.getData('session-emoji-search-index');
             if (!page) {
                 webui.setData('session-emoji-search-index', 1);
             }
@@ -101,6 +101,9 @@
                 t.emojis = emojis;
                 t.applyFilter();
                 t.render();
+            }).catch(ex => {
+                webui.log.warn('Failed to load emojis', ex);
+                t._grid.textContent = 'The emojis could not be loaded. Please try again later.';
             });
         },
         applyFilter() {

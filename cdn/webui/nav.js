@@ -40,7 +40,10 @@
         },
         setUserRole(userRole) {
             const t = this;
-            t.userRole = userRole || 0;
+            const role = userRole || 0;
+            // Told its role as it connects, when the menu is already built for it.
+            if (role === t.userRole) return;
+            t.userRole = role;
             t._buildNav();
         },
         setNavRoutes(data) {
@@ -73,14 +76,11 @@
                     show[link.name] = false;
                 }
                 if (show[link.name]) {
-                    setTimeout(async () => {
-                        while (el.parentNode && typeof el.setShow !== 'function') {
-                            await webui.wait(100);
-                        }
-                        if (typeof el.setShow === 'function') {
-                            el.setShow(true);
-                        }
-                    }, 100);
+                    customElements.whenDefined('webui-nav-group').then(() => {
+                        // One off the page when its script loads is only upgraded when asked.
+                        customElements.upgrade(el);
+                        el.setShow?.(true);
+                    });
                 }
                 el.addEventListener('change', _ => {
                     show[link.name] = el.isOpen;

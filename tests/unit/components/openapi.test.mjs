@@ -281,3 +281,24 @@ test('Swagger 2.0 documents show their endpoints and definitions', async ({ page
     await expect(el.locator('.response[data-status="200"]')).toContainText('array of Pet');
     await expect(el.locator('details.schema > summary')).toHaveText(['Pet']);
 });
+test('schemas that all refer to each other still open, with a shorter example', async ({ page }) => {
+    const names = Array.from({ length: 9 }, (_, i) => `S${i}`);
+    const schemas = Object.fromEntries(names.map(name => [name, {
+        type: 'object',
+        properties: Object.fromEntries(names.map(other => [`to${other}`, { $ref: `#/components/schemas/${other}` }])),
+    }]));
+    schemas.Mixed = { allOf: names.map(name => ({ $ref: `#/components/schemas/M${name}` })) };
+    names.forEach(name => { schemas[`M${name}`] = { allOf: names.map(other => ({ $ref: `#/components/schemas/M${other}` })), properties: { [name]: { type: 'string' } } }; });
+    const post = name => ({ post: { summary: name, requestBody: { content: { 'application/json': { schema: { $ref: `#/components/schemas/${name}` } } } }, responses: { 200: { description: 'OK' } } } });
+    const el = await open(page, { openapi: '3.0.0', info: { title: 'Web', version: '1' }, servers: [{ url: 'https://one.test' }], paths: { '/web': post('S0'), '/mixed': post('Mixed') } , components: { schemas } });
+    await ops(el).nth(0).click();
+    await expect(el.locator('details.op').nth(0)).toContainText('toS1');
+    await ops(el).nth(1).click();
+    await expect(el.locator('details.op').nth(1)).toContainText('S8');
+});
+test('a reference with a plain % in it is followed as written', async ({ page }) => {
+    const doc = { openapi: '3.0.0', info: { title: 'P', version: '1' }, servers: [{ url: 'https://one.test' }], paths: { '/p': { get: { summary: 'P', responses: { 200: { $ref: '#/components/responses/100%' } } } } }, components: { responses: { '100%': { description: 'All of it' } } } };
+    const el = await open(page, doc);
+    await ops(el).first().click();
+    await expect(el.locator('details.op').first()).toContainText('All of it');
+});

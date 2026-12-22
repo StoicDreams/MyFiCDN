@@ -20,11 +20,13 @@
             t._input.addEventListener('change', _ => {
                 const files = t._input.files;
                 const list = [];
+                // Files chosen since then, or cleared, are the ones to keep, however long these take to read.
+                const reading = t._reading = {};
                 if (files.length > 0) {
                     t.classList.add('selected');
                     let remaining = files.length;
                     const fileDone = () => {
-                        if (--remaining > 0) return;
+                        if (--remaining > 0 || t._reading !== reading) return;
                         t.setValue(list.filter(Boolean));
                         t.triggerChange();
                     };
@@ -78,6 +80,7 @@
             });
             t._button.addEventListener('click', _ => {
                 t.classList.remove('selected');
+                t._reading = null;
                 t._input.value = null;
                 t.setValue([]);
                 t.triggerChange();

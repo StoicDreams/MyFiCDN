@@ -380,3 +380,13 @@ test('without a key, the preview says so', async ({ page }) => {
     const root = await mount(page, '<webui-feature-requests></webui-feature-requests>');
     await expect(root.locator('webui-feature-requests #preview')).toContainText('key attribute');
 });
+test('a board at the root of the site links within the site', async ({ page }) => {
+    await mockBoard(page, { signedIn: true });
+    await page.evaluate(() => history.replaceState(null, '', '/'));
+    const root = await mount(page, `<webui-feature-requests key="${KEY}" base="/"></webui-feature-requests>`);
+    await expect.poll(() => root.locator('webui-feature-requests').evaluate(c => [...c.shadowRoot.querySelectorAll('a[href], webui-link[href], webui-button[href]')].map(a => a.getAttribute('href'))))
+        .toContain('/issue-1');
+    const links = await root.locator('webui-feature-requests').evaluate(c => [...c.shadowRoot.querySelectorAll('[href]')].map(a => a.getAttribute('href')));
+    expect(links.filter(href => href.startsWith('//'))).toEqual([]);
+    expect(links).toContain('/new');
+});

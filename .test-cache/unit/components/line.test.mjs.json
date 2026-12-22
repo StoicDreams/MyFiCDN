@@ -1,4 +1,4 @@
 {
-  "draws a line": {"hash":"9c799582ca4bb76c7525c5bb7149b9b30fc05e50ce5f5e0df1db3b21cb6de2c9","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/line.min.js","cdn/webui/loader.min.js"]},
-  "size sets the thickness": {"hash":"9c799582ca4bb76c7525c5bb7149b9b30fc05e50ce5f5e0df1db3b21cb6de2c9","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/line.min.js","cdn/webui/loader.min.js"]}
+  "draws a line": {"hash":"097449d96d1651f535ef7b143abdb81bbedd0fb59317e8d6d51ac1a929920c3e","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/line.min.js","cdn/webui/loader.min.js"]},
+  "size sets the thickness": {"hash":"097449d96d1651f535ef7b143abdb81bbedd0fb59317e8d6d51ac1a929920c3e","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/line.min.js","cdn/webui/loader.min.js"]}
 }

@@ -245,3 +245,18 @@ test('webui.trimLinePreTabs shifts lines around a blank one', async ({ page }) =
 test('webui.removeWrappingPTags unwraps each of two on one line', async ({ page }) => {
     expect(await page.evaluate(() => webui.removeWrappingPTags('<p><div>a</div></p><p><div>b</div></p>', 'div'))).toBe('<div>a</div><div>b</div>');
 });
+test('webui.sanitize is not fooled by fields that hide a form\'s own properties', async ({ page }) => {
+    for (const name of ['attributes', 'childNodes', 'tagName', 'remove', 'removeAttributeNode', 'nodeType', 'content']) {
+        const clean = await call(page, 'sanitize', `<form onmouseover="alert(1)"><input name="${name}"><img src=x onerror=alert(2)></form>`);
+        expect(clean, name).not.toMatch(/onmouseover|onerror/);
+        expect(clean, name).toContain('<img src="x">');
+    }
+    expect(await call(page, 'sanitize', '<img name="body"><p>Kept</p>')).toContain('<p>Kept</p>');
+});
+test('webui.sanitize removes elements whose content reads as text in one place and markup in another', async ({ page }) => {
+    for (const tag of ['noscript', 'noembed', 'noframes', 'xmp']) {
+        const clean = await call(page, 'sanitize', `<b>a</b><${tag}><p title="</${tag}><img src=x onerror=alert(1)>"></p></${tag}>`);
+        expect(clean, tag).not.toContain(`<${tag}`);
+        expect(clean, tag).toContain('<b>a</b>');
+    }
+});

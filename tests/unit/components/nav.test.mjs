@@ -62,3 +62,11 @@ test('a group shows only when the user has a role for something in it', async ({
     await page.evaluate(() => webui.setData('session-user-role', 4));
     await expect(nav.locator('webui-nav-group webui-nav-link')).toHaveAttribute('url', '/users');
 });
+test('being told the same role again leaves the menu as it is', async ({ page }) => {
+    const root = await mount(page, '<webui-nav></webui-nav>');
+    const nav = root.locator('webui-nav');
+    await nav.evaluate((c, routes) => { c.buildNav(routes); c.firstElementChild.dataset.kept = '1'; c.setUserRole(c.userRole); }, routes);
+    await expect(nav.locator('[data-kept]')).toHaveCount(1);
+    await nav.evaluate(c => c.setUserRole(4));
+    await expect(nav.locator('webui-nav-link[url="/admin"]')).toHaveCount(1);
+});

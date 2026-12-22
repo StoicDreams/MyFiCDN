@@ -886,24 +886,20 @@ const webui = (() => {
                         getVisibilityObserver().observe(t);
                     }
                     if (t._connectedInit) {
-                        if (typeof t.reconnected === "function") {
-                            setTimeout(() => {
-                                t.reconnected();
-                            }, 1);
-                        }
+                        // While it was off the page, the bindings inside its shadow root were let go.
+                        t.shadowRoot?.querySelectorAll(REGISTRATION_SELECTOR).forEach(registerNode);
+                        await t._preloaded;
+                        setTimeout(() => runConnected(t), 1);
                         return;
                     }
                     t._connectedInit = true;
                     // Descendants are handled by the walk or observer that found this element.
                     checkAddedNode(t, true);
                     if (t.preload) {
-                        await preloadComponents(t.preload);
+                        t._preloaded = preloadComponents(t.preload);
+                        await t._preloaded;
                     }
-                    if (typeof t.connected === "function") {
-                        setTimeout(() => {
-                            t.connected();
-                        }, 1);
-                    }
+                    setTimeout(() => runConnected(t), 1);
                     if (t.shadowRoot && t.shadowRoot.childNodes) {
                         t.setAttribute("has-shadow", true);
                         t.shadowRoot.childNodes.forEach((node) => {
@@ -1908,9 +1904,7 @@ const webui = (() => {
          */
         sanitize(dirty) {
             if (typeof dirty !== "string") return "";
-            const cleanInput = dirty.replace(/\0/g, "");
-            const parser = new DOMParser();
-            const doc = parser.parseFromString(cleanInput, "text/html");
+            const body = parseHtmlBody(dirty);
             const blockedTags = [
                 "script",
                 "iframe",
@@ -1926,6 +1920,12 @@ const webui = (() => {
                 "style",
                 "animate",
                 "set",
+                // Their content is text in one parser and markup in another, which hides markup from this check.
+                "noscript",
+                "noembed",
+                "noframes",
+                "xmp",
+                "plaintext",
             ];
             const urlAttributes = ["href", "xlink:href", "src", "action", "formaction", "data"];
             const isUnsafeUrl = (url) =>
@@ -1934,25 +1934,26 @@ const webui = (() => {
                 url.startsWith("data:text/") ||
                 url.startsWith("data:application/") ||
                 url.startsWith("data:image/svg");
+            // A form's fields hide its own properties, such as <input name="attributes">, so nothing is read or
+            // called through the element itself.
             const clean = (node) => {
-                const childNodes = Array.from(node.childNodes);
+                const childNodes = Array.from(nodeChildren.call(node));
                 childNodes.forEach((child) => {
-                    if (child.nodeType === 8) {
-                        child.remove();
+                    if (!(child instanceof Element)) {
+                        if (child.nodeType === 8) child.remove();
                         return;
                     }
-                    if (child.nodeType !== 1) return;
-                    const tagName = child.tagName.toLowerCase();
+                    const tagName = elementTag.call(child).toLowerCase();
                     if (blockedTags.includes(tagName)) {
-                        child.remove();
+                        Element.prototype.remove.call(child);
                         return;
                     }
-                    const attrs = Array.from(child.attributes);
+                    const attrs = Array.from(elementAttributes.call(child));
                     attrs.forEach((attr) => {
                         const name = attr.name.toLowerCase();
                         const value = attr.value.trim().toLowerCase();
                         if (name.startsWith("on")) {
-                            child.removeAttributeNode(attr);
+                            Element.prototype.removeAttributeNode.call(child, attr);
                             return;
                         }
                         if (urlAttributes.includes(name)) {
@@ -1961,18 +1962,18 @@ const webui = (() => {
                                 "",
                             );
                             if (isUnsafeUrl(checkVal)) {
-                                child.removeAttributeNode(attr);
+                                Element.prototype.removeAttributeNode.call(child, attr);
                             }
                         }
                     });
-                    if (child.content) {
+                    if (child instanceof HTMLTemplateElement) {
                         clean(child.content);
                     }
                     clean(child);
                 });
             };
-            clean(doc.body);
-            return doc.body.innerHTML;
+            clean(body);
+            return body.innerHTML;
         }
         /**
          * Sanitize text typed into an input.
@@ -1984,9 +1985,8 @@ const webui = (() => {
          */
         sanitizeInput(text) {
             if (typeof text !== "string" || !/<[a-z!/?]/i.test(text)) return text;
-            const parsed = new DOMParser().parseFromString(text.replace(/\0/g, ""), "text/html");
             const clean = this.sanitize(text);
-            return clean === parsed.body.innerHTML ? text : clean;
+            return clean === parseHtmlBody(text).innerHTML ? text : clean;
         }
         /**
          * Set the main application node.
@@ -2726,7 +2726,15 @@ const webui = (() => {
             if (!el.isConnected) return;
             const sel = el.dataset.hide;
             if (!sel) return;
-            const found = document.querySelector(sel);
+            let found;
+            try {
+                found = document.querySelector(sel);
+            } catch (ex) {
+                // Dropped after one message, so it never stops the others from being checked.
+                map.hides.delete(el);
+                webui.log.warn(`Invalid data-hide selector ${sel}`, ex);
+                return;
+            }
             el.style.display = found ? "" : "none";
         });
     }
@@ -3120,6 +3128,15 @@ const webui = (() => {
     function updateActivity() {
         lastActive = Date.now();
     }
+    const getterOf = (proto, name) => Object.getOwnPropertyDescriptor(proto, name).get;
+    const nodeChildren = getterOf(Node.prototype, "childNodes");
+    const elementTag = getterOf(Element.prototype, "tagName");
+    const elementAttributes = getterOf(Element.prototype, "attributes");
+    const documentBody = getterOf(Document.prototype, "body");
+    /** Parses HTML without running it. Read from the prototype, since markup such as <img name="body"> hides document.body. */
+    function parseHtmlBody(html) {
+        return documentBody.call(new DOMParser().parseFromString(html.replace(/\0/g, ""), "text/html"));
+    }
     function isSameData(a, b) {
         if (a === b) return true;
         if (typeof a !== "object" || typeof b !== "object") return false;
@@ -3300,6 +3317,20 @@ const webui = (() => {
         "data-default",
         "data-hide",
     ]);
+    const REGISTRATION_SELECTOR = [...REGISTRATION_ATTRIBUTES].map((name) => `[${name}]`).join(",");
+    /**
+     * Runs an element's connected method the first time it is on the page once its preloads are done, and its
+     * reconnected method each time after that. An element taken off the page before then waits until it is back.
+     */
+    function runConnected(el) {
+        if (!el._isConnected) return;
+        if (!el._connectedRan) {
+            el._connectedRan = true;
+            if (typeof el.connected === "function") el.connected();
+        } else if (typeof el.reconnected === "function") {
+            el.reconnected();
+        }
+    }
     function applyAttributeSettings(target, attr) {
         if (!attr) {
             if (target && typeof target.hasAttribute === "function") {
@@ -3617,6 +3648,7 @@ const webui = (() => {
     const MAX_COMPONENT_LOAD_ATTEMPTS = 3;
     const componentLoads = new Map();
     const componentLoadFailures = new Map();
+    const COMPONENT_RETRY_DELAY = 2000;
     function loadComponentScript(nodeName, src) {
         let load = componentLoads.get(nodeName);
         if (load) return load;
@@ -3655,6 +3687,11 @@ const webui = (() => {
             : `${wcRoot}webui/${wc}${wcMin}.js`;
         return loadComponentScript(nodeName, src).catch((ex) => {
             webui.log.warn(ex.message);
+            // Tried again without waiting for another of the same element, which a page may never add.
+            const failures = componentLoadFailures.get(nodeName) || 0;
+            if (failures < MAX_COMPONENT_LOAD_ATTEMPTS) {
+                setTimeout(() => processWebUINode(nodeName), COMPONENT_RETRY_DELAY * failures);
+            }
         });
     }
     function loadWebUIComponent(wc) {

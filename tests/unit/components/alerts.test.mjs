@@ -201,3 +201,8 @@ test('alerts show where the browser gives no crypto.subtle, as on a plain http a
     await expect(page.locator('.webui-alerts-popup webui-alert')).toContainText('Saved over http');
     await expect(root.locator('webui-alerts')).toHaveCount(1);
 });
+test('an alert with no message still shows something', async ({ page }) => {
+    await ready(page);
+    await page.evaluate(() => webui.alert(undefined, 'danger'));
+    await expect(popup(page).locator('webui-alert')).toHaveText('Something went wrong.');
+});

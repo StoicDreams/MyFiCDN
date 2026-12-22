@@ -59,6 +59,21 @@
         });
         return webui.replaceAppData(template, guarded).replace(/\uE000/g, '{').replace(/\uE001/g, '}');
     }
+    // How many tables show each row, so its page data goes once none does, rather than building up until the page
+    // changes in a table whose rows keep updating.
+    const rowUses = new Map();
+    function keepRow(id) {
+        rowUses.set(id, (rowUses.get(id) || 0) + 1);
+    }
+    function releaseRow(id) {
+        const left = (rowUses.get(id) || 1) - 1;
+        if (left > 0) {
+            rowUses.set(id, left);
+            return;
+        }
+        rowUses.delete(id);
+        webui.setData(`page-tr-${id}`, undefined);
+    }
     webui.define('webui-table', {
         _columns: [],
         columnFormats: {},
@@ -183,6 +198,7 @@
                 }
                 h.appendChild(th);
             });
+            const rowIds = new Set();
             if (t._data && t._data.forEach) {
                 const columns = t._columns.map(col => {
                     const cd = col.trim().split('|');
@@ -201,9 +217,15 @@
                 // Rows are built off the page so a render is one DOM insert instead of one per cell.
                 const rows = document.createDocumentFragment();
                 t._data.forEach(row => {
+                    // A list from an API can have gaps, which are left out rather than losing the rows after them.
+                    if (!row || typeof row !== 'object') return;
                     if (!row._rowId) {
                         row._rowId = webui.toCamel(webui.uuid()).toLowerCase();
                         webui.setData(`page-tr-${row._rowId}`, row);
+                    }
+                    if (!rowIds.has(row._rowId)) {
+                        rowIds.add(row._rowId);
+                        keepRow(row._rowId);
                     }
                     const tr = webui.create('tr');
                     rows.appendChild(tr);
@@ -226,6 +248,8 @@
                 });
                 t._table.appendChild(rows);
             }
+            t._rowIds?.forEach(releaseRow);
+            t._rowIds = rowIds;
             t.reserveOverhang();
         },
         /**

@@ -41,3 +41,19 @@ test('Escape closes a list open in the dialog first, then the dialog', async ({ 
     await expect(el.locator('dialog')).toBeHidden();
     await expect.poll(() => result(page)).toBe('canceled');
 });
+test('closing a dialog nobody waits for is not reported as an error', async ({ page }) => {
+    const root = await mount(page, '<webui-dialogs></webui-dialogs>');
+    const el = root.locator('webui-dialogs');
+    await page.evaluate(() => {
+        window.__unhandled = [];
+        window.addEventListener('unhandledrejection', ev => { ev.preventDefault(); window.__unhandled.push(`${ev.reason}`); });
+        webui.dialog({ content: 'x', cancel: 'No' });
+    });
+    await expect(el.locator('dialog')).toBeVisible();
+    await el.locator('#dlg-cancel').click();
+    await expect(el.locator('dialog')).toBeHidden();
+    // One that nothing handles, made after it, is reported after it would have been.
+    await page.evaluate(() => { Promise.reject('after'); });
+    await expect.poll(() => page.evaluate(() => window.__unhandled.at(-1))).toBe('after');
+    expect(await page.evaluate(() => window.__unhandled)).toEqual(['after']);
+});

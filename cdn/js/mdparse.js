@@ -20,8 +20,8 @@ const RX_EMOJI = /(?<![\w\/]):([a-zA-Z0-9_+-]+):(?!\w)/g;
 // A url may hold one level of parentheses, as in https://en.wikipedia.org/wiki/A_(b), and spaces, as in mailto:a@b.com?subject=Two Words.
 const URL_PART = String.raw`<?((?:[^()<>"\n]|\([^()\n]*\))*?)>?`;
 const TITLE_PART = String.raw`(?:\s+(?:"([^"]*)"|'([^']*)'))?`;
-const RX_IMG = new RegExp(String.raw`!\[([^\]]*)\]\(\s*${URL_PART}${TITLE_PART}\s*\)`, 'g');
-const RX_LINK = new RegExp(String.raw`\[([^\[\]]*(?:\[[^\[\]]*\][^\[\]]*)*)\]\(\s*${URL_PART}${TITLE_PART}\s*\)`, 'g');
+const RX_IMG = new RegExp(String.raw`!\[([^\]]*)\]\(\s*(?!\s)${URL_PART}${TITLE_PART}\s*\)`, 'g');
+const RX_LINK = new RegExp(String.raw`\[([^\[\]]*(?:\[[^\[\]]*\][^\[\]]*)*)\]\(\s*(?!\s)${URL_PART}${TITLE_PART}\s*\)`, 'g');
 const RX_IMG_REF = /!\[([^\]]*)\]\[([^\]]*)\]/g;
 const RX_LINK_REF = /\[([^\[\]]+)\]\[([^\]]*)\]/g;
 const RX_LINK_SHORTCUT = /\[([^\[\]]+)\](?![\[(:])/g;
@@ -54,9 +54,16 @@ const LIST_TYPES = new Set(['ul_item', 'ol_item', 'list_continuation']);
 const refLabel = (label) => label.trim().replace(/\s+/g, ' ').toLowerCase();
 const noteId = (id) => id.replace(/[^\w-]/g, '-');
 
+// Quotes and tags nested deeper than this are read as plain lines, since each level parses its content again.
+const MAX_DEPTH = 50;
+// What the cache keeps, dropping what was added first, so a page that parses as someone types doesn't grow forever.
+const CACHE_ENTRIES = 500;
+const CACHE_CHARS = 4000000;
+
 export class MarkdownParser {
     emojiMap = {};
-    cache = {};
+    cache = new Map();
+    _cacheChars = 0;
     rules = [];
     _depth = 0;
     _refs = new Map();
@@ -318,6 +325,8 @@ export class MarkdownParser {
         let inTag = false, inStr = false, strChar = '', out = '';
         let inCodeBlock = false;
         let fence = '';
+        // A < with no > after it, as in "x <y", never closes, so it is text rather than a tag that takes every line after it.
+        const lastClose = text.lastIndexOf('>');
         for (let i = 0; i < text.length; i++) {
             const marker = text.substring(i, i + 3);
             if (marker === '```' || marker === '~~~') {
@@ -333,7 +342,7 @@ export class MarkdownParser {
             }
             const c = text[i];
             if (!inCodeBlock) {
-                if (!inTag && c === '<' && /[a-zA-Z\/!]/.test(text[i + 1] || '')) inTag = true;
+                if (!inTag && c === '<' && i < lastClose && /[a-zA-Z\/!]/.test(text[i + 1] || '')) inTag = true;
                 else if (inTag && !inStr && (c === '"' || c === "'")) { inStr = true; strChar = c; }
                 else if (inTag && inStr && c === strChar) inStr = false;
                 else if (inTag && !inStr && c === '>') inTag = false;
@@ -384,7 +393,8 @@ export class MarkdownParser {
         const key = noParagraph ? `\u0000${text}` : text;
         // Nested content can use the outer content's links and footnotes, so it is only cached when there are none.
         const cacheable = top || (!t._refs.size && !t._notes.size);
-        if (cacheable && t.cache[key] !== undefined) return t.cache[key];
+        if (cacheable && t.cache.has(key)) return t.cache.get(key);
+        if (t._depth >= MAX_DEPTH) return `${t.renderInline(text)}\n`;
         if (top) {
             t._refs = new Map();
             t._notes = new Map();
@@ -397,7 +407,7 @@ export class MarkdownParser {
             const tokens = t.tokenize(t.trimLinePreTabs(cleanText), noParagraph);
             let html = t.render(tokens);
             if (top) html += t.renderFootnotes();
-            if (cacheable) t.cache[key] = html;
+            if (cacheable) t.remember(key, html);
             return html;
         } finally {
             t._depth--;
@@ -406,6 +416,16 @@ export class MarkdownParser {
                 t._notes = new Map();
                 t._noteOrder = [];
             }
+        }
+    }
+    remember(key, html) {
+        const t = this;
+        t.cache.set(key, html);
+        t._cacheChars += key.length + html.length;
+        for (const [oldKey, oldHtml] of t.cache) {
+            if (t.cache.size <= CACHE_ENTRIES && t._cacheChars <= CACHE_CHARS) break;
+            t.cache.delete(oldKey);
+            t._cacheChars -= oldKey.length + oldHtml.length;
         }
     }
     tokenize(text, noParagraph) {
@@ -468,7 +488,7 @@ export class MarkdownParser {
                         if (result.type !== 'table') flushTable();
                         if (result.type === "blockquote") {
                             state.blockquoteBuffer.push(result);
-                            continue;
+                            break;
                         }
                         flushBlockquote();
                         state.tokens.push(result);

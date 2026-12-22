@@ -78,9 +78,11 @@ You can ask us to:
 - Delete any personal data we have collected from you, unless the law requires us to keep it.
 - Answer any concern you have about our use of your data.
 
-Browser and log data are used only to keep our services secure and working, and for aggregate reporting. While you are signed in, our logs record which account made each request, by its number. Deleting your account removes that number from them. The separate short record kept to limit public posting is described in Posts You Share Publicly above.
+Browser and log data are used only to keep our services secure and working, and for aggregate reporting. While you are signed in, our logs record which account made each request, by its number. Closing your account removes that number from them, with the IP address and browser of each request, usually within a day. The separate short record kept to limit public posting is described in Posts You Share Publicly above.
 
-**How to ask:** email [{APP_SUPPORT_EMAIL}](mailto:{APP_SUPPORT_EMAIL}) from the email address on your account, or tell us how to confirm the request is yours. We answer within 30 days. We won't treat you differently for using these rights.
+**Do it yourself:** if you have a Stoic Dreams account, your [account page](https://www.stoicdreams.com/account) shows where you are signed in, your subscriptions, and the sites and apps you allowed. There you can download a copy of your data under My Data, and delete your account under Close Account.
+
+**How to ask us:** email [{APP_SUPPORT_EMAIL}](mailto:{APP_SUPPORT_EMAIL}) from the email address on your account, or tell us how to confirm the request is yours. We answer within 30 days. We won't treat you differently for using these rights.
 
 </webui-page-segment>
 
@@ -88,7 +90,14 @@ Browser and log data are used only to keep our services secure and working, and 
 
 <webui-page-segment elevation="10">
 
-We keep account information while your account is open, and delete it when you ask us to or when the account is closed, except where the law requires us to keep it longer. Deleted information can stay in backups for a limited time before it is overwritten. Logs are deleted after about 90 days, except the entry for a message you sent us as feedback, a newsletter sign-up, or a payment, which is kept with it as its record.
+We keep account information while your account is open, and delete it when the account is closed, except where the law requires us to keep it longer and for what is listed here:
+
+- That you had a free trial, by your old account number, a code made from your email address, and Paddle's customer number, so each person gets one.
+- The records of your paid plans and refunds, by those same numbers, without your name or email address. Paddle.com keeps its own records of your payments.
+- Whether your email address is blocked from our emails, so it stays blocked.
+- Feedback you sent us, and what you added to other people's teams, without your name.
+
+Deleted information can stay in backups for a limited time before it is overwritten. Logs are deleted after about 90 days, except the entry for a message you sent us as feedback, a newsletter sign-up, or a payment, which is kept with it as its record.
 
 </webui-page-segment>
 

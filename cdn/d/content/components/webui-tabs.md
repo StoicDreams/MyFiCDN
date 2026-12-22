@@ -14,7 +14,7 @@
 
 ### Attributes
 
-- **`index`:** the tab shown first, counting from 0. Changed later, it switches tabs.
+- **`index`:** the tab shown first, counting from 0. Changed later, it switches tabs. One past either end shows the nearest tab there is.
 - **`theme`** and **`content-theme`:** the colors of the tab bar, and of the content of tabs built from data (which otherwise take the bar's).
 - **`pad`:** the space around the content. Numbers are pixels.
 - **`transition-timing`:** how long switching tabs takes. Numbers are milliseconds.

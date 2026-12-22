@@ -185,3 +185,12 @@ test('an icon ending in a pipe is taken as that icon', async ({ page }) => {
     await el.evaluate(c => c.setIconFromCode('star|fill|'));
     await expect.poll(() => el.evaluate(c => [c._iconPreview.getAttribute('icon'), c._iconPreview.hasAttribute('fill')])).toEqual(['star', true]);
 });
+test('an icon set before the search is on the page shows once it is', async ({ page }) => {
+    await search(page);
+    await page.evaluate(() => {
+        window.__early = document.createElement('webui-icon-search');
+        window.__early.setIconFromCode('bell|fill');
+    });
+    await page.evaluate(() => document.getElementById('test-root').replaceChildren(window.__early));
+    await expect.poll(() => page.evaluate(() => window.__early._iconPreview?.hasAttribute('fill'))).toBe(true);
+});

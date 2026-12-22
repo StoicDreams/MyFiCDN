@@ -57,7 +57,7 @@
             // The report loads one page at a time, so a new page size from its pagination needs a new request.
             t.addEventListener('per-page', ev => {
                 const size = parseInt(ev.detail);
-                if (!size || size === t.perPage) return;
+                if (!size || size === parseInt(t.perPage)) return;
                 t.perPage = size;
                 t.page = 1;
                 if (t._isRendered) t.loadData();

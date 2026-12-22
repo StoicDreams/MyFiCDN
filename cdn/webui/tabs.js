@@ -360,29 +360,24 @@
                     tabIndex = linkedTab;
                 }
             }
+            // A tab past either end, such as one saved before some were removed, shows the nearest there is.
+            const last = Math.max(0, Math.min(t.tabButtons().length, t.tabContents().length) - 1);
+            tabIndex = Math.min(Math.max(tabIndex, 0), last);
             // Showing the tab already shown does nothing, unless tabs added or removed put other content in its place.
             if (t._initiated && tabIndex === t._index && t.tabContents()[tabIndex] === t._shownContent) return;
             let index = 0;
-            let foundIndex = false;
             Array.from(t.querySelectorAll('[slot="tabs"]')).filter(item => item.parentNode === t).forEach(tab => {
                 if (tabIndex === index++) {
                     tab.setAttribute('theme', 'active');
                     // Screen readers hear which tab is showing.
                     tab.setAttribute('aria-current', 'true');
                     t._index = index - 1;
-                    foundIndex = true;
                 } else {
                     tab.removeAttribute('theme');
                     tab.removeAttribute('aria-current');
                 }
             });
-            if (tabIndex > 0 && !foundIndex) {
-                console.error('did not find tab index', tabIndex);
-                t.setTab(tabIndex - 1);
-                return;
-            }
             index = 0;
-            foundIndex = false;
             Array.from(t.querySelectorAll('[slot="content"]')).filter(item => item.parentNode === t).forEach(c => {
                 // Other tabs are only moved out of view, so inert keeps keyboard focus and screen readers out of them.
                 c.inert = tabIndex !== index;
@@ -390,7 +385,6 @@
                     t._index = tabIndex;
                     t._shownContent = c;
                     t.alignContent();
-                    foundIndex = true;
                     if (c.previousElementSibling && c.previousElementSibling.hasAttribute && c.previousElementSibling.hasAttribute('hash')) {
                         // Selecting the initial tab is not a navigation, so it adds no history entry or replaces a hash in the url.
                         if (t._initiated) {
@@ -409,7 +403,8 @@
                             return c.contentAttached;
                         }).then(async _ => {
                             await webui.wait(10);
-                            enableTabFields(c);
+                            // Another tab can be showing by now, whose fields are the ones to send.
+                            if (t._shownContent === c) enableTabFields(c);
                         });
                     }
                 } else {
@@ -422,13 +417,6 @@
                     if (c.nodeName === 'WEBUI-CONTENT') { c.setAttribute('nofix', true); }
                 }
             });
-            if (tabIndex > 0 && !foundIndex) {
-                console.error('did not find content index', tabIndex);
-                setTimeout(() => {
-                    t.setTab(tabIndex - 1);
-                }, 1);
-                return;
-            }
             t._index = tabIndex;
             t.collapseHiddenTabs();
             // The shown tab goes back to the data it is bound to, with data-subscribe or data-bind.

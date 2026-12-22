@@ -40,3 +40,15 @@ test('an api with a query of its own keeps it when data is added', async ({ page
     await mount(page, '<webui-dropdown api="get|http://localhost:3199/dd-query?kind=a" data-api="dd-owner"></webui-dropdown>');
     await expect.poll(() => urls).toEqual(['?kind=a&ownerId=5']);
 });
+test('two dropdowns on one key with no option in common settle, each on its own first option', async ({ page }) => {
+    const root = await mount(page, '<webui-dropdown id="a" data-bind="dd-shared"></webui-dropdown><webui-dropdown id="b" data-bind="dd-shared"></webui-dropdown>');
+    await page.waitForFunction(() => !!customElements.get('webui-dropdown'));
+    await page.evaluate(() => {
+        document.getElementById('a').setOptions(['One', 'Two']);
+        document.getElementById('b').setOptions(['Red', 'Blue']);
+    });
+    await page.evaluate(() => webui.setData('dd-shared', 'Other'));
+    await expect.poll(() => root.locator('#a').evaluate(d => d.value)).toBe('One');
+    await expect.poll(() => root.locator('#b').evaluate(d => d.value)).toBe('Red');
+    await expect.poll(() => page.evaluate(() => ['One', 'Red'].includes(webui.getData('dd-shared')))).toBe(true);
+});

@@ -7,6 +7,13 @@
  */
 "use strict"
 const webuiDialog = function (data) {
+    const promise = openDialog(data);
+    // Closing a dialog rejects it with 'canceled'. A caller that awaits it still hears that, and one that only shows
+    // something, such as a message, doesn't have to.
+    promise.catch(() => { });
+    return promise;
+}
+function openDialog(data) {
     if (webuiDialog._handler) return webuiDialog._handler(data);
     // The handler is set up when webui-dialogs connects, which can be after a page's first call while it starts,
     // so hold the dialog until then. Closing it first means it never opens.

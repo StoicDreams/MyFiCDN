@@ -46,7 +46,7 @@ webui.define("webui-next-page", {
                 return;
             } else {
                 t._link.innerHTML = webui.applyAppDataToContent(`
-                <webui-button class="ma-a" href="${t.href}" end-icon="${t.icon}">
+                <webui-button wrap class="ma-a" href="${t.href}" end-icon="${t.icon}">
                     Continue to ${t.name}
                 </webui-button>`);
                 t.style.display = '';

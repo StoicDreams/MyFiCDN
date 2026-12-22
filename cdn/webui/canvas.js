@@ -106,26 +106,34 @@
                     lineObj.lineNumber = ++lineNumber;
                 }
                 const originalLine = lineObj.line;
-                const currentLine = '';
-                if (originalLine.length > 0) {
-                    let remaining = originalLine;
-                    while (t._ctx.measureText(remaining).width > maxWidth && remaining.length > 1) {
-                        // Binary search for the longest prefix that fits, measuring far fewer strings than per character.
-                        let low = 1, high = remaining.length - 1;
+                if (originalLine.length === 0 || maxWidth === Infinity) {
+                    t._wrappedLines.push({ text: originalLine, ...lineObj });
+                    continue;
+                }
+                // Finds each row by measuring only about as much text as fits in one, since measuring all that is left
+                // for every row freezes the page on very long lines, such as a minified file's.
+                const fits = (from, count) => t._ctx.measureText(originalLine.substring(from, from + count)).width <= maxWidth;
+                let guess = 64;
+                for (let start = 0; start < originalLine.length;) {
+                    const left = originalLine.length - start;
+                    let low = 1, high = Math.min(guess, left);
+                    while (fits(start, high)) {
+                        low = high;
+                        if (high === left) break;
+                        high = Math.min(high * 2, left);
+                    }
+                    if (low < left) {
+                        // Between what fits and what doesn't.
+                        high = Math.max(low, high - 1);
                         while (low < high) {
                             const mid = Math.ceil((low + high) / 2);
-                            if (t._ctx.measureText(remaining.substring(0, mid)).width > maxWidth) {
-                                high = mid - 1;
-                            } else {
-                                low = mid;
-                            }
+                            if (fits(start, mid)) low = mid;
+                            else high = mid - 1;
                         }
-                        t._wrappedLines.push({ text: remaining.substring(0, low), ...lineObj });
-                        remaining = remaining.substring(low);
                     }
-                    t._wrappedLines.push({ text: remaining, ...lineObj });
-                } else {
-                    t._wrappedLines.push({ text: currentLine, ...lineObj });
+                    t._wrappedLines.push({ text: originalLine.substr(start, low), ...lineObj });
+                    start += low;
+                    guess = low + 1;
                 }
             }
         },

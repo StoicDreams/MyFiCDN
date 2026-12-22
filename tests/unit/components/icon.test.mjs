@@ -226,3 +226,11 @@ test('empty segments in a piped icon are skipped', async ({ page }) => {
     const root = await mount(page, '<webui-icon icon="star||fill|"></webui-icon>');
     await expect(root.locator('webui-icon')).toHaveAttribute('fill');
 });
+test('an icon that failed to load once is asked for again by the next one', async ({ page }) => {
+    let requests = 0;
+    await page.route('**/icons/bell.webui', route => (++requests === 1 ? route.fulfill({ status: 503, body: '' }) : route.fallback()));
+    const root = await mount(page, '<webui-icon icon="bell"></webui-icon>');
+    await expect.poll(() => root.locator('webui-icon').evaluate(c => c._definition || '')).toContain('WEBUI-ICON-NOT-FOUND');
+    await mount(page, '<webui-icon icon="bell"></webui-icon>');
+    await expect.poll(() => root.locator('webui-icon').evaluate(c => c._definition || '')).toMatch(/^WEBUI-ICON-(?!NOT-FOUND)/);
+});

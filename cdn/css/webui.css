@@ -961,6 +961,8 @@ pre>code {
     color: inherit;
     height: 100%;
     overflow: auto;
+    word-break: normal;
+    overflow-wrap: anywhere;
     --line-height: 1.3em;
     line-height: var(--line-height);
 }

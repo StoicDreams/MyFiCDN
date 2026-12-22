@@ -147,6 +147,8 @@
                 // callers test.
                 webui.addAlert = async (message, variant, options = {}) => {
                     const showPopup = options?.popup !== false;
+                    // Such as the message of an error that has none.
+                    if (message === undefined || message === null) message = 'Something went wrong.';
                     const msg = message.nodeName ? message.innerText : message;
                     const hc = `${variant}-${msg}`;
                     for (let index = alertList.length - 1; index >= 0; --index) {
@@ -466,12 +468,16 @@
             await Promise.all(items.map((alert, index) => animate(alert,
                 [{ transform: 'none', opacity: 1 }, { transform: 'translateX(110%)', opacity: 0 }],
                 { duration: 250, delay: index * 40, easing: 'ease-in', fill: 'forwards' })));
-            webui.clearAlerts({ close: true });
-            items.forEach(alert => {
-                alert.remove();
-                alert.getAnimations?.().forEach(animation => animation.cancel());
-            });
-            t._clearing = false;
+            try {
+                webui.clearAlerts?.({ close: true });
+                items.forEach(alert => {
+                    alert.remove();
+                    alert.getAnimations?.().forEach(animation => animation.cancel());
+                });
+            } finally {
+                // A close listener that fails must not leave Clear All doing nothing from then on.
+                t._clearing = false;
+            }
             t.showEmpty();
         },
         connected() {

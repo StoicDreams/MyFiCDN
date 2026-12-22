@@ -16,8 +16,12 @@
         if (!loading) {
             loading = webui.fetchWithCache(emojiSource, true)
                 .then(map => { emojiMap = map; })
-                .catch(err => { console.error("Failed to load emoji map:", err); })
-                .finally(() => { isLoaded = true; });
+                .then(() => { isLoaded = true; })
+                .catch(err => {
+                    console.error("Failed to load emoji map:", err);
+                    // Asked for again by the next emoji to show, such as once the connection is back.
+                    loading = null;
+                });
         }
         return loading;
     }
@@ -51,10 +55,10 @@
             t.innerHTML = '';
             if (!t.emoji) return;
             if (!isLoaded) {
-                loadEmojiMap().then(() => t.render());
+                loadEmojiMap().then(() => { if (isLoaded) t.render(); });
                 return;
             }
-            if (!emojiMap[t.emoji]) {
+            if (!Object.hasOwn(emojiMap, t.emoji)) {
                 console.error("Emoji map is missing %o", t.emoji);
                 return;
             }

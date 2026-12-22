@@ -263,3 +263,30 @@ test('a native attribute bound to missing data is left as written, and emptied w
     await page.evaluate(() => webui.setData('bn-link', undefined));
     await expect(link).not.toHaveAttribute('href');
 });
+test('bindings inside a component keep working after it was off the page for a while', async ({ page }) => {
+    await page.clock.install();
+    await page.evaluate(() => {
+        webui.define('app-inner-bound', { shadowTemplate: '<span data-subscribe="inner-bound:innerText"></span>' });
+        webui.setData('inner-bound', 'before');
+    });
+    const root = await mount(page, '<app-inner-bound></app-inner-bound>');
+    await expect(root.locator('app-inner-bound span')).toHaveText('before');
+    await page.evaluate(() => { window.__held = document.querySelector('app-inner-bound'); window.__held.remove(); });
+    // Long enough for the loader to let go of what is no longer on the page.
+    await page.clock.runFor(1000);
+    await root.evaluate(r => { r.append(window.__held); });
+    await page.evaluate(() => webui.setData('inner-bound', 'after'));
+    await expect(root.locator('app-inner-bound span')).toHaveText('after');
+});
+test('a component that fails to load once loads on its own a little later', async ({ page }) => {
+    let requests = 0;
+    await page.route('**/webui/quote.*', route => (++requests === 1 ? route.fulfill({ status: 503, body: '' }) : route.fallback()));
+    await mount(page, '<webui-quote></webui-quote>');
+    await expect.poll(() => page.evaluate(() => !!customElements.get('webui-quote'))).toBe(true);
+    expect(requests).toBe(2);
+});
+test('an invalid data-hide selector leaves the others working', async ({ page }) => {
+    const root = await mount(page, '<p id="bad" data-hide="[[">bad</p><p id="good" data-hide="#not-here">good</p>');
+    await expect(root.locator('#good')).toBeHidden();
+    await expect(root.locator('#bad')).toBeVisible();
+});

@@ -128,3 +128,14 @@ test('data-bind="key:setVertical" follows the data, and the tabs\' own toggle le
     expect(await page.evaluate(() => webui.getData('tabs-side'))).toBe(true);
     await expect(root.locator('webui-tabs')).toHaveAttribute('vertical', '');
 });
+test('a tab past either end shows the nearest there is', async ({ page }) => {
+    const root = await mount(page, html());
+    const tabs = root.locator('webui-tabs');
+    await expect(buttons(root).nth(0)).toHaveAttribute('aria-current', 'true');
+    await tabs.evaluate(el => el.setTab(100000));
+    await expect(buttons(root).nth(2)).toHaveAttribute('aria-current', 'true');
+    await expect.poll(() => tabs.evaluate(el => el.currentTab())).toBe(2);
+    await tabs.evaluate(el => el.setTab(-5));
+    await expect(buttons(root).nth(0)).toHaveAttribute('aria-current', 'true');
+    await expect.poll(() => tabs.evaluate(el => el.currentTab())).toBe(0);
+});

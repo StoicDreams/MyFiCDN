@@ -106,3 +106,16 @@ test('the wheel is left to the page when everything fits', async ({ page }) => {
     await expect.poll(() => takesWheel('one line')).toBe(false);
     await expect.poll(() => takesWheel('line\n'.repeat(200))).toBe(true);
 });
+test('a very long line wraps by measuring about as much text as it holds, not all that is left for every row', async ({ page }) => {
+    const el = await canvas(page);
+    const [measured, joined] = await el.evaluate(c => {
+        const text = 'abcdefghij'.repeat(5000);
+        const measure = c._ctx.measureText.bind(c._ctx);
+        let count = 0;
+        c._ctx.measureText = value => { count += value.length; return measure(value); };
+        c.setFromText(text);
+        return [count, c._wrappedLines.map(l => l.text).join('') === text];
+    });
+    expect(joined).toBe(true);
+    expect(measured).toBeLessThan(50000 * 40);
+});

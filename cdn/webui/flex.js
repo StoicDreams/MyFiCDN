@@ -10,6 +10,10 @@ webui.define('webui-flex', {
     attr: ['gap', 'grow', 'column', 'align', 'justify', 'wrap-at'],
     attrChanged(property, value) {
         const t = this;
+        if (property === 'wrapAt' && t._watchingWrap) {
+            t.unwatchWrap();
+            t.watchWrap();
+        }
         t.setStyles();
     },
     getDim(value) {
@@ -40,6 +44,7 @@ webui.define('webui-flex', {
     },
     watchWrap() {
         const t = this;
+        t._watchingWrap = true;
         if (t._wrapObserver) return;
         const wrapAt = parseInt(t.getAttribute('wrap-at'));
         if (Number.isFinite(wrapAt)) {
@@ -58,6 +63,10 @@ webui.define('webui-flex', {
         }
     },
     disconnected() {
+        this._watchingWrap = false;
+        this.unwatchWrap();
+    },
+    unwatchWrap() {
         const t = this;
         if (t._wrapObserver) {
             t._wrapObserver.disconnect();

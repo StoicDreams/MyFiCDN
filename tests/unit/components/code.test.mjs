@@ -136,3 +136,12 @@ test('a slower answer for an earlier src does not replace the newer one', async 
     await page.evaluate(() => webui.fetchWithCache('/slow.txt', false));
     await expect(el.locator('code')).toHaveText('fast');
 });
+test('changing the language highlights the code again', async ({ page }) => {
+    const root = await mount(page, '<webui-code lang="text"></webui-code>');
+    const code = root.locator('webui-code');
+    await code.evaluate(el => el.setValue('const a = 1;'));
+    await expect(code.locator('code')).toHaveText('const a = 1;');
+    await expect(code.locator('code .keyword')).toHaveCount(0);
+    await code.evaluate(el => el.setAttribute('lang', 'javascript'));
+    await expect(code.locator('code .keyword')).toHaveText('const');
+});

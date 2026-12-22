@@ -23,6 +23,7 @@
     const METHODS = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'];
     const METHOD_THEMES = { get: 'info', post: 'success', put: 'warning', patch: 'tertiary', delete: 'danger' };
     const MAX_DEPTH = 12;
+    const MAX_EXAMPLE_PARTS = 2000;
 
     /** Create an element with optional text and attributes. Text is always set as text. */
     function el(tag, className, text, attributes) {
@@ -50,7 +51,11 @@
     /** Follow a local reference such as #/components/schemas/User. Returns undefined when it cannot be found. */
     function pointer(doc, ref) {
         if (typeof ref !== 'string' || !ref.startsWith('#')) return undefined;
-        const parts = ref.slice(1).split('/').filter(Boolean).map(p => decodeURIComponent(p).replace(/~1/g, '/').replace(/~0/g, '~'));
+        const parts = ref.slice(1).split('/').filter(Boolean).map(part => {
+            // A part with a plain % in it is used as it is written.
+            try { part = decodeURIComponent(part); } catch { }
+            return part.replace(/~1/g, '/').replace(/~0/g, '~');
+        });
         let node = doc;
         for (const part of parts) {
             if (node === null || typeof node !== 'object' || !(part in node)) return undefined;
@@ -78,13 +83,19 @@
         return { value: value || {}, ref, missing: false };
     }
 
-    /** Combine allOf parts into one schema: properties and required lists are joined. */
-    function mergeAllOf(doc, schema, depth = 0) {
+    /** Combine allOf parts into one schema: properties and required lists are joined. Each reference is joined once. */
+    function mergeAllOf(doc, schema, depth = 0, joined = new Set()) {
         if (!schema || !Array.isArray(schema.allOf) || depth > MAX_DEPTH) return schema;
         const merged = { ...schema, properties: { ...(schema.properties || {}) }, required: [...(schema.required || [])] };
         delete merged.allOf;
         for (const part of schema.allOf) {
-            const resolved = mergeAllOf(doc, deref(doc, part).value, depth + 1);
+            const { value, ref } = deref(doc, part);
+            if (ref) {
+                // Schemas that build on each other would otherwise be joined again on every path between them.
+                if (joined.has(ref)) continue;
+                joined.add(ref);
+            }
+            const resolved = mergeAllOf(doc, value, depth + 1, joined);
             Object.assign(merged.properties, resolved.properties || {});
             merged.required.push(...(resolved.required || []));
             for (const key of ['type', 'description', 'format', 'items', 'enum', 'additionalProperties']) {
@@ -145,9 +156,22 @@
         hostname: 'example.com', ipv4: '192.0.2.1', ipv6: '2001:db8::1', password: 'string', byte: 'U3RyaW5n',
     };
 
-    /** A sample value for a schema: its example, default, or first enum value, or one made up from its type. */
-    function exampleFor(doc, schema, seen = new Set(), depth = 0) {
-        if (!schema || depth > MAX_DEPTH) return null;
+    /**
+     * A sample value for a schema: its example, default, or first enum value, or one made up from its type. Schemas that
+     * refer to many others grow with every level, so one that gets too big is made again with fewer levels.
+     */
+    function exampleFor(doc, schema) {
+        let value = null;
+        for (const levels of [MAX_DEPTH, 6, 4, 3, 2, 1]) {
+            const budget = { left: MAX_EXAMPLE_PARTS, levels };
+            value = buildExample(doc, schema, budget);
+            if (budget.left > 0) break;
+        }
+        return value;
+    }
+    function buildExample(doc, schema, budget, seen = new Set(), depth = 0) {
+        if (!schema || depth > budget.levels || budget.left <= 0) return null;
+        budget.left--;
         const { value: raw, ref } = deref(doc, schema);
         if (ref) {
             if (seen.has(ref)) return null;
@@ -159,18 +183,18 @@
         if (value.default !== undefined) return value.default;
         if (value.const !== undefined) return value.const;
         if (Array.isArray(value.enum) && value.enum.length) return value.enum[0];
-        if (value.oneOf || value.anyOf) return exampleFor(doc, (value.oneOf || value.anyOf)[0], seen, depth + 1);
+        if (value.oneOf || value.anyOf) return buildExample(doc, (value.oneOf || value.anyOf)[0], budget, seen, depth + 1);
         const type = Array.isArray(value.type) ? value.type.find(t => t !== 'null') : value.type || (value.properties ? 'object' : value.items ? 'array' : undefined);
         switch (type) {
             case 'object': {
                 const obj = {};
                 for (const [key, prop] of Object.entries(value.properties || {})) {
                     if (deref(doc, prop).value.readOnly) continue;
-                    obj[key] = exampleFor(doc, prop, seen, depth + 1);
+                    obj[key] = buildExample(doc, prop, budget, seen, depth + 1);
                 }
                 return obj;
             }
-            case 'array': return value.items ? [exampleFor(doc, value.items, seen, depth + 1)] : [];
+            case 'array': return value.items ? [buildExample(doc, value.items, budget, seen, depth + 1)] : [];
             case 'string': return FORMAT_EXAMPLES[value.format] || 'string';
             case 'integer': return value.minimum !== undefined ? value.minimum : 0;
             case 'number': return value.minimum !== undefined ? value.minimum : 0;

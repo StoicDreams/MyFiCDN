@@ -70,3 +70,24 @@ test('the field is named by its label, and the clear button says what it does', 
     await el.locator('input').setInputFiles([file('a.txt', 'text/plain')]);
     await expect(el.getByRole('button', { name: 'Clear the chosen files' })).toBeVisible();
 });
+test('files chosen later are kept when earlier ones take longer to read', async ({ page }) => {
+    const root = await mount(page, '<webui-file-select data-trigger="fs-race"></webui-file-select>');
+    const el = root.locator('webui-file-select');
+    await expect(el.locator('label')).toHaveCount(1);
+    await page.evaluate(() => {
+        const read = FileReader.prototype.readAsText;
+        FileReader.prototype.readAsText = function (file) {
+            if (file.name !== 'slow.txt') return read.call(this, file);
+            window.__finishSlow = () => new Promise(resolve => {
+                this.addEventListener('loadend', () => resolve());
+                read.call(this, file);
+            });
+        };
+    });
+    await el.locator('input').setInputFiles([file('slow.txt', 'text/plain')]);
+    await el.locator('input').setInputFiles([file('fast.txt', 'text/plain')]);
+    const names = () => page.evaluate(() => webui.getData('fs-race')?.map(f => f.name));
+    await expect.poll(names).toEqual(['fast.txt']);
+    await page.evaluate(() => window.__finishSlow());
+    expect(await names()).toEqual(['fast.txt']);
+});

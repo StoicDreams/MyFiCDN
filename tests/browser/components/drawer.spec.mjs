@@ -370,3 +370,9 @@ test('moved elsewhere on the page, it still checks its docking when the window g
     });
     await expect(drawer).not.toHaveAttribute('docked');
 });
+test('the footer of something shown in the drawer is left alone', async ({ page }) => {
+    const root = await mount(page, '<webui-drawer data-moveable><section><p slot="footer" id="inner">Card footer</p></section></webui-drawer>');
+    const drawer = root.locator('webui-drawer');
+    await expect(drawer.locator(':scope > [slot="footer"]')).toHaveCount(1);
+    await expect(drawer.locator('#inner')).toHaveText('Card footer');
+});

@@ -24,6 +24,8 @@
                     break;
             }
             if (t.isProcessed) {
+            // Something new to load gets as many tries as the first did.
+            t._attempts = 0;
                 t.process();
             }
         },

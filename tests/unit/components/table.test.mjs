@@ -157,3 +157,19 @@ test('column-formats set after the data is shown redraws the rows', async ({ pag
     await el.evaluate(c => c.setAttribute('column-formats', 'Name:html'));
     await expect(el.locator('td b')).toHaveText('Bold');
 });
+test('rows that are gone leave no page data behind', async ({ page }) => {
+    const el = await table(page, 'columns="Name"');
+    await el.evaluate(c => c.setData([{ Name: 'A' }, { Name: 'B' }]));
+    await expect(el.locator('td')).toHaveText(['A', 'B']);
+    const ids = await el.evaluate(c => c._data.map(row => row._rowId));
+    const kept = () => page.evaluate(ids => ids.map(id => webui.getData(`page-tr-${id}`)?.Name), ids);
+    await expect.poll(kept).toEqual(['A', 'B']);
+    await el.evaluate(c => c.setData([c._data[0], { Name: 'C' }]));
+    await expect(el.locator('td')).toHaveText(['A', 'C']);
+    await expect.poll(kept).toEqual(['A', undefined]);
+});
+test('a missing row is left out, and the rows after it still show', async ({ page }) => {
+    const el = await table(page, 'columns="Name"');
+    await el.evaluate(c => c.setData([{ Name: 'A' }, null, { Name: 'B' }]));
+    await expect(el.locator('td')).toHaveText(['A', 'B']);
+});
