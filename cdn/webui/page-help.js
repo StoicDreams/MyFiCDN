@@ -2,7 +2,8 @@
  * Web UI Page Help - https://webui.stoicdreams.com/components#webui-page-help
  * A floating help bubble that opens the page's help in a panel. Both can be dragged anywhere, and the
  * panel leaves the page usable, so it can stay open as a reference. It starts above the footer, or with
- * place="title-bar" on the title bar, left of its icons, as webui-site-search does.
+ * place="title-bar" on the title bar, left of its icons, or with place="title-bar-center" in the middle of the title
+ * bar, as webui-site-search does.
  * Authored by Erik Gassler - Stoic Dreams
  * Copyright © 2025 Stoic Dreams - https://www.stoicdreams.com
  * Licensed under the MIT license or the Apache License 2.0, at your option - https://github.com/StoicDreams/MyFiCDN#license
@@ -30,7 +31,7 @@
         }
         return null;
     }
-    /** The app's title bar, which the bubble sits on with place="title-bar". */
+    /** The app's title bar, which the bubble sits on with place="title-bar" or "title-bar-center". */
     function findTitleBar() {
         return document.querySelector('webui-app > header, header[slot="header"]');
     }
@@ -56,6 +57,23 @@
         const after = all.slice(spacer + 1).filter(isShown);
         if (spacer !== -1 && after.length) return after[0];
         return all.filter(isShown).at(-1) || null;
+    }
+    /**
+     * The room before the title bar's icons: where the title, and anything else before the bar's last spacer, ends on the
+     * icons' row, and whether the bar has wrapped, as on a phone, leaving the title on a row of its own. Null when the
+     * bar has no spacer.
+     */
+    function findTitleBarRoom(bar, host, icons) {
+        const all = [...bar.children].filter(el => el !== host && !el.contains(host));
+        const spacer = all.findLastIndex(el => el.localName === 'webui-flex' && el.hasAttribute('grow'));
+        if (spacer === -1) return null;
+        const row = icons.getBoundingClientRect();
+        const before = all.slice(0, spacer).filter(isShown).map(el => el.getBoundingClientRect());
+        const beside = before.filter(rect => rect.bottom > row.top && rect.top < row.bottom);
+        return {
+            start: Math.max(bar.getBoundingClientRect().left, ...beside.map(rect => rect.right)),
+            wrapped: beside.length < before.length,
+        };
     }
     function isShown(el) {
         const rect = el.getBoundingClientRect();
@@ -161,6 +179,8 @@
             t._onResize = () => {
                 t.placeDefault();
                 t.keepInView();
+                // A panel still where it opened, under a centered bubble, stays centered.
+                if (t.isOpen() && t.isCentered() && t._panel.classList.contains('anchored-top')) t.placePanel();
                 t.keepPanelInView();
             };
             // Docking, moving, or closing a drawer changes what is in the corner without resizing the window.
@@ -292,7 +312,12 @@
             t._float.classList.toggle('has-content', hasContent);
         },
         onTitleBar() {
-            return this.getAttribute('place') === 'title-bar';
+            return ['title-bar', 'title-bar-center'].includes(this.getAttribute('place'));
+        },
+        /** Whether the bubble is in the middle of the title bar, not beside an element or where a visitor moved it. */
+        isCentered() {
+            const t = this;
+            return t.getAttribute('place') === 'title-bar-center' && !t.getAttribute('beside') && !t._float.classList.contains('placed');
         },
         /** Where the bubble starts until it is moved: above the footer, or on the title bar. */
         placeDefault() {
@@ -310,7 +335,8 @@
         },
         /**
          * Places the bubble on the title bar: just left of the element `beside` names, such as a site's first menu link,
-         * or else just left of the bar's icons. When the `beside` element isn't shown, such as a menu hidden on a narrow
+         * or else just left of the bar's icons, or with place="title-bar-center" in the middle of the bar, moved over only
+         * as far as a long title or the icons need. When the `beside` element isn't shown, such as a menu hidden on a narrow
          * screen, the bubble sits at the bar's right end.
          */
         placeOnTitleBar() {
@@ -325,8 +351,13 @@
             const gap = parseFloat(getComputedStyle(t).getPropertyValue('--page-help-beside-gap')) || edgeGap;
             let room = Infinity;
             if (besideShown) room = beside.getBoundingClientRect().left - gap - edgeGap / 2;
-            // Without room for its label beside the element, the bubble keeps only its icon; without room for that, it
-            // goes to the bar's right end.
+            const space = icons ? findTitleBarRoom(bar, t, icons) : null;
+            const centered = !!space && t.getAttribute('place') === 'title-bar-center';
+            const start = space ? space.start + edgeGap / 2 : 0;
+            const end = icons ? icons.getBoundingClientRect().left - edgeGap / 2 : 0;
+            if (centered) room = end - start;
+            // Without room for its label, the bubble keeps only its icon; without room for that, it goes to the bar's
+            // right end, or left of its icons.
             const fits = t.fitBubble(room);
             const bubble = t._float.getBoundingClientRect();
             const height = bubble.height || 0;
@@ -337,8 +368,14 @@
                 right = window.innerWidth - rect.left + gap;
             } else if (bar) {
                 const barRect = bar.getBoundingClientRect();
-                bottom = window.innerHeight - (barRect.top + barRect.height / 2) - height / 2;
-                right = icons ? window.innerWidth - icons.getBoundingClientRect().left + edgeGap / 2 : edgeGap;
+                // On a wrapped bar the middle is the title, so the bubble goes on the icons' row.
+                const row = space?.wrapped ? icons.getBoundingClientRect() : barRect;
+                bottom = window.innerHeight - (row.top + row.height / 2) - height / 2;
+                right = icons ? window.innerWidth - end : edgeGap;
+                if (centered && fits) {
+                    const left = clamp(barRect.left + (barRect.width - bubble.width) / 2, start, end - bubble.width);
+                    right = window.innerWidth - left - bubble.width;
+                }
             }
             // A title bar shorter than the bubble would push it off the top of the window.
             bottom = Math.min(bottom, window.innerHeight - height);
@@ -491,7 +528,7 @@
             handle.addEventListener('pointerup', finish);
             handle.addEventListener('pointercancel', finish);
         },
-        /** Opens the panel where it was left, or else with its corner at the bubble's corner. */
+        /** Opens the panel where it was left, or else with its corner at the bubble's corner, or centered on a centered bubble. */
         placePanel() {
             const t = this;
             const saved = readSaved(t.getPanelStorageKey(), ['left', 'top']);
@@ -503,7 +540,9 @@
                 t.setPanelPlace(saved.left, saved.top);
             } else {
                 const bubble = t._float.getBoundingClientRect();
-                if (bubble.top + bubble.height / 2 < window.innerHeight / 2) {
+                if (t.isCentered()) {
+                    t.anchorPanelTop(window.innerWidth - (bubble.left + bubble.width / 2 + t._panel.offsetWidth / 2), bubble.top);
+                } else if (bubble.top + bubble.height / 2 < window.innerHeight / 2) {
                     t.anchorPanelTop(window.innerWidth - bubble.right, bubble.top);
                 } else {
                     t.anchorPanel(window.innerWidth - bubble.right, window.innerHeight - bubble.bottom);

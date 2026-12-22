@@ -40,8 +40,8 @@
 | `theme` | Color theme of the bubble and the dialog's header. |
 | `storage-key` | Where the bubble's position is saved. The panel's position and size are saved under the same key followed by `-panel`. Pages sharing a key share a position, which is the default so the help stays put from page to page. |
 | `right`, `bottom` | Starting distance from the window's edges, instead of just above the footer. |
-| `place` | `title-bar` starts the bubble on the app's title bar, just left of its icons, instead of above the footer, and the panel then opens downward. On a narrow window the bubble there shows only its icon. [webui-site-search](/components#webui-site-search) uses it. |
-| `beside` | With `place="title-bar"`, a CSS selector for the element the bubble sits just left of, such as a site's first menu link, instead of left of the bar's icons. While that element isn't shown, such as a menu hidden on a narrow screen, the bubble sits at the right end of the title bar. |
+| `place` | `title-bar` starts the bubble on the app's title bar, just left of its icons, instead of above the footer, and the panel then opens downward. `title-bar-center` starts it in the middle of the title bar, with the panel centered on it, moving over only as far as a long title or the icons need. On a narrow window the bubble on the title bar shows only its icon. [webui-site-search](/components#webui-site-search) uses `title-bar-center`. |
+| `beside` | With the bubble on the title bar, a CSS selector for the element the bubble sits just left of, such as a site's first menu link, instead of left of the bar's icons or in its middle. While that element isn't shown, such as a menu hidden on a narrow screen, the bubble sits at the right end of the title bar. |
 
 ### Methods
 

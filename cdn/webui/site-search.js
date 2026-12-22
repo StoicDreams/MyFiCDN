@@ -1,6 +1,6 @@
 /*!
  * Web UI Site Search - https://webui.stoicdreams.com/components#webui-site-search
- * A Search bubble on the title bar that finds the passages of the site that answer what a visitor types, from the
+ * A Search bubble in the middle of the title bar that finds the passages of the site that answer what a visitor types, from the
  * search index the site's publish builds. It works like webui-page-help, which it is built on. Passages are ranked by
  * their words and, once the small model in webui/search/ has loaded and given each passage a meaning vector, by their
  * meaning too.
@@ -373,7 +373,7 @@
             return !!this._help.isOpen?.();
         },
         shadowTemplate: `
-<webui-page-help label="Search" heading="Search" icon="search" place="title-bar" storage-key="${defaultStorageKey}" exportparts="bubble, panel">
+<webui-page-help label="Search" heading="Search" icon="search" place="title-bar-center" storage-key="${defaultStorageKey}" exportparts="bubble, panel">
 <form role="search">
 <input type="search" placeholder="Search this site" aria-label="Search this site" autocomplete="off" enterkeyhint="search" spellcheck="false" />
 </form>

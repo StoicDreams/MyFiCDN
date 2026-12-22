@@ -406,6 +406,79 @@ test('place="title-bar" keeps only the icon on a narrow window, still named for 
     await expect.poll(() => uncovered(page.locator('header .account'))).toBe(true);
 });
 
+// Laid out as the app's title bar is, with the spacer pushing the icons to the end.
+const CENTER_BAR = `<header slot="header" style="display:flex;align-items:center;white-space:nowrap"><button class="menu" aria-label="Menu">≡</button><h1>Title</h1><webui-flex grow></webui-flex>
+<button class="alerts" aria-label="Alerts">A</button><button class="account" aria-label="Account">B</button></header>
+<webui-page-help place="title-bar-center" label="Search" icon="search" storage-key="center-test"><p class="content">Search here.</p></webui-page-help>`;
+// Whether something is what a visitor finds in the middle of the title bar. The place is the setting under test.
+const inMiddle = locator => locator.evaluate(el => {
+    const bar = document.querySelector('header[slot="header"]').getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    return Math.abs((r.left + r.right) / 2 - (bar.left + bar.right) / 2) <= 1;
+});
+
+test('place="title-bar-center" shows the bubble in the middle of the title bar, and its panel opens there, also as the window changes', async ({ page }) => {
+    const help = await ready(page, CENTER_BAR);
+    const bubble = help.locator('button.bubble');
+    await inWindow(bubble);
+    await expect.poll(() => inMiddle(bubble)).toBe(true);
+    await bubble.click();
+    await expect.poll(() => isOpen(help)).toBe(true);
+    await expect.poll(() => inMiddle(panel(help))).toBe(true);
+    await page.setViewportSize({ width: 1200, height: 700 });
+    await expect.poll(() => inMiddle(panel(help))).toBe(true);
+    await inWindow(panel(help));
+});
+
+test('place="title-bar-center" moves off the middle rather than cover a long title or the buttons', async ({ page }) => {
+    const help = await ready(page, CENTER_BAR);
+    const bubble = help.locator('button.bubble');
+    await expect.poll(() => inMiddle(bubble)).toBe(true);
+    const clear = other => async () => {
+        const a = await box(bubble), b = await box(page.locator(other));
+        return a.left >= b.right || a.right <= b.left;
+    };
+    await page.locator('header h1').evaluate(el => { el.innerHTML = '<span style="display:inline-block;width:650px">A long title</span>'; });
+    await expect.poll(clear('header h1')).toBe(true);
+    await expect.poll(clear('header .alerts')).toBe(true);
+    await expect(bubble.locator('.label')).toBeVisible();
+    // With less room than its label needs, it keeps only its icon.
+    await page.locator('header h1 span').evaluate(el => { el.style.width = '840px'; });
+    await expect(bubble.locator('.label')).toBeHidden();
+    await expect.poll(clear('header h1')).toBe(true);
+    await expect.poll(clear('header .alerts')).toBe(true);
+});
+
+for (const place of ['title-bar', 'title-bar-center']) {
+    test(`place="${place}" sits by the buttons when a phone's title bar wraps, leaving the title to read`, async ({ page }) => {
+        await page.setViewportSize({ width: 375, height: 700 });
+        const wrapping = CENTER_BAR.replace('align-items:center;white-space:nowrap', 'align-items:center;flex-wrap:wrap')
+            .replace('<h1>Title</h1>', '<h1 style="width:100%">A title long enough that it takes the whole width of the bar</h1>')
+            .replace('title-bar-center', place);
+        // Buttons as tall as the ones on a site's title bar, so the bubble fits on their row.
+        const sized = `<style>header button { min-width: 44px; min-height: 44px; }</style>${wrapping}`;
+        const help = await ready(page, sized);
+        const bubble = help.locator('button.bubble');
+        await inWindow(bubble);
+        for (const other of ['header h1', 'header .menu', 'header .alerts', 'header .account']) {
+            await expect.poll(async () => {
+                const a = await box(bubble), b = await box(page.locator(other));
+                return a.left >= b.right || a.right <= b.left || a.top >= b.bottom || a.bottom <= b.top;
+            }, other).toBe(true);
+        }
+    });
+}
+
+test('place="title-bar-center" stays where a visitor moved it', async ({ page }) => {
+    const help = await ready(page, CENTER_BAR);
+    await expect.poll(() => inMiddle(help.locator('button.bubble'))).toBe(true);
+    await drag(page, help, 200, 300);
+    await expect.poll(() => saved(page, 'center-test')).not.toBeNull();
+    await page.setViewportSize({ width: 1010, height: 700 });
+    await inWindow(help.locator('button.bubble'));
+    expect(await inMiddle(help.locator('button.bubble'))).toBe(false);
+});
+
 test('page-help-open and page-help-close tell the page when the panel opens and closes', async ({ page }) => {
     const help = await ready(page);
     await page.evaluate(() => {
