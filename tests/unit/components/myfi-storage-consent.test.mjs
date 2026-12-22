@@ -16,6 +16,20 @@ test('session storage is marked as the current choice by default', async ({ page
     const el = await consent(page);
     await expect(el.locator('webui-card').first()).toHaveAttribute('theme', 'active');
 });
+test('only the current choice is marked as selected, and the mark moves with the choice', async ({ page }) => {
+    const el = await consent(page);
+    const card = i => el.locator('webui-card').nth(i);
+    const marked = async (i, on) => {
+        await expect(card(i)).toHaveAttribute('theme', on ? 'active' : 'inactive');
+        await expect(card(i).locator('webui-button')).toHaveAttribute('theme', on ? 'active' : 'inactive');
+        await expect(card(i).locator('webui-button')).toHaveAttribute('aria-pressed', `${on}`);
+    };
+    await marked(0, true);
+    await marked(1, false);
+    await card(1).locator('webui-button').evaluate(b => b.click());
+    await marked(1, true);
+    await marked(0, false);
+});
 test('accepting long term storage moves data to local storage', async ({ page }) => {
     const el = await consent(page);
     await page.evaluate(() => webui.storage.setItem('consent-kept', 'yes'));

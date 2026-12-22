@@ -127,7 +127,7 @@ The `linkCss` option, which added the whole stylesheet to every instance, is dep
 | Variable | Use |
 | :--- | :--- |
 | `--theme-color`, `--theme-color-offset` | Background and text of the current theme. A `theme` attribute sets them. |
-| `--color-{name}`, `--color-{name}-offset` | Theme colors: `title`, `primary`, `secondary`, `tertiary`, `info`, `success`, `warning`, `danger`, `active`, `button`, `action`, `footer`, `background`. |
+| `--color-{name}`, `--color-{name}-offset` | Theme colors: `title`, `primary`, `secondary`, `tertiary`, `info`, `success`, `warning`, `danger`, `active`, `inactive` (gray, for the choices not selected), `button`, `action`, `footer`, `background`. |
 | `--font-family`, `--font-family-mono`, `--font-family-emoji` | Text, code, and emoji fonts. |
 | `--font-size-small`, `--font-size-label`, `--min-font-size` | Smaller text that stays readable. |
 | `--padding`, `--button-padding` | Spacing. |

@@ -39,7 +39,7 @@ Some sites show ads or use analytics, and the companies that provide them collec
 
 We may share aggregated information about our users that does not identify any person.
 
-When you explicitly opt in, we may contact you by email, SMS, or notification services to tell you about specials, new products or services, or changes to this privacy policy.
+When you explicitly opt in, we may contact you by email, SMS, or notification services to tell you about specials and new products or services.
 
 We also send the emails your account or a purchase needs, which aren't marketing and don't depend on that choice, such as confirming your email address, resetting your password, or telling you a paid plan is about to renew.
 
@@ -190,6 +190,6 @@ Our sites don't currently change how they work in response to browsers' Do Not T
 
 <webui-page-segment elevation="10">
 
-When we change this notice, we post the new version here and update the date at the top. If a change materially affects how we use information we already have, we will also tell people with accounts before it takes effect.
+When we change this notice, we post the new version here and update the date at the top. The new version applies from that date. We don't send a separate notice of changes, so please check this page from time to time.
 
 </webui-page-segment>

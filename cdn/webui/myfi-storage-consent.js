@@ -12,8 +12,8 @@
     const hostType = isDesktopApp ? 'app' : 'browser';
     function build_options() {
         const currentState = isDesktopApp ? '2' : webui.storage.getItem(webui.storage.STORAGE_ACCEPTED_KEY) || '1';
-        let btnSesTheme = 'warning';
-        let btnLocTheme = 'warning';
+        let btnSesTheme = 'inactive';
+        let btnLocTheme = 'inactive';
         switch (currentState) {
             case '2':
                 btnLocTheme = 'active';
@@ -36,10 +36,10 @@
 <webui-paper class="pa-1">
 - You are on your personal device.
 - Your device is secure from other people accessing it.
-- You want to remain logged in until you explicitely logout.
+- You want to remain logged in until you explicitly logout.
 </webui-paper>
 <webui-flex grow></webui-flex>
-<webui-button wrap theme="${btnLocTheme}" data-trigger="${webui.storage.STORAGE_ACCEPTED_KEY}" data-value="${webui.storage.ACCEPT_LOCAL_STORAGE}">
+<webui-button wrap theme="${btnLocTheme}" aria-pressed="${btnLocTheme === 'active'}" data-trigger="${webui.storage.STORAGE_ACCEPTED_KEY}" data-value="${webui.storage.ACCEPT_LOCAL_STORAGE}">
 I confirm that I am using my personal device and that I understand the above statements and I accept the use of storing my data in the ${hostType} so my login and other data will be remembered any time I access this ${appType}.
 </webui-button>
 `
@@ -62,8 +62,8 @@ With this storage option, browser data is only stored until you either close you
 - You will stay logged in if you refresh the page, but be logged out once you close your ${hostType} or if visiting this ${appType} in a new tab or window.
 </webui-paper>
 <webui-flex grow></webui-flex>
-<webui-button wrap theme="${btnSesTheme}" data-trigger="${webui.storage.STORAGE_ACCEPTED_KEY}" data-value="${webui.storage.ACCEPT_SESSION_STORAGE}">
-    I confirm that I am using my personal device and that I understand the above statements and I accept the use of storing my data in the ${hostType} so my login and other data will be remembered until the I close the ${hostType}.
+<webui-button wrap theme="${btnSesTheme}" aria-pressed="${btnSesTheme === 'active'}" data-trigger="${webui.storage.STORAGE_ACCEPTED_KEY}" data-value="${webui.storage.ACCEPT_SESSION_STORAGE}">
+    I confirm that I am using my personal device and that I understand the above statements and I accept the use of storing my data in the ${hostType} so my login and other data will be remembered until I close the ${hostType}.
 </webui-button>
 `
             });

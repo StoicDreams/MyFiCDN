@@ -9,7 +9,7 @@
 
 <webui-quote theme="primary">
 
-Last updated December 18, 2026. These terms apply to {APP_NAME}, {APP_DOMAIN}, and all of {APP_COMPANY_POSSESSIVE} websites, apps, and software. A site may add its own sections after section 10. Where they differ from these, the site's sections apply to that site.
+Last updated December 22, 2026. These terms apply to {APP_NAME}, {APP_DOMAIN}, and all of {APP_COMPANY_POSSESSIVE} websites, apps, and software. A site may add its own sections after section 10. Where they differ from these, the site's sections apply to that site.
 
 </webui-quote>
 
@@ -92,7 +92,7 @@ The materials appearing in {APP_NAME}, on {APP_DOMAIN}, and other {APP_COMPANY_P
 
 <webui-page-segment elevation="10">
 
-{APP_COMPANY_SINGULAR} may update these terms. When we do, we post the new version here and change the date at the top. If a change materially affects people with accounts, we will also tell them, for example by a notice on the site or by email, before it takes effect. If you keep using {APP_NAME} after a change takes effect, you agree to the updated terms. If you don't agree, stop using {APP_NAME} and, if you have an account, you may ask us to close it.
+{APP_COMPANY_SINGULAR} may update these terms. When we do, we post the new version here and change the date at the top. The new version applies from that date. We don't send a separate notice of changes, so please check this page from time to time. If you keep using {APP_NAME} after a change takes effect, you agree to the updated terms. If you don't agree, stop using {APP_NAME} and, if you have an account, you may ask us to close it.
 
 </webui-page-segment>
 

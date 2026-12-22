@@ -36,6 +36,9 @@
     --color-shade-offset: var(--color-theme-offset);
     --color-active: rgb(31, 112, 92);
     --color-active-offset: var(--color-white);
+    /* The choices that are not selected, beside one in the active color. */
+    --color-inactive: #5c5c5c;
+    --color-inactive-offset: #ffffff;
     --color-button: var(--color-info);
     --color-button-offset: var(--color-info-offset);
     --color-action: color-mix(in srgb, var(--color-success) 90%, black);
@@ -3571,6 +3574,17 @@ a.theme-active:active {
     color: var(--color-active-offset);
     --theme-color: var(--color-active);
     --theme-color-offset: var(--color-active-offset);
+}
+
+.theme-inactive,
+a.theme-inactive:link,
+a.theme-inactive:visited,
+a.theme-inactive:focus,
+a.theme-inactive:active {
+    background-color: var(--color-inactive);
+    color: var(--color-inactive-offset);
+    --theme-color: var(--color-inactive);
+    --theme-color-offset: var(--color-inactive-offset);
 }
 
 .theme-background,
