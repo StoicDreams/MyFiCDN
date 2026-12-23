@@ -58,6 +58,11 @@
             }
             return t._previewReady.promise;
         },
+        /** What the list is showing: its page, its search, and whether it lists emojis. */
+        listKey() {
+            const t = this;
+            return `${t._pag?.page || 1};${t._emojiEnabled};${t._inputSearch?.value || ''}`;
+        },
         applyPagination() {
             const t = this;
             const id = webui.uuid();
@@ -397,6 +402,7 @@
           const t = this;
           // The preview is made once the icon list loads, which can be after a page sets an icon.
           if (!t._iconPreview) await t.previewReady();
+          t._chosenFor = t.listKey();
           t.resetOptions();
           const pipedData = (pipedValue || '').split('|').filter((segment, index) => index === 0 || segment.trim());
           const [icon, shape] = splitShape(pipedData.shift() || '');
@@ -444,8 +450,12 @@
                 t.buildIconCode();
                 return;
             }
-            t.setIcon(pageIcons[0].name);
-            t._containers.length = 0;
+            // A new search or page previews its first icon. The list drawing again, such as once it has loaded, keeps the
+            // icon a page or a person already chose.
+            if (t._chosenFor !== t.listKey()) {
+                t._chosenFor = null;
+                t.setIcon(pageIcons[0].name);
+            }
             pageIcons.forEach(icon => {
                 const container = t.createIconContainer(icon);
                 t._containers.push(container);
@@ -465,6 +475,7 @@
             const label = webui.create('span', { text: display });
             container.appendChild(label);
             container.addEventListener('click', _ => {
+                t._chosenFor = t.listKey();
                 t.setIcon(icon);
             });
             return container;

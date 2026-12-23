@@ -392,7 +392,13 @@
                     return false;
                 });
             }
+            // An icon still loading does not replace what a person has drawn or typed since.
+            const edited = () => {
+                t._edited = true;
+                t._editing = null;
+            };
             function buildIconDef() {
+                edited();
                 const builder = [];
                 let index = 0;
                 pathCoords.forEach(coord => {
@@ -600,6 +606,7 @@
                 return values;
             }
             t._inputFull.addEventListener('input', _ => {
+                edited();
                 const values = checkForValidInput();
                 const path = values[t._modPath];
                 if (t._inputPath.value !== path) {
@@ -608,6 +615,7 @@
                 setPreview();
             });
             t._inputPath.addEventListener('input', _ => {
+                edited();
                 // Drawn once it is a whole path, a start point and 11 curves, not at each step of typing one.
                 const typed = t._inputPath.value.replace(/\s+/g, ' ').trim();
                 const [path, typedShade] = typed.split('|').reverse();
@@ -661,7 +669,7 @@
                     });
                     if (isFirst) {
                         isFirst = false;
-                        t.editIcon(el);
+                        if (!t._edited) t.editIcon(el);
                     }
                 });
             } catch (ex) {

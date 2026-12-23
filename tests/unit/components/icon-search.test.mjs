@@ -194,3 +194,21 @@ test('an icon set before the search is on the page shows once it is', async ({ p
     await page.evaluate(() => document.getElementById('test-root').replaceChildren(window.__early));
     await expect.poll(() => page.evaluate(() => window.__early._iconPreview?.hasAttribute('fill'))).toBe(true);
 });
+test('an icon chosen while the list is still loading stays once it has, until a search', async ({ page }) => {
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    await page.route('**/icons/all.json', async route => {
+        await held;
+        await route.fallback();
+    });
+    const root = await mount(page, '<webui-icon-search></webui-icon-search>');
+    const el = root.locator('webui-icon-search');
+    await expect.poll(() => el.evaluate(c => !!c._iconPreview)).toBe(true);
+    await el.evaluate(c => c.setIconFromCode('star|fill'));
+    release();
+    // Drawn, with nothing left to draw, as in search() above.
+    await expect.poll(() => el.evaluate(c => !!c._pag && c._containers.length > 0 && c._cf === c.currentFilter)).toBe(true);
+    await expect.poll(() => el.evaluate(c => c.pipedValue)).toBe('star|fill');
+    await el.locator('webui-input-text input').first().fill('bell');
+    await expect.poll(() => el.evaluate(c => c._iconPreview.getAttribute('icon'))).toContain('bell');
+});

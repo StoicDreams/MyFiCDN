@@ -64,3 +64,25 @@ test('a whole path typed as the line definition is drawn', async ({ page }) => {
     await el.locator('webui-input-message[label="Line Definition"] textarea').fill(bellPath);
     await expect.poll(() => el.evaluate(c => c._inputFull.value.split('\n')[1].split('|').pop())).toBe(bellPath.split('|').pop().trim());
 });
+test('a definition typed while the icons are still loading is kept once they have', async ({ page }) => {
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    await page.route('**/icons/all.json', async route => {
+        await held;
+        await route.fulfill({ contentType: 'application/json', body: JSON.stringify(fewIcons) });
+    });
+    const root = await mount(page, '<webui-icon-creator></webui-icon-creator>');
+    const el = root.locator('webui-icon-creator');
+    await el.locator('webui-input-message[label="Line Definition"] textarea').fill(bellPath);
+    const line = () => el.evaluate(c => c._inputFull.value.split('\n')[1].split('|').pop());
+    await expect.poll(line).toBe(bellPath.split('|').pop().trim());
+    release();
+    // The first icon would be edited once it has its definition, so a wait for the same thing, begun later, ends after.
+    await expect.poll(() => el.evaluate(c => c._bottomGrid.querySelectorAll('webui-icon').length)).toBe(fewIcons.length);
+    await el.evaluate(async c => {
+        const first = c._bottomGrid.querySelector('webui-icon');
+        await webui.wait(() => !!first._definition);
+        await webui.wait(() => !!first._definition);
+    });
+    expect(await line()).toBe(bellPath.split('|').pop().trim());
+});
