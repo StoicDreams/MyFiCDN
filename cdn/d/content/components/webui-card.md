@@ -47,6 +47,23 @@
     </webui-page-segment>
 </webui-side-by-side>
 
+<webui-page-segment elevation="10">
+    Set `image` to the address of a picture to show it behind the card. The header and content sit on the card's own color so they stay readable, and the picture shows between them. Set the `--card-image-height` CSS variable to show more or less of it (`9em` by default). The picture is only for show, so say anything it tells in the card's words.
+</webui-page-segment>
+
+<webui-side-by-side>
+    ```html:Code Snippet
+        <webui-card name="Picture Card" avatar="star|fill" image="https://cdn.myfi.ws/img/case/CASE_Digital_Cover.webp" theme="info">
+            The words stay readable over the picture.
+        </webui-card>
+    ```
+    <webui-page-segment elevation="10">
+        <webui-card name="Picture Card" avatar="star|fill" image="https://cdn.myfi.ws/img/case/CASE_Digital_Cover.webp" theme="info">
+            The words stay readable over the picture.
+        </webui-card>
+    </webui-page-segment>
+</webui-side-by-side>
+
 ### Source Code
 
 <webui-code src="https://cdn.myfi.ws/webui/card.js" language="javascript" label="card.js"></webui-code>

@@ -34,6 +34,7 @@ webui.define("webui-cards", {
                 if (cd.name) { card.setAttribute('name', cd.name); }
                 if (cd.width) { card.setAttribute('width', cd.width); }
                 if (cd.avatar) { card.setAttribute('avatar', cd.avatar); }
+                if (cd.image) { card.setAttribute('image', cd.image); }
                 if (cd.link) { card.setAttribute('link', cd.link); }
                 if (cd.elevation) { card.setAttribute('elevation', cd.elevation); }
                 if (cd.class) { cd.class.split(' ').forEach(c => card.classList.add(c)); }

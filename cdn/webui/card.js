@@ -9,10 +9,18 @@
 webui.define("webui-card", {
     constructor() {
         const t = this;
+        t._image = t.template.querySelector('img');
+        t._image.addEventListener('error', () => { t._image.hidden = true; });
     },
-    attr: ['name', 'theme', 'width', 'avatar', 'link', 'elevation'],
+    attr: ['name', 'theme', 'width', 'avatar', 'link', 'elevation', 'image'],
     attrChanged(property, value) {
         const t = this;
+        if (property === 'image') {
+            t._image.hidden = !value;
+            if (value) t._image.setAttribute('src', value);
+            else t._image.removeAttribute('src');
+            return;
+        }
         // Attributes change in bursts while an element upgrades, so only build once per burst.
         if (t._headerQueued) return;
         t._headerQueued = true;
@@ -71,6 +79,7 @@ webui.define("webui-card", {
         t.classList.add('elevation-10');
     },
     shadowTemplate: `
+<img alt="" loading="lazy" hidden>
 <slot name="header"></slot>
 <slot></slot>
 <style type="text/css">
@@ -86,6 +95,17 @@ flex-direction:column;
 grid-gap:var(--padding);
 padding:calc(1.5 * var(--padding));
 }
+:host([image]) { position:relative; }
+img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+img[hidden] { display:none; }
+/* The words sit on the card's own color, with the picture showing between them. */
+img:not([hidden]) ~ slot {
+display:flex;
+flex-direction:column;
+position:relative;
+background-color:color-mix(in srgb, var(--color-surface, #333) 93%, transparent);
+}
+img:not([hidden]) ~ slot:not([name]) { align-self:end; margin-top:var(--card-image-height, 9em); }
 </style>
 `
 });

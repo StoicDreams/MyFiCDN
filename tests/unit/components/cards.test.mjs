@@ -3,8 +3,9 @@ import { test, expect, mount } from '../support/webui.mjs';
 test('setCards builds cards from json or arrays', async ({ page }) => {
     const root = await mount(page, '<webui-cards theme="info"></webui-cards>');
     const cards = root.locator('webui-cards');
-    await cards.evaluate(el => el.setCards('[{"name":"One","body":"**b**","class":"x y"},{"name":"Two","theme":"danger","link":"/l","width":100,"avatar":"AB","elevation":3}]'));
+    await cards.evaluate(el => el.setCards('[{"name":"One","body":"**b**","class":"x y"},{"name":"Two","theme":"danger","link":"/l","width":100,"avatar":"AB","elevation":3,"image":"/p.webp"}]'));
     await expect(cards.locator('webui-card')).toHaveCount(2);
+    await expect(cards.locator('webui-card').last()).toHaveAttribute('image', '/p.webp');
     await expect(cards.locator('webui-card').first()).toHaveAttribute('theme', 'info');
     await expect(cards.locator('webui-card').first()).toHaveClass(/x y/);
     await expect(cards.locator('webui-card strong')).toHaveText('b');

@@ -5,7 +5,7 @@
 ### Attributes
 
 - **`card-width`:** the widest a card grows, in pixels. Each card is given it as its `width`.
-- **`src`:** the address of a JSON array of cards to show, each with any of `name`, `avatar`, `link`, `theme`, `width`, `elevation`, `class`, and `body` (the card's content, as markup).
+- **`src`:** the address of a JSON array of cards to show, each with any of `name`, `avatar`, `image`, `link`, `theme`, `width`, `elevation`, `class`, and `body` (the card's content, as markup).
 - **`theme`:** given to the cards loaded from `src` that set none of their own. Like `elevation`, it also styles the grid itself, as it does any element.
 
 <webui-side-by-side>

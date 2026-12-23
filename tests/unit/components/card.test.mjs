@@ -53,3 +53,20 @@ test('removing width takes the limits away', async ({ page }) => {
     await el.evaluate(c => c.removeAttribute('width'));
     await expect.poll(() => el.evaluate(c => [c.style.maxWidth, c.style.minWidth])).toEqual(['', '']);
 });
+test('image shows a picture behind the card, and one that is missing is left out', async ({ page }) => {
+    const root = await mount(page, '<webui-card name="Game" image="/a.webp"><p>Body</p></webui-card>');
+    const card = root.locator('webui-card');
+    const image = card.locator('img');
+    await expect(image).toHaveAttribute('src', '/a.webp');
+    await expect(image).not.toHaveAttribute('hidden');
+    await card.evaluate(el => el.setAttribute('image', '/b.webp'));
+    await expect(image).toHaveAttribute('src', '/b.webp');
+    await image.evaluate(img => img.dispatchEvent(new Event('error')));
+    await expect(image).toHaveAttribute('hidden', '');
+    await expect(card).toContainText('Body');
+    await card.evaluate(el => el.setAttribute('image', '/c.webp'));
+    await expect(image).not.toHaveAttribute('hidden');
+    await card.evaluate(el => el.removeAttribute('image'));
+    await expect(image).toHaveAttribute('hidden', '');
+    await expect(image).not.toHaveAttribute('src');
+});
