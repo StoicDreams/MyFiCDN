@@ -1,4 +1,4 @@
 {
-  "shows the image with its alt text": {"hash":"0e65e5452d368142138ef5597d415f2482719310041aa54132932178f60d0495","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/loader.min.js","cdn/webui/media.min.js"]},
-  "without a src the image is hidden and has an empty alt": {"hash":"0e65e5452d368142138ef5597d415f2482719310041aa54132932178f60d0495","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/loader.min.js","cdn/webui/media.min.js"]}
+  "shows the image with its alt text": {"hash":"caf3fe6bb81c38cfd7b420bdeea061bb57e9a030c023281d3e4fce7bf66ee1df","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/loader.min.js","cdn/webui/media.min.js"]},
+  "without a src the image is hidden and has an empty alt": {"hash":"caf3fe6bb81c38cfd7b420bdeea061bb57e9a030c023281d3e4fce7bf66ee1df","files":["cdn/appConfig.json","cdn/css/webui.min.css","cdn/roles.json","cdn/webui/alert.min.js","cdn/webui/app-config.min.js","cdn/webui/content.min.js","cdn/webui/loader.min.js","cdn/webui/media.min.js"]}
 }

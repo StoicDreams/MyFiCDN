@@ -213,7 +213,7 @@
         copyText() {
             const t = this;
             const allText = t._lines.map(l => l.line || '').join('\n');
-            navigator.clipboard.writeText(allText);
+            webui.copyToClipboard(allText);
         },
         /** Arrow keys scroll a line, Page Up and Page Down a screen, and Home and End to either end. */
         onKey(ev) {

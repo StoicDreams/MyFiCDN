@@ -187,6 +187,21 @@ test('webui.copyToClipboard writes the value and alerts', async ({ page }) => {
         return [copied, alerts];
     })).toEqual(['abc', ['success']]);
 });
+test('webui.copyToClipboard copies on a page without https, where there is no clipboard', async ({ page }) => {
+    expect(await page.evaluate(async () => {
+        Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+        const copied = [];
+        document.execCommand = command => {
+            const area = document.activeElement;
+            copied.push(command, area.value.slice(area.selectionStart, area.selectionEnd));
+            return true;
+        };
+        const alerts = [];
+        webui.alert = (m, v) => alerts.push(v);
+        await webui.copyToClipboard('two\nlines');
+        return [copied, alerts, document.querySelectorAll('textarea').length];
+    })).toEqual([['copy', 'two\nlines'], ['success'], 0]);
+});
 test('webui.setApp registers the main app element', async ({ page }) => {
     expect(await page.evaluate(() => {
         const el = document.createElement('div');

@@ -599,7 +599,24 @@ const webui = (() => {
          * @returns {undefined}
          */
         async copyToClipboard(value) {
-            await navigator.clipboard.writeText(value);
+            if (navigator.clipboard) {
+                await navigator.clipboard.writeText(value);
+            } else {
+                // Browsers leave the clipboard out of pages opened without https, so copy a selection there.
+                const focused = document.activeElement;
+                const area = document.createElement("textarea");
+                area.value = value;
+                area.readOnly = true;
+                area.style.cssText = "position:fixed;inset:0 auto auto 0;opacity:0;";
+                // An open dialog keeps focus to itself, so the text has to be inside it.
+                ([...document.querySelectorAll("dialog[open]")].pop() || document.body).append(area);
+                area.focus({ preventScroll: true });
+                area.select();
+                const copied = document.execCommand("copy");
+                area.remove();
+                focused?.focus?.({ preventScroll: true });
+                if (!copied) throw new Error("This browser did not allow copying.");
+            }
             webui.alert("Copied code to clipboard", "success");
         }
         /**
