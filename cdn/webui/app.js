@@ -239,7 +239,8 @@ max-width: var(--window-width);
 cover everything, the top and bottom slots too, which is why those sit below them. */
 ::slotted([slot="left"]),
 ::slotted([slot="right"]) {
-max-width: calc(0.66 * var(--window-width));
+/* (Wider for a visitor who made the text larger, so names are not cut off) */
+max-width: max(calc(0.66 * var(--window-width)), min(15em, 88vw));
 grid-row: 1/6;
 display: flex!important;
 flex-direction: column;

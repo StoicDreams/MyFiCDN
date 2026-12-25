@@ -544,7 +544,7 @@ border-color: var(--color-active, currentColor);
 button[aria-pressed="true"]::after {
 content: "\\2713";
 margin-left: auto;
-color: var(--color-active, currentColor);
+color: currentColor;
 font-weight: bold;
 }
 button:focus-visible {

@@ -236,6 +236,7 @@
    be unavailable never shows at all, rather than showing and then vanishing. */
 :host {
 display:block;
+min-width:0;
 animation:webui-newsletter-in 300ms ease-out;
 }
 :host(:not([state])),
@@ -274,8 +275,11 @@ flex-wrap:wrap;
 gap:0.5em;
 }
 input {
-flex:1 1 14em;
+flex:1 1 min(14em, 100%);
+box-sizing:border-box;
+width:100%;
 min-width:0;
+max-width:100%;
 font:inherit;
 padding:0.5em 0.75em;
 color:inherit;

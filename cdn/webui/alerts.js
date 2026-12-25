@@ -34,8 +34,7 @@
     const panels = new Set();
     /** How long a popup shows before it moves into a panel in view, so it is seen arriving where alerts appear. */
     const ARRIVE_DELAY = 700;
-    const reducedMotion = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-        || document.documentElement.hasAttribute('data-reduce-motion');
+    const reducedMotion = () => webui.reducedMotion;
     /** Runs an animation, or nothing when motion is reduced, resolving once it ends. */
     function animate(el, frames, options) {
         if (reducedMotion() || typeof el.animate !== 'function') return Promise.resolve();

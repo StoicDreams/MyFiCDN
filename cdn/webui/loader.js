@@ -118,6 +118,16 @@ const webui = (() => {
         setTimeout(() => checkForRoleRefresh(), minTimeout);
     }
     const appDataOnce = [];
+    /** Styles that all but stop movement, for visitors who asked for less. They still end, for code waiting on them. */
+    const calmStyles = "*, *::before, *::after, :host { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }";
+    /** Shared by every component's shadow DOM. See setReduceMotion. */
+    const calmSheet = (() => {
+        try {
+            return new CSSStyleSheet();
+        } catch {
+            return null;
+        }
+    })();
     const appDataLimit = [
         "app-name",
         "app-company-singular",
@@ -390,6 +400,9 @@ const webui = (() => {
                     }
                 });
             }
+            // And so do the visitor's text size and motion choices from webui-site-settings.
+            this.setTextSize(watchedSessionData["session-text-size"], false);
+            this.setReduceMotion(watchedSessionData["session-reduce-motion"], false);
         }
         /**
          * Alert system for displaying alerts to user
@@ -764,7 +777,7 @@ const webui = (() => {
                     if (shadowTemplate) {
                         const shadow = t.attachShadow({ mode: "open" });
                         if (sharedSheet) {
-                            shadow.adoptedStyleSheets = [sharedSheet];
+                            shadow.adoptedStyleSheets = calmSheet ? [sharedSheet, calmSheet] : [sharedSheet];
                         }
                         // Something is copying attributes from the parent webui-dropdown to the input/select elements on the first click in Edge browser.
                         function removeBugAttributes(el) {
@@ -1486,6 +1499,44 @@ const webui = (() => {
             const t = this;
             const role = t.getDefined(t.getData("session-user-role"), 0);
             return (role & 1) !== 0;
+        }
+        /**
+         * Is true if the visitor wants less movement, chosen for this site in webui-site-settings or for their whole device.
+         *
+         * @returns {boolean}
+         */
+        get reducedMotion() {
+            return document.documentElement.hasAttribute("data-reduce-motion")
+                || !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        }
+        /**
+         * Turn animations and transitions down across the site, or back to the device's own setting, and remember it.
+         *
+         * @param {boolean} reduce - True to reduce movement on this site.
+         * @param {boolean} save - False to apply it without remembering it.
+         */
+        setReduceMotion(reduce, save = true) {
+            reduce = reduce === true;
+            document.documentElement.toggleAttribute("data-reduce-motion", reduce);
+            // Page styles don't reach inside components, so each one shares a sheet that is empty until this is on.
+            calmSheet?.replaceSync(reduce ? calmStyles : "");
+            if (save) this.setData("session-reduce-motion", reduce);
+        }
+        /**
+         * Set the size of the site's text, as a percentage of its usual size, and remember it.
+         *
+         * @param {number} percent - From 100 (the usual size) to 200.
+         * @param {boolean} save - False to apply it without remembering it.
+         */
+        setTextSize(percent, save = true) {
+            percent = Math.min(200, Math.max(100, Number(percent) || 100));
+            const root = document.documentElement;
+            if (percent === 100) {
+                root.style.removeProperty("--typography-size");
+            } else {
+                root.style.setProperty("--typography-size", `${percent * 0.16}px`);
+            }
+            if (save) this.setData("session-text-size", percent);
         }
         /**
          * Limit the number of characters in a string to the given limit.
@@ -3463,7 +3514,7 @@ const webui = (() => {
             .filter((el) => el && el.scrollTop > 0)
             .map((el) => [el, el.scrollTop]);
         if (!scrollers.length) return;
-        if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+        if (webui.reducedMotion) {
             scrollers.forEach(([el]) => { el.scrollTop = 0; });
             return;
         }

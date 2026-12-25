@@ -134,3 +134,20 @@ test('a sign-out that fails says so', async ({ page }) => {
     await signout.evaluate(b => b.click());
     await expect.poll(() => page.evaluate(() => window.__alerts)).toEqual([['You could not be signed out. Please try again later.', 'danger']]);
 });
+test('always-open shows the panel signed out, with settings and Sign In last', async ({ page }) => {
+    const root = await mount(page, '<webui-dialogs></webui-dialogs><webui-drawer class="shared"></webui-drawer><webui-myfi-info always-open header="Player Panel" sign-in-label="Sign In"><template slot="panel-content"><p>Panel</p></template><template slot="settings-content"><b>Themes</b></template></webui-myfi-info>');
+    const el = root.locator('webui-myfi-info');
+    await expect(el).toHaveAttribute('title', 'Toggle Player Panel');
+    await el.evaluate(c => c.click());
+    const drawer = root.locator('webui-drawer.shared');
+    await expect(drawer.locator('p')).toHaveText('Panel');
+    await expect(drawer.locator('header')).toHaveText('Player Panel');
+    await expect(drawer.locator('webui-button[name="signout"]')).toHaveCount(0);
+    await expect(drawer.locator('webui-link')).toHaveCount(0);
+    const signin = drawer.locator('webui-button[name="signin"]');
+    await expect.poll(() => signin.evaluate(b => !b.nextElementSibling)).toBe(true);
+    await drawer.locator('webui-button[name="site-settings"]').evaluate(b => b.click());
+    await expect(root.locator('webui-dialogs webui-site-settings b')).toHaveText('Themes');
+    await signin.evaluate(b => b.click());
+    await expect.poll(() => page.evaluate(() => webui.isSignedIn)).toBe(true);
+});

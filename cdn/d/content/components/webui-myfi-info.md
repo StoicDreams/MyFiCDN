@@ -31,9 +31,26 @@ Set `sign-in-label` to show a labeled button while the visitor is signed out, su
 <webui-myfi-info sign-in-label="Sign in"></webui-myfi-info>
 ```
 
+### A panel for everyone
+
+Set `always-open` to open the panel for signed-out visitors too, with a Sign In button at the bottom. Site Settings is there for everyone. `header` names the panel, and a `settings-content` template adds the site's own settings, such as its themes, to Site Settings.
+
+```html:Code Snippet
+<webui-myfi-info always-open header="My Panel">
+    <template slot="panel-content"><p>For every visitor.</p></template>
+    <template slot="settings-content">
+        <h3>Theme</h3>
+        <webui-theme-selector panel>
+            <option value="" data-colors="#333333 #dc1c1c">Default</option>
+            <option value="light" data-colors="#ffffff #8a1111">Light</option>
+        </webui-theme-selector>
+    </template>
+</webui-myfi-info>
+```
+
 ### Leaving out panel items
 
-Set `exclude` to a `|` separated list of the items to leave out of the panel: `site-settings`, `signout`, `account` (the account page link), and `grow` (the space that pushes the buttons to the bottom).
+Set `exclude` to a `|` separated list of the items to leave out of the panel: `site-settings`, `signout`, `signin`, `account` (the account page link), and `grow` (the space that pushes the buttons to the bottom).
 
 ```html:Code Snippet
 <webui-myfi-info exclude="site-settings|account"></webui-myfi-info>

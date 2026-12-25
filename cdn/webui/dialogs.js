@@ -380,6 +380,26 @@ flex-direction:column;
 overflow:auto;
 max-height:calc(var(--window-height) * 0.8 - 10em);
 }
+/* On a small screen, or with large text, what the dialog is for gets nearly all of it. */
+@media (max-width:480px), (max-height:500px) {
+dialog {
+max-width:94%;
+max-height:94%;
+}
+dialog>header,
+dialog>footer {
+flex:none;
+padding-block:0.4em;
+}
+dialog>section {
+max-height:none;
+min-height:0;
+}
+dialog>footer button {
+font:inherit;
+min-height:44px;
+}
+}
 header>section,
 footer>span {
 flex-grow:1;
@@ -387,6 +407,7 @@ flex-grow:1;
 dialog>header{
 background-color:var(--color-header, var(--color-title));
 color:var(--color-header-offset, var(--color-title-offset));
+--theme-color-offset:currentColor;
 }
 dialog>footer {
 background-color:var(--color-footer);

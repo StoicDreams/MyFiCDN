@@ -7,7 +7,7 @@
  */
 "use strict"
 {
-    const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const reducedMotion = () => webui.reducedMotion;
     webui.define('webui-loop-video', {
         attr: ['src', 'poster', 'alt', 'width', 'height'],
         constructor() {

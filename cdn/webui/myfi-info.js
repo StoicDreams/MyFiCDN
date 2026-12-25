@@ -13,19 +13,19 @@
     const accountUrl = 'https://www.stoicdreams.com/account';
     const panelBottomButtons = [
         {
-            name: 'site-settings', theme: 'info', display: 'Site Settings', click: _ => {
+            name: 'site-settings', theme: 'info', display: 'Site Settings', click: el => {
                 webui.closeSharedDrawer();
                 webui.dialog({
                     title: 'Site Settings',
                     minWidth: '80%',
-                    content: '<webui-site-settings></webui-site-settings>',
+                    content: `<webui-site-settings>${el.slotted('settings-content')}</webui-site-settings>`,
                     cancel: null,
                     confirm: 'Close'
                 });
             }
         },
         {
-            name: 'signout', theme: 'danger', display: 'Sign-Out', click: async _ => {
+            name: 'signout', signedIn: true, theme: 'danger', display: 'Sign-Out', click: async _ => {
                 webui.closeSharedDrawer();
                 if (webui.isLocalhost) {
                     webui.setData('session-user-role', 0);
@@ -55,48 +55,55 @@
             }
         });
     }
+    // Last, for signed out visitors, in a panel that opens for everyone.
+    panelBottomButtons.push({ name: 'signin', signedIn: false, theme: 'primary', display: 'Sign In', click: el => el.signIn() });
     webui.define('webui-myfi-info', {
         constructor() {
             const t = this;
             t._icon = t.template.querySelector('webui-icon');
             t._label = t.template.querySelector('.label');
-            t._slotContent = t.template.querySelector('slot[name="panel-content"]');
             t.addEventListener('click', async ev => {
                 ev.stopPropagation();
                 ev.preventDefault();
-                if (webui.isSignedIn) {
-                    const template = t._slotContent.assignedElements()[0];
-                    let content = template ? template.innerHTML : '';
-                    const excludes = (t.exclude || '').split('|').map(e => e.trim());
-                    if (excludes.indexOf('grow') === -1) {
-                        content = `${content}${flowGrow}`;
-                    }
-                    const title = t.getAttribute('header') || 'Account Panel';
-                    content = await webui.openSharedDrawer(
-                        title,
-                        content
-                    );
-                    if (!content) return;
-                    panelBottomButtons.map(cfg => {
-                        if (excludes.indexOf(cfg.name) === -1) {
-                            var btn = webui.create('webui-button', { theme: cfg.theme, name: cfg.name, html: cfg.display });
-                            btn.addEventListener('click', cfg.click);
-                            content.appendChild(btn);
-                        }
-                    });
-                    if (excludes.indexOf('account') === -1) {
-                        // Last in the panel: the account page on the sign-in hub, for subscriptions and sign-in permissions on every site.
-                        content.appendChild(webui.create('webui-link', { href: accountUrl, icon: 'user-gear', text: 'Manage your Stoic Dreams Account' }));
-                    }
+                if (webui.isSignedIn || t.hasAttribute('always-open')) {
+                    await t.openPanel();
                 } else {
-                    if (webui.isLocalhost) {
-                        webui.setData('session-user-role', 1);
-                        webui.alert('Simulated sign-in for LocalHost testing.', 'success');
-                    } else {
-                        location.href = t.signinUrl();
-                    }
+                    t.signIn();
                 }
             });
+        },
+        /** What the site put in one of this component's templates, as HTML. */
+        slotted(name) {
+            return this.querySelector(`:scope > [slot="${name}"]`)?.innerHTML || '';
+        },
+        panelTitle() { return this.getAttribute('header') || 'Account Panel'; },
+        signIn() {
+            if (webui.isLocalhost) {
+                webui.closeSharedDrawer();
+                webui.setData('session-user-role', 1);
+                webui.alert('Simulated sign-in for LocalHost testing.', 'success');
+            } else {
+                location.href = this.signinUrl();
+            }
+        },
+        async openPanel() {
+            const t = this;
+            const signedIn = webui.isSignedIn;
+            const excludes = (t.exclude || '').split('|').map(e => e.trim());
+            const grow = excludes.includes('grow') ? '' : flowGrow;
+            const content = await webui.openSharedDrawer(t.panelTitle(), `${t.slotted('panel-content')}${grow}`);
+            if (!content) return;
+            panelBottomButtons.forEach(cfg => {
+                if (excludes.includes(cfg.name) || (cfg.signedIn ?? signedIn) !== signedIn) return;
+                // (Kept their full height when the panel is long enough to scroll)
+                const btn = webui.create('webui-button', { theme: cfg.theme, name: cfg.name, html: cfg.display, style: 'flex-shrink:0' });
+                btn.addEventListener('click', () => cfg.click(t));
+                content.appendChild(btn);
+            });
+            if (signedIn && !excludes.includes('account')) {
+                // Last in the panel: the account page on the sign-in hub, for subscriptions and sign-in permissions on every site.
+                content.appendChild(webui.create('webui-link', { href: accountUrl, icon: 'user-gear', text: 'Manage your Stoic Dreams Account' }));
+            }
         },
         /**
          * The address that signs this site in on www.stoicdreams.com, and comes back to `path` (this page by default)
@@ -106,12 +113,14 @@
             const url = `https://www.stoicdreams.com/signin?domain=${encodeURIComponent(domain)}`;
             return path && path !== '/' ? `${url}&return=${encodeURIComponent(path)}` : url;
         },
-        attr: ['exclude', 'sign-in-label'],
+        attr: ['exclude', 'sign-in-label', 'always-open', 'header'],
         attrChanged(property, value) {
             const t = this;
             if (property === 'signInLabel') {
                 // Shown beside the icon while signed out, so visitors can see how to sign in.
                 t._label.innerText = value || '';
+            } else if (property === 'alwaysOpen' || property === 'header') {
+                t.showState();
             }
         },
         connected() {
@@ -136,13 +145,22 @@
         render() {
             const t = this;
             if (t._lastRender == webui.isSignedIn) return;
-            const isSignedIn = webui.isSignedIn;
-            t._lastRender = isSignedIn;
+            t._lastRender = webui.isSignedIn;
+            t.showState();
+        },
+        showState() {
+            const t = this;
+            if (t._lastRender === undefined) return;
+            const isSignedIn = t._lastRender;
             t.toggleAttribute('signed-out', !isSignedIn);
             if (isSignedIn) {
                 t._icon.setAttribute('icon', 'circle_person|fill|bordered|shade:tri|backing|rotate:0');
                 t._icon.setAttribute('theme', 'success');
-                t.setAttribute('title', 'Toggle Account Panel');
+                t.setAttribute('title', `Toggle ${t.panelTitle()}`);
+            } else if (t.hasAttribute('always-open')) {
+                t._icon.setAttribute('icon', 'circle_person|fill|bordered|shade:tri|backing|rotate:0');
+                t._icon.setAttribute('theme', 'info');
+                t.setAttribute('title', `Toggle ${t.panelTitle()}`);
             } else {
                 // A circle with a light backing, so the arrow stands out on the button's color.
                 t._icon.setAttribute('icon', 'circle_arrow-side-into-square|rotate:180|backing');
@@ -160,6 +178,7 @@
 <webui-icon icon="circle_arrow-side-into-square|rotate:180|backing"></webui-icon>
 <span class="label"></span>
 <slot name="panel-content"></slot>
+<slot name="settings-content"></slot>
 <style type="text/css">
 :host {
 display:inline-flex;
@@ -171,14 +190,14 @@ justify-content:center;
 .label {
 display:none;
 }
-:host([signed-out][sign-in-label]) {
+:host([signed-out][sign-in-label]:not([always-open])) {
 gap:0.4em;
 padding:0.25em 0.75em;
 border-radius:var(--corners);
 background-color:var(--color-primary);
 color:var(--color-primary-offset);
 }
-:host([signed-out][sign-in-label]) .label {
+:host([signed-out][sign-in-label]:not([always-open])) .label {
 display:inline;
 }
 :host(:focus-visible) {
