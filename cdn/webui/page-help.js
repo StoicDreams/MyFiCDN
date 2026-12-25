@@ -75,6 +75,19 @@
             wrapped: beside.length < before.length,
         };
     }
+    /**
+     * Where a drawer lies over the page, or null when it doesn't: it's closed, or docked, with the page beside it. One still
+     * sliding in counts as there already.
+     */
+    function findCover(drawer) {
+        if (!drawer.classList.contains('open') || drawer.hasAttribute('docked')) return null;
+        const { offsetWidth: width, offsetHeight: height } = drawer;
+        if (!width || !height) return null;
+        const slot = drawer.getAttribute('slot');
+        const left = slot === 'right' ? window.innerWidth - width : 0;
+        const top = slot === 'bottom' ? window.innerHeight - height : 0;
+        return { left, top, right: left + width, bottom: top + height };
+    }
     function isShown(el) {
         const rect = el.getBoundingClientRect();
         return rect.width > 1 && rect.height > 1;
@@ -187,6 +200,8 @@
             t._onDrawerMoved = ev => {
                 if (ev.target?.localName === 'webui-drawer') t.placeDefault();
             };
+            t._drawerObserver = new MutationObserver(() => t.checkDrawers());
+            t._drawerSizes = new ResizeObserver(() => requestAnimationFrame(() => t.checkDrawers()));
             trackDrag(t._bubble, {
                 getRect: () => t._float.getBoundingClientRect(),
                 onMove: (left, top, drag) => {
@@ -297,7 +312,9 @@
             document.removeEventListener('transitionend', t._onDrawerMoved);
             (t._footerTimers || []).forEach(clearTimeout);
             t._footerObserver.disconnect();
-            t._watched = null;
+            t._drawerObserver.disconnect();
+            t._drawerSizes.disconnect();
+            t._watched = t._drawers = null;
             hideFromTop(t._panel);
             t.classList.remove('open');
         },
@@ -330,6 +347,31 @@
             const t = this;
             if (t.onTitleBar()) t.placeOnTitleBar();
             else t.placeAboveFooter();
+            t.watchDrawers();
+            t.checkDrawers();
+        },
+        /** Watches the page's drawers open, close, dock, and change size. */
+        watchDrawers() {
+            const t = this;
+            const drawers = [...document.querySelectorAll('webui-drawer')];
+            if (!t.isConnected || (t._drawers?.length === drawers.length && t._drawers.every((el, i) => el === drawers[i]))) return;
+            t._drawerObserver.disconnect();
+            t._drawerSizes.disconnect();
+            t._drawers = drawers;
+            for (const drawer of drawers) {
+                t._drawerObserver.observe(drawer, { attributes: true, attributeFilter: ['class', 'docked', 'slot'] });
+                t._drawerSizes.observe(drawer);
+            }
+        },
+        /** Hides the bubble while an open drawer that isn't docked lies over its place, since it would float on top of it. */
+        checkDrawers() {
+            const t = this;
+            const bubble = t._float.getBoundingClientRect();
+            const covered = (t._drawers || []).some(drawer => {
+                const cover = drawer.contains(t) ? null : findCover(drawer);
+                return cover && bubble.left < cover.right && bubble.right > cover.left && bubble.top < cover.bottom && bubble.bottom > cover.top;
+            });
+            t._float.classList.toggle('covered', covered);
         },
         /** Watches what the bubble is placed by, so it follows when that changes size. */
         watchPlacement(elements) {
@@ -707,6 +749,9 @@ bottom: var(--page-help-title-bottom, auto);
 }
 .float:not(.has-content) {
 display: none;
+}
+.float.covered {
+visibility: hidden;
 }
 button {
 font: inherit;

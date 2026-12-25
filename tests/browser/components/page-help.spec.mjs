@@ -93,6 +93,26 @@ test('a docked drawer\'s buttons stay usable beside the bubble', async ({ page }
     await help.locator('button.bubble').click();
     await expect.poll(() => isOpen(help)).toBe(true);
 });
+test('an open drawer over the page hides the bubble under it, and one that is docked, closed, or elsewhere leaves it', async ({ page }) => {
+    const drawer = (slot, side) => `<webui-drawer slot="${slot}" style="position:fixed;${side}:0;top:0;height:100%;width:300px">Panel</webui-drawer>`;
+    const help = await ready(page, `${drawer('right', 'right')}${drawer('left', 'left')}${HELP}`);
+    const bubble = help.locator('.bubble');
+    const change = (slot, change) => page.locator(`webui-drawer[slot="${slot}"]`).evaluate((el, change) => {
+        if ('open' in change) el.classList.toggle('open', change.open);
+        if ('docked' in change) el.toggleAttribute('docked', change.docked);
+    }, change);
+    await change('left', { open: true });
+    await expect(bubble).toBeVisible();
+    await change('right', { open: true });
+    await expect(bubble).toBeHidden();
+    await change('right', { docked: true });
+    await expect(bubble).toBeVisible();
+    await change('right', { docked: false });
+    await expect(bubble).toBeHidden();
+    await change('right', { open: false });
+    await expect(bubble).toBeVisible();
+});
+
 test('label, heading, and icon can be set', async ({ page }) => {
     const help = await ready(page, '<webui-page-help label="Guide" icon="messages-question"><p>x</p></webui-page-help>');
     await expect(help.locator('button.bubble')).toHaveText('Guide');
