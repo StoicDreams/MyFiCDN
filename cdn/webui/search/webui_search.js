@@ -70,11 +70,11 @@ export function modelName() {
 function __wbg_get_imports() {
     const import0 = {
         __proto__: null,
-        __wbg_Error_562e9416b3d784fb: function(arg0, arg1) {
+        __wbg_Error_02b8ce375795f720: function(arg0, arg1) {
             const ret = Error(getStringFromWasm0(arg0, arg1));
             return ret;
         },
-        __wbg___wbindgen_throw_a69a1cfc42edeaa0: function(arg0, arg1) {
+        __wbg___wbindgen_throw_5fdf39e2e70b75b3: function(arg0, arg1) {
             throw new Error(getStringFromWasm0(arg0, arg1));
         },
         __wbindgen_init_externref_table: function() {
