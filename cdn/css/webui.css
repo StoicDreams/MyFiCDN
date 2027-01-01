@@ -675,6 +675,12 @@ p>a {
     display: inline;
 }
 
+/* A text link in a list, cell, or bold text wraps with the words around it, as it does in a paragraph. A link holding an
+   icon or a component keeps its row. As weak as the rule for every link, so any other rule wins. */
+:where(li, td, th, dt, dd, blockquote, figcaption, strong, em, b, i, small)>a:where(:not(.btn, [class*="theme-"]):not(:has(> :not(code, strong, em, b, i, small, span, br)))) {
+    display: inline;
+}
+
 a:link,
 a:visited,
 a:focus,

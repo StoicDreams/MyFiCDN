@@ -66,6 +66,13 @@ test.describe('webui.parseMarkdown blocks', () => {
     test('***text*** is bold and italic, not a line', async ({ page }) => {
         expect(await md(page, '***both*** words')).toBe('<p><strong><em>both</em></strong> words</p>');
     });
+    test('underscores make bold only around words, so fill-in blanks and names stay as written', async ({ page }) => {
+        expect(await md(page, '__bold__ and ___both___, (__x__)')).toBe('<p><strong>bold</strong> and <strong><em>both</em></strong>, (<strong>x</strong>)</p>');
+        expect(await md(page, '__[b](x) c__')).toBe('<p><strong><a href="x">b</a> c</strong></p>');
+        for (const text of ['About $___ a year, or $___ an hour', 'Name: ____ Date: ____', 'my__var__name and a__b__c', '__ a __']) {
+            expect(await md(page, text)).toBe(`<p>${text}</p>`);
+        }
+    });
     test('lines of three or more -, *, or _ draw a line, with an optional theme', async ({ page }) => {
         expect(await md(page, '***\n- - -\n___\n---success')).toBe('<webui-line></webui-line>\n<webui-line></webui-line>\n<webui-line></webui-line>\n<webui-line theme="success"></webui-line>');
     });

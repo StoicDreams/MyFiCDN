@@ -28,9 +28,11 @@ const RX_LINK_SHORTCUT = /\[([^\[\]]+)\](?![\[(:])/g;
 const RX_FOOTNOTE_REF = /\[\^([^\]\s]+)\]/g;
 const RX_STRONG_EM = /\*\*\*(?!\s)(.+?)(?<!\s)\*\*\*/g;
 const RX_STRONG_AST = /\*\*(.+?)\*\*/g;
-const RX_STRONG_US = /__(.+?)__/g;
+const RX_STRONG_EM_US = /(?<!\w)___(?![\s_])(.+?)(?<![\s_])___(?!\w)/g;
+// Only around words, so fill-in blanks ("$___ a year") and names such as my__var__name stay as written.
+const RX_STRONG_US = /(?<!\w)__(?![\s_])(.+?)(?<!\s)__(?!\w)/g;
 const RX_EM_AST = /\*(?!\s)(.+?)(?!\s)\*/g;
-const RX_EM_US = /(?<!\S)_(?!\s)(.+?)(?<!\s)_(?!\.\,\S)/g;
+const RX_EM_US = /(?<!\S)_(?![\s_])(.+?)(?<![\s_])_(?!\.\,\S)/g;
 const RX_STRIKE_DOUBLE = /~~(.+?)~~/g;
 const RX_STRIKE_SINGLE = /(?<!~)~([^\s~]+)~(?!~)/g;
 const RX_SUP = /\^([^\s^]+)\^/g;
@@ -689,6 +691,7 @@ export class MarkdownParser {
         text = t.autolink(text, held, hold);
         text = text
             .replace(RX_STRONG_EM, '<strong><em>$1</em></strong>')
+            .replace(RX_STRONG_EM_US, '<strong><em>$1</em></strong>')
             .replace(RX_STRONG_AST, '<strong>$1</strong>')
             .replace(RX_STRONG_US, '<strong>$1</strong>')
             .replace(RX_EM_AST, '<em>$1</em>')
