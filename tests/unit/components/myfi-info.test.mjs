@@ -151,3 +151,39 @@ test('always-open shows the panel signed out, with settings and Sign In last', a
     await signin.evaluate(b => b.click());
     await expect.poll(() => page.evaluate(() => webui.isSignedIn)).toBe(true);
 });
+/** Loads the page again as a person's browser would, where the loader doesn't see that a test is driving it. */
+const reloadAsPerson = async page => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'userAgent', { configurable: true, value: 'Mozilla/5.0' }));
+    await page.reload();
+};
+const role = page => page.evaluate(() => webui.getData('session-user-role'));
+test('on localhost, a simulated sign-in lasts through a page refresh, with roles added to it, until signed out', async ({ page }) => {
+    let asked = 0;
+    await reloadAsPerson(page);
+    await page.route('https://api.myfi.ws/user/roles', route => {
+        asked++;
+        return route.fulfill({
+            status: 200,
+            body: '0',
+            headers: { 'access-control-allow-origin': 'http://localhost:3199', 'access-control-allow-credentials': 'true' },
+        });
+    });
+    const { el } = await info(page);
+    await el.evaluate(c => c.click());
+    await expect.poll(() => role(page)).toBe(1);
+    await page.evaluate(() => webui.setData('session-user-role', 17));
+    await page.reload();
+    await page.evaluate(() => webui.loadRoles());
+    expect(await role(page)).toBe(17);
+
+    const again = await info(page);
+    await again.el.evaluate(c => c.click());
+    const signout = again.root.locator('webui-drawer.shared webui-button[name="signout"]');
+    await expect(signout).toBeAttached();
+    await signout.evaluate(b => b.click());
+    await expect.poll(() => role(page)).toBe(0);
+    await page.reload();
+    expect(await role(page)).toBe(0);
+    // The API has no sign-in for localhost, so it is never asked.
+    expect(asked).toBe(0);
+});

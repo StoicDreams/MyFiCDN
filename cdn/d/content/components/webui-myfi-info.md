@@ -31,6 +31,10 @@ Set `sign-in-label` to show a labeled button while the visitor is signed out, su
 <webui-myfi-info sign-in-label="Sign in"></webui-myfi-info>
 ```
 
+### Signing in on localhost
+
+On localhost and IP addresses, signing in is simulated: it gives the visitor the User role (`1`) without calling the API. The simulated sign-in is kept in session data, along with any roles added to `session-user-role` after it, so it lasts through page refreshes until you sign out.
+
 ### A panel for everyone
 
 Set `always-open` to open the panel for signed-out visitors too, with a Sign In button at the bottom. Site Settings is there for everyone. `header` names the panel, and a `settings-content` template adds the site's own settings, such as its themes, to Site Settings.

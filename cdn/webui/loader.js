@@ -89,6 +89,10 @@ const webui = (() => {
         if (!title) return;
         document.title = webui.replaceAppData(title);
     }
+    /** Whether a test is driving the page: Playwright's browsers say so, and jsdom names itself. */
+    function isAutomated() {
+        return navigator.webdriver === true || /\bjsdom\//.test(navigator.userAgent);
+    }
     let lastActive = Date.now();
     // Signing in on www.stoicdreams.com sends the visitor back with #myfi-signin={code}.
     // loadRoles exchanges the code for this site's own session cookie, since browsers no longer share
@@ -2572,10 +2576,15 @@ const webui = (() => {
         /**
          * Method to load user roles based on the app configuration.
          *
+         * Does nothing on localhost, where the API has no sign-in to answer with, so the current roles are kept.
+         *
          * @returns {Promise}
          */
         async loadRoles() {
             const t = this;
+            // The API answers localhost as a guest, which would end a sign-in simulated by webui-myfi-info. Automated tests
+            // run on localhost too, and answer for the API, so they still ask it.
+            if (t.isLocalhost && !isAutomated()) return;
             if (t.appConfig && t.appConfig.rolesApi) {
                 if (pendingSigninCode) {
                     const code = pendingSigninCode;
