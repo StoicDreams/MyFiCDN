@@ -489,6 +489,25 @@ for (const place of ['title-bar', 'title-bar-center']) {
     });
 }
 
+// A title that leaves room for the first icons, so only the Sign In button moves to a second row.
+for (const place of ['title-bar', 'title-bar-center']) {
+    test(`place="${place}" covers neither the title nor the buttons when only the last button wraps`, async ({ page }) => {
+        await page.setViewportSize({ width: 375, height: 700 });
+        const help = await ready(page, `<style>header button { width: 44px; height: 44px; } header .account { width: 130px; }</style>${CENTER_BAR
+            .replace('align-items:center;white-space:nowrap', 'align-items:center;flex-wrap:wrap')
+            .replace('<h1>Title</h1>', '<h1 style="width:210px;font-size:20px">Real Wage Calculator</h1>')
+            .replace('title-bar-center', place)}`);
+        const bubble = help.locator('button.bubble');
+        await inWindow(bubble);
+        for (const other of ['header h1', 'header .menu', 'header .alerts', 'header .account']) {
+            await expect.poll(async () => {
+                const a = await box(bubble), b = await box(page.locator(other));
+                return a.left >= b.right || a.right <= b.left || a.top >= b.bottom || a.bottom <= b.top;
+            }, other).toBe(true);
+        }
+    });
+}
+
 test('place="title-bar-center" stays where a visitor moved it', async ({ page }) => {
     const help = await ready(page, CENTER_BAR);
     await expect.poll(() => inMiddle(help.locator('button.bubble'))).toBe(true);

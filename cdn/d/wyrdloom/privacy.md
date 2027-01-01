@@ -9,7 +9,7 @@
 
 <webui-quote theme="primary">
 
-Last updated December 23, 2026. This privacy notice covers {APP_NAME}, its domain {APP_DOMAIN}, and all of Wyrdloom Studios' platforms, including software products, services, and websites. Wyrdloom Studios LLC is responsible for the information described here. A site may add its own sections, which explain what that site does in more detail. This notice includes the following:
+Last updated December 31, 2026. This privacy notice covers {APP_NAME}, its domain {APP_DOMAIN}, and all of Wyrdloom Studios' platforms, including software products, services, and websites. Wyrdloom Studios LLC is responsible for the information described here. A site may add its own sections, which explain what that site does in more detail. This notice includes the following:
 
 - Who runs the accounts and servers behind our sites.
 - What personal information is collected from you, how it is used, and with whom it may be shared.
@@ -41,12 +41,10 @@ We use the information you provide to provide our services to you, to keep your 
 
 **We don't sell your personal information for money, and we don't rent it.** We share personal information only:
 
-- with service providers that help us run our sites, such as Stoic Dreams for accounts, hosting, and email, and Google for analytics, who may use it only to provide those services to us;
+- with service providers that help us run our sites, such as Stoic Dreams for accounts, hosting, and email, who may use it only to provide those services to us;
 - when you ask us to;
 - when the law requires it, or to protect the rights and safety of our users and others;
 - as part of a merger, sale, or transfer of our business, under this same notice.
-
-Our sites use Google Analytics, which collects data through cookies. Some privacy laws, such as California's, may count that as "selling" or "sharing" personal information. You can opt out as described in Analytics below.
 
 We may share aggregated information about our users that does not identify any person.
 
@@ -149,7 +147,7 @@ Some features need an account, such as posting a feature request. Creating a Sto
 
 We use cookies and other browser storage on our websites. A cookie is a small piece of data stored on your device. We use them to keep you signed in, remember your settings, and keep your progress in games.
 
-Google Analytics also sets cookies on our websites. We have no control over those. You can block or delete cookies and other stored data in your browser's settings, though some features may stop working, and progress kept only in your browser is lost.
+You can block or delete cookies and other stored data in your browser's settings, though some features may stop working, and progress kept only in your browser is lost.
 
 </webui-page-segment>
 
@@ -161,11 +159,9 @@ Our websites and games don't show ads.
 
 </webui-page-segment>
 
-## Analytics
+## Aggregated Information
 
 <webui-page-segment elevation="10">
-
-We use Google Analytics to understand how our sites are used. Google Analytics uses cookies to collect information such as the pages you visit and your general location. You can opt out with [Google's opt-out browser add-on](https://tools.google.com/dlpage/gaoptout).
 
 We may share aggregated information, such as how many people play a game. It is not linked to anything that can identify a person.
 
@@ -199,7 +195,7 @@ Our sites are not directed to children under 13, and we don't knowingly collect 
 
 <webui-page-segment elevation="10">
 
-Our sites don't currently change how they work in response to browsers' Do Not Track or Global Privacy Control signals. To opt out of analytics cookies, use the link in Analytics above.
+Our sites don't currently change how they work in response to browsers' Do Not Track or Global Privacy Control signals.
 
 </webui-page-segment>
 
@@ -207,7 +203,7 @@ Our sites don't currently change how they work in response to browsers' Do Not T
 
 <webui-page-segment elevation="10">
 
-Wyrdloom Studios LLC is based in the United States, and your information is processed there. If you are in the European Economic Area, the United Kingdom, or a place with similar laws, we use your information to provide the services you ask for (to perform our contract with you), for our legitimate interests in running and securing our sites, to meet legal obligations, and, for analytics where the law requires it, with your consent, which you can withdraw at any time. You can also object to our use of your information, ask us to limit it, ask for a copy in a portable format, and complain to your local data protection authority.
+Wyrdloom Studios LLC is based in the United States, and your information is processed there. If you are in the European Economic Area, the United Kingdom, or a place with similar laws, we use your information to provide the services you ask for (to perform our contract with you), for our legitimate interests in running and securing our sites, and to meet legal obligations. Where we ask for your consent, you can withdraw it at any time. You can also object to our use of your information, ask us to limit it, ask for a copy in a portable format, and complain to your local data protection authority.
 
 </webui-page-segment>
 

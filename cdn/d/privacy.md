@@ -9,7 +9,7 @@
 
 <webui-quote theme="primary">
 
-Last updated December 22, 2026. This privacy notice covers {APP_NAME}, its domain {APP_DOMAIN}, and all of {APP_COMPANY_POSSESSIVE} platforms, including software products, services, and websites. {APP_COMPANY_SINGULAR} LLC is responsible for the information described here. A site may add its own sections, which explain what that site does in more detail. This notice includes the following:
+Last updated December 31, 2026. This privacy notice covers {APP_NAME}, its domain {APP_DOMAIN}, and all of {APP_COMPANY_POSSESSIVE} platforms, including software products, services, and websites. {APP_COMPANY_SINGULAR} LLC is responsible for the information described here. A site may add its own sections, which explain what that site does in more detail. This notice includes the following:
 
 - What personal information is collected from you, how it is used, and with whom it may be shared.
 - What choices are available to you regarding the use of your data, and how to use them.
@@ -30,12 +30,12 @@ We use the information you provide to provide our services to you, to keep your 
 
 **We don't sell your personal information for money, and we don't rent it.** We share personal information only:
 
-- with service providers that help us run our sites, such as hosting, analytics, payment, and email providers, who may use it only to provide those services to us;
+- with service providers that help us run our sites, such as hosting, payment, and email providers, who may use it only to provide those services to us;
 - when you ask us to, for example when you sign up for a service a partner provides (see Sharing below);
 - when the law requires it, or to protect the rights and safety of our users and others;
 - as part of a merger, sale, or transfer of our business, under this same notice.
 
-Some sites show ads or use analytics, and the companies that provide them collect data through cookies, as described in Advertising and Sharing below. Some privacy laws, such as California's, may count that as "selling" or "sharing" personal information. You can opt out as described in those sections.
+Some sites show ads, and the companies that provide them collect data through cookies, as described in Advertising below. Some privacy laws, such as California's, may count that as "selling" or "sharing" personal information. You can opt out as described in that section.
 
 We may share aggregated information about our users that does not identify any person.
 
@@ -127,7 +127,7 @@ Some of our features and services may require registration. Registration require
 
 We use "cookies" and other browser storage on our websites. A cookie is a piece of data stored on a site visitor's device to help us improve your access to our site and identify repeat visitors to our site. For instance, when we use a cookie to identify you, you would not have to log in a password more than once, thereby saving time while on our site. Cookies can also enable us to track and target the interests of our users to enhance the experience on our site.
 
-Some of our business partners, such as analytics and ad providers, may use cookies on our websites. We have no access to or control over these cookies. You can block or delete cookies in your browser's settings, though some features may stop working.
+Some of our business partners, such as ad providers, may use cookies on our websites. We have no access to or control over these cookies. You can block or delete cookies in your browser's settings, though some features may stop working.
 
 </webui-page-segment>
 
@@ -146,8 +146,6 @@ You can turn off personalized advertising from Google in [Google's Ads Settings]
 ## Sharing
 
 <webui-page-segment elevation="10">
-
-We use Google Analytics to understand how our sites are used. Google Analytics uses cookies to collect information such as the pages you visit and your general location. You can opt out with [Google's opt-out browser add-on](https://tools.google.com/dlpage/gaoptout).
 
 We may share aggregated information with our partners and advertisers. This information is not linked to any personal information that can identify any individual person.
 
@@ -183,7 +181,7 @@ Our sites are not directed to children under 13, and we don't knowingly collect 
 
 <webui-page-segment elevation="10">
 
-Our sites don't currently change how they work in response to browsers' Do Not Track or Global Privacy Control signals. To opt out of ad and analytics cookies, use the links in Advertising and Sharing above.
+Our sites don't currently change how they work in response to browsers' Do Not Track or Global Privacy Control signals. To opt out of ad cookies, use the links in Advertising above.
 
 </webui-page-segment>
 
@@ -191,7 +189,7 @@ Our sites don't currently change how they work in response to browsers' Do Not T
 
 <webui-page-segment elevation="10">
 
-{APP_COMPANY_SINGULAR} LLC is based in the United States, and your information is processed there. If you are in the European Economic Area, the United Kingdom, or a place with similar laws, we use your information to provide the services you ask for (to perform our contract with you), for our legitimate interests in running and securing our sites, to meet legal obligations, and, for ads and analytics where the law requires it, with your consent, which you can withdraw at any time. You can also object to our use of your information, ask us to limit it, ask for a copy in a portable format, and complain to your local data protection authority.
+{APP_COMPANY_SINGULAR} LLC is based in the United States, and your information is processed there. If you are in the European Economic Area, the United Kingdom, or a place with similar laws, we use your information to provide the services you ask for (to perform our contract with you), for our legitimate interests in running and securing our sites, to meet legal obligations, and, for ads where the law requires it, with your consent, which you can withdraw at any time. You can also object to our use of your information, ask us to limit it, ask for a copy in a portable format, and complain to your local data protection authority.
 
 </webui-page-segment>
 

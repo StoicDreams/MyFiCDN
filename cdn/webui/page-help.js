@@ -76,6 +76,14 @@
         };
     }
     /**
+     * The last of the title bar's icons when a narrow window has wrapped it to a row below the first one, as a Sign In
+     * button does on a phone, or null. The space after it is free for the bubble.
+     */
+    function findWrappedIcon(bar, host, icons) {
+        const last = [...bar.children].filter(el => el !== host && !el.contains(host) && isShown(el)).at(-1);
+        return last && last.getBoundingClientRect().top >= icons.getBoundingClientRect().bottom ? last : null;
+    }
+    /**
      * Where a drawer lies over the page, or null when it doesn't: it's closed, or docked, with the page beside it. One still
      * sliding in counts as there already.
      */
@@ -423,6 +431,12 @@
                 if (centered && fits) {
                     const left = clamp(barRect.left + (barRect.width - bubble.width) / 2, start, end - bubble.width);
                     right = window.innerWidth - left - bubble.width;
+                }
+                // No room between the title and the icons: the end of the icons' second row, when they have one with room.
+                const wrapped = space && end - start < bubble.width ? findWrappedIcon(bar, t, icons)?.getBoundingClientRect() : null;
+                if (wrapped && barRect.right - wrapped.right >= bubble.width + edgeGap * 2) {
+                    bottom = window.innerHeight - (wrapped.top + wrapped.height / 2) - height / 2;
+                    right = window.innerWidth - barRect.right + edgeGap;
                 }
             }
             // A title bar shorter than the bubble would push it off the top of the window.
