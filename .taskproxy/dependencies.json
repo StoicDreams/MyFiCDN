@@ -1,5 +1,5 @@
 {
-  "checked": 1797912979978,
+  "checked": 1798779424452,
   "dependencies": [
     {
       "current": "1.66.1",
@@ -92,13 +92,13 @@
       "vulnerable": []
     },
     {
-      "current": "1.0.157",
+      "current": "1.0.158",
       "dev": true,
       "file": "search/Cargo.toml",
-      "inRange": "1.0.157",
+      "inRange": "1.0.158",
       "manager": "cargo",
       "name": "serde_json",
-      "newest": "1.0.157",
+      "newest": "1.0.158",
       "notices": [],
       "range": "1",
       "step": "",
