@@ -70,6 +70,26 @@ test('Ctrl+Enter submits the form', async ({ page }) => {
     await root.locator('input').press('Control+Enter');
     await expect.poll(() => page.evaluate(() => window.__submits)).toBe(1);
 });
+test('Enter submits the form when it has a submit button that can be used', async ({ page }) => {
+    const root = await mount(page, `
+        <form id="web"><webui-input-text name="q"></webui-input-text><webui-button type="submit">Go</webui-button></form>
+        <form id="native"><webui-input-text name="q"></webui-input-text><button>Go</button></form>
+        <form id="off"><webui-input-text name="q"></webui-input-text><webui-button type="submit" disabled>Go</webui-button></form>
+        <form id="none"><webui-input-text name="q"></webui-input-text><webui-button>Other</webui-button></form>`);
+    await page.evaluate(() => {
+        window.sent = [];
+        document.querySelectorAll('form').forEach(form => form.addEventListener('submit', ev => {
+            ev.preventDefault();
+            window.sent.push(`${form.id} ${form.querySelector('webui-input-text').value}`);
+        }));
+    });
+    for (const id of ['web', 'native', 'off', 'none']) {
+        const field = root.locator(`#${id} webui-input-text input`);
+        await field.fill(`${id}!`);
+        await field.press('Enter');
+    }
+    expect(await page.evaluate(() => window.sent)).toEqual(['web web!', 'native native!']);
+});
 test('the label names the field, and without one its title does', async ({ page }) => {
     const root = await mount(page, '<webui-input-text label="Project Name"></webui-input-text><webui-input-text title="Value of api_url"></webui-input-text>');
     await expect(page.getByRole('textbox', { name: 'Project Name' })).toHaveCount(1);

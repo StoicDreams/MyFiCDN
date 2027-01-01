@@ -14,6 +14,20 @@
         if (fallback) field.setAttribute('aria-label', fallback);
         else field.removeAttribute('aria-label');
     }
+    // Enter submits a native field's form, but a field inside a shadow root has no form of its own. As with a native
+    // field, it takes a submit button that isn't disabled. Ctrl+Enter is the loader's, and submits either way.
+    function submitOnEnter(t, ev) {
+        if (ev.key !== 'Enter' || ev.isComposing || ev.ctrlKey || ev.altKey || ev.metaKey || ev.defaultPrevented) return;
+        const form = t.internals_?.form;
+        const button = form && [...form.elements, ...form.querySelectorAll('webui-button')].find(el => el.localName === 'webui-button'
+            ? el.getAttribute('type') === 'submit' || el.hasAttribute('submit')
+            : el.type === 'submit' || el.type === 'image');
+        if (!button || button.matches(':disabled') || button.hasAttribute('disabled')) return;
+        ev.preventDefault();
+        // The form reads the value typed so far, as leaving the field would have set it.
+        t._field.dispatchEvent(new Event('change', { bubbles: true }));
+        form.requestSubmit();
+    }
 webui.define('webui-input-text', {
     constructor() {
         const t = this;
@@ -29,6 +43,7 @@ webui.define('webui-input-text', {
         t.addEventListener('click', _ => {
             t._field.focus();
         });
+        t._field.addEventListener('keydown', ev => submitOnEnter(t, ev));
         // Passwords are never rendered, and altering one would silently change what the user chose.
         const cleanValue = () => t._field.type === 'password' ? t._field.value : webui.sanitizeInput(t._field.value);
         t._field.addEventListener('input', _ => {

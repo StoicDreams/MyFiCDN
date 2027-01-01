@@ -18,6 +18,8 @@
 
 Typed text is cleaned of markup, except in a `password` field.
 
+Enter submits the form the field is in when the form has a submit button that isn't disabled, as it does in a native field. Ctrl+Enter submits it without one.
+
 
 <webui-side-by-side>
     ```html:Code Snippet
