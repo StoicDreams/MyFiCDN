@@ -27,7 +27,7 @@ webui.define('webui-poweredby', {
         // Not in the constructor, where adding children makes document.createElement fail.
         t.appendChild(t.anchor);
         if (!t.version) {
-            t.setAttribute("version", "0.11.205");
+            t.setAttribute("version", "0.11.206");
             webui.setData('webui-version', t.getAttribute('version'));
         }
     },

@@ -66,13 +66,26 @@ const webui = (() => {
     window.subs = map.subs;
     const resizeSubscribers = {};
     const roles = {};
+    /** Whether a title ends with its own punctuation, such as "Ready?", so it needs no colon before a subtitle. */
+    function endsPunctuated(title) {
+        if (!title) return false;
+        // Titles can hold markup, and an entity such as &amp; ends with a semicolon that is not the title's.
+        const text = webui.replaceAppData(`${title}`).replace(/<[^>]*>/g, "").replace(/&#?\w+;/g, "x").trim();
+        return /[.!?:;,…]["'”’)\]]*$/.test(text);
+    }
+    // While one page's title is cleared for the next page's, which is not known yet.
+    let isTitlePending = false;
     function updatePageTitle() {
-        let pt = [];
-        pt.push(webui.getData("page-title"));
-        pt.push(webui.getData("page-subtitle"));
-        pt.push(location.hash);
-        pt = pt.filter((a) => !!a);
-        const title = pt.join(": ") || webui.getData("app-company-singular");
+        if (isTitlePending) return;
+        const pageTitle = webui.getData("page-title");
+        // webui.css puts the colon after the header's title, and leaves it out with this.
+        map.subs["page-title"]?.forEach((el) => {
+            el.toggleAttribute("data-punctuated", endsPunctuated(pageTitle));
+        });
+        const title = [pageTitle, webui.getData("page-subtitle"), location.hash]
+            .filter(Boolean)
+            .reduce((text, part) => (text ? `${text}${endsPunctuated(text) ? "" : ":"} ${part}` : `${part}`), "")
+            || webui.getData("app-company-singular");
         if (!title) return;
         document.title = webui.replaceAppData(title);
     }
@@ -3469,6 +3482,63 @@ const webui = (() => {
             }
         });
     }
+    /** The address as text, one part for each level: /jobs/software-engineers gives ["Jobs", "Software Engineers"]. */
+    function pathWords(pathname) {
+        return pathname
+            .split("/")
+            .map((part) => {
+                try {
+                    part = decodeURIComponent(part);
+                } catch {
+                    // Not encoded right, so it is read as it is.
+                }
+                // Titles are shown as html, with {PLACEHOLDERS} filled in, and an address can hold anything.
+                return part
+                    .replace(/[-_<>&{}"'`\s]+/g, " ")
+                    .trim()
+                    .replace(/(^| )\S/g, (first) => first.toUpperCase());
+            })
+            .filter(Boolean);
+    }
+    const TITLE_WAIT = 5000;
+    const TITLE_CHECK_DELAY = 50;
+    /**
+     * Gives a page that sets no title one from its navigation link, or else its address, once everything in view that
+     * could set one has loaded. Waiting first keeps the address from showing before the page's own title.
+     */
+    async function applyFallbackTitle(isStale) {
+        const hasTitle = () => !!watchedAppData["page-title"];
+        // A page with a title and no subtitle empties the one the site's header starts with.
+        const done = () => {
+            if (isStale()) return true;
+            if (!hasTitle()) return false;
+            webui.setDefault("page-subtitle", "");
+            return true;
+        };
+        const isLoading = () =>
+            [...appSettings.app.children]
+                .filter((el) => !el.slot)
+                .flatMap((el) => [el, ...el.querySelectorAll("*")])
+                .some((el) =>
+                    el.matches(":not(:defined)") ||
+                    (el.localName === "webui-data" && !el._connectedRan) ||
+                    (el.localName === "webui-content" && (!el._connectedRan || el.matches("[visible]:not(.loaded)"))),
+                );
+        const deadline = Date.now() + TITLE_WAIT;
+        // Loaded twice in a row, since content that just loaded can hold more to load.
+        for (let quiet = 0; quiet < 2 && Date.now() < deadline;) {
+            if (done()) return;
+            quiet = isLoading() ? 0 : quiet + 1;
+            await transitionDelay(TITLE_CHECK_DELAY);
+        }
+        if (done()) return;
+        const navLink = webui.querySelector(`[url="${CSS.escape(location.pathname)}"]`)?.innerText;
+        const words = navLink?.trim() ? [navLink.replace(/[-_]+/g, " ").trim()] : pathWords(location.pathname);
+        if (!watchedAppData["page-subtitle"]) {
+            webui.setData("page-subtitle", words.splice(1).join(": "));
+        }
+        webui.setData("page-title", words.join(": ") || webui.getData("app-name"));
+    }
     async function fetchRemoteData(contentPage, signal) {
         const pageDataEndpoint = appSettings.pageDataEndpoint ?? webui.getData("app-data-endpoint");
         if (pageDataEndpoint) {
@@ -3606,13 +3676,6 @@ const webui = (() => {
         }
         webui.setData("page-path", page);
         const timerStart = Date.now();
-        let title = location.pathname;
-        let subTitle = undefined;
-        const navLink = webui.querySelector(`[url="${CSS.escape(location.pathname)}"]`)?.innerText;
-        if (navLink) {
-            subTitle = location.pathname;
-            title = navLink.replace(/[-_]+/g, ' ').trim();
-        }
         try {
             const contentResult = await fetchContent;
             if (!contentResult.ok) {
@@ -3627,8 +3690,14 @@ const webui = (() => {
             if (isStale()) return;
             appSettings.app.setPageContent("", watchedAppData, fullContentUrl);
             clearPageData();
-            webui.setData('page-title', title);
-            webui.setData('page-subtitle', subTitle);
+            // The last page's title goes at once, and this one's shows as soon as the page sets it. The first page has no
+            // title to clear, and the site's own shows until then. The tab keeps its title meanwhile.
+            if (!firstLoad) {
+                isTitlePending = true;
+                webui.setData("page-title", "");
+                webui.setData("page-subtitle", "");
+                isTitlePending = false;
+            }
             if (body.startsWith(`<!DOCTYPE`)) {
                 const err = new Error(
                     `Invalid page content loaded from ${fullContentUrl}`,
@@ -3657,7 +3726,8 @@ const webui = (() => {
             }
             if (isStale()) return;
             clearPageData();
-            webui.setData('page-title', navLink ? title : 'Page Not Found');
+            const navLink = webui.querySelector(`[url="${CSS.escape(location.pathname)}"]`)?.innerText;
+            webui.setData('page-title', navLink ? navLink.replace(/[-_]+/g, ' ').trim() : 'Page Not Found');
             webui.setData('page-subtitle', location.pathname);
             let fallbackHtml = webui.getData("app-not-found-html");
             if (!fallbackHtml) {
@@ -3679,6 +3749,7 @@ const webui = (() => {
             if (isStale()) return;
             console.error("Failed loading page data", ex);
         }
+        applyFallbackTitle(isStale);
         const elapsed = Date.now() - timerStart;
         if (firstLoad) {
             // Show the page once its components are ready, so they do not pop in one at a time, but never wait

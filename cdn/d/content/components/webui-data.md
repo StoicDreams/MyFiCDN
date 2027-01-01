@@ -27,6 +27,7 @@
     ```
     <webui-page-segment elevation="10">
         *   **Attribute Initialization**: Attributes prefixed with `data-` (excluding reserved terms like `subscribe`, `trigger`, and `click`) are parsed as JSON or strings and injected into the global state.
+        *   **Page Titles**: `data-page-title` and `data-page-subtitle` name the page in the site's header and the browser tab, as `Title: Subtitle`, with no colon when the title ends with its own punctuation, as in `Ready? Subtitle`. A page that sets no title is named once it has loaded, from its navigation link or else its address, so `/jobs/software-engineers` shows as `Jobs: Software Engineers`.
         *   **Template Initialization**: `<template>` elements define complex data structures (`json`, `html`, or `text`) assigned to the state key specified by the `name` attribute.
         *   **Array Manipulation**: Utilizes `data-update` on a template to target an array in the state, allowing external triggers to push new items into it via the `pushItem` method.
     </webui-page-segment>

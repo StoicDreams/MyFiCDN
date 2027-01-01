@@ -597,3 +597,90 @@ test('an error is shown as text', async ({ page }) => {
     });
     expect(await page.evaluate(() => window.__alerts)).toEqual(['Unhandled Error: Bad &lt;img src=x&gt;']);
 });
+/** Every title the header has shown, from now until the page is left. */
+const recordTitles = page => page.evaluate(() => {
+    const h1 = document.querySelector('header h1');
+    window.__titles = [];
+    new MutationObserver(() => window.__titles.push(h1.textContent)).observe(h1, { childList: true, characterData: true, subtree: true });
+});
+const serve = (page, path, body) => page.route(`**/d${path}.md`, route => route.fulfill({ contentType: 'text/markdown', body }));
+for (const [path, title, subtitle] of [['/page-path', 'Page Path', ''], ['/jobs/software-engineers', 'Jobs', 'Software Engineers'], ['/a_b/c%20d/e', 'A B', 'C D: E']]) {
+    test(`a page with no title is named from its address: ${path}`, async ({ page }) => {
+        await expect(page.locator('webui-app')).toContainText('More information coming soon');
+        await serve(page, path, '<p>No title here</p>');
+        await recordTitles(page);
+        await page.evaluate(path => webui.navigateTo(path), path);
+        await expect(page.locator('header h1')).toHaveText(title);
+        await expect(page.locator('header h2')).toHaveText(subtitle);
+        await expect(page).toHaveTitle(subtitle ? `${title}: ${subtitle}` : title);
+        expect((await page.evaluate(() => window.__titles)).filter(text => text.includes('/'))).toEqual([]);
+    });
+}
+test('a page slow to set its title never shows its address as one', async ({ page }) => {
+    await expect(page.locator('webui-app')).toContainText('More information coming soon');
+    // The title is in content the page loads, which is held until the page itself shows.
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    await page.route('**/late-part.md', async route => {
+        await held;
+        await route.fulfill({ contentType: 'text/markdown', body: '<webui-data data-page-title="Its Own Title"></webui-data><p>Late part</p>' });
+    });
+    await serve(page, '/late-title', '<p>Early part</p><webui-content src="/late-part.md" load-delay="0"></webui-content>');
+    await recordTitles(page);
+    const asked = page.waitForRequest('**/late-part.md');
+    await page.evaluate(() => webui.navigateTo('/late-title'));
+    await asked;
+    await expect(page.locator('webui-app')).toContainText('Early part');
+    release();
+    await expect(page.locator('header h1')).toHaveText('Its Own Title');
+    await expect(page.locator('webui-app')).toContainText('Late part');
+    expect((await page.evaluate(() => window.__titles.map(text => text.trim()))).filter(Boolean)).toEqual(['Its Own Title']);
+});
+test('a title from the address cannot add markup', async ({ page }) => {
+    await expect(page.locator('webui-app')).toContainText('More information coming soon');
+    await page.route('**/d/x**', route => route.fulfill({ contentType: 'text/markdown', body: '<p>No title here</p>' }));
+    await page.evaluate(() => webui.navigateTo('/x%3Cimg%20src=q%3E%7BAPP_NAME%7D'));
+    await expect(page.locator('header h1')).toHaveText('X Img Src=q APP NAME');
+    await expect(page.locator('header h1 img')).toHaveCount(0);
+});
+test('a page that sets only its title drops the last page\'s subtitle', async ({ page }) => {
+    await expect(page.locator('webui-app')).toContainText('More information coming soon');
+    await serve(page, '/with-subtitle', '<webui-data data-page-title="First" data-page-subtitle="Part"></webui-data>');
+    await serve(page, '/title-only', '<webui-data data-page-title="Second"></webui-data>');
+    await page.evaluate(() => webui.navigateTo('/with-subtitle'));
+    await expect(page.locator('header h2')).toHaveText('Part');
+    await page.evaluate(() => webui.navigateTo('/title-only'));
+    await expect(page.locator('header h1')).toHaveText('Second');
+    await expect(page.locator('header h2')).toHaveText('');
+});
+test('the tab keeps the last title until the next page has one', async ({ page }) => {
+    await expect(page.locator('webui-app')).toContainText('More information coming soon');
+    await serve(page, '/tab-one', '<webui-data data-page-title="One"></webui-data>');
+    await serve(page, '/tab-two', '<webui-data data-page-title="Two"></webui-data>');
+    await page.evaluate(() => webui.navigateTo('/tab-one'));
+    await expect(page).toHaveTitle('One');
+    await page.evaluate(() => {
+        window.__tabs = [];
+        new MutationObserver(() => window.__tabs.push(document.title)).observe(document.head, { childList: true, characterData: true, subtree: true });
+        webui.navigateTo('/tab-two');
+    });
+    await expect(page).toHaveTitle('Two');
+    expect([...new Set(await page.evaluate(() => window.__tabs))].filter(title => title !== 'One')).toEqual(['Two']);
+});
+test('a title that ends with its own punctuation gets no colon before the subtitle', async ({ page }) => {
+    await expect(page.locator('webui-app')).toContainText('More information coming soon');
+    const colon = () => page.locator('header h1').evaluate(h1 => getComputedStyle(h1, '::after').content);
+    for (const [path, title, shown, mark] of [
+        ['/asks', 'Ready?', 'Ready? Part', 'none'],
+        ['/plain', 'Plain', 'Plain: Part', '":"'],
+        ['/quoted', 'Say (Go!)', 'Say (Go!) Part', 'none'],
+        // The semicolon that ends an entity is not the title's own.
+        ['/entity', 'Q &amp;amp; A &amp;copy;', null, '":"'],
+    ]) {
+        await serve(page, path, `<webui-data data-page-title="${title}" data-page-subtitle="Part"></webui-data>`);
+        await page.evaluate(path => webui.navigateTo(path), path);
+        if (shown) await expect(page).toHaveTitle(shown);
+        else await expect(page.locator('header h1')).toHaveText('Q & A ©');
+        await expect.poll(colon).toBe(mark);
+    }
+});

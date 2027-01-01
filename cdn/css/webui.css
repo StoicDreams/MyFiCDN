@@ -597,8 +597,11 @@ header[slot="header"] h6 {
     color: inherit;
 }
 
-header[slot="header"] h1:has(~h2:not(:empty)):after {
+/* A title that ends with its own punctuation, which the loader and the prerender mark, needs no colon. */
+header[slot="header"] h1:not([data-punctuated]):has(~h2:not(:empty)):after {
     content: ":";
+    /* Headings have a gap between their parts, which would put a space before the colon. */
+    margin-inline-start: -0.6ch;
 }
 
 /*
