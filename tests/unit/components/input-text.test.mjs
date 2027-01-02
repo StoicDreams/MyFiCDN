@@ -111,3 +111,18 @@ test('readonly keeps the field from being changed, and removing it lets it chang
     await el.evaluate(c => c.removeAttribute('readonly'));
     await expect(el.locator('input')).toBeEditable();
 });
+test('invalid says what is wrong under the field, and clears it', async ({ page }) => {
+    const el = (await mount(page, '<webui-input-text label="Schedule"></webui-input-text>')).locator('webui-input-text');
+    const field = el.locator('input'), problem = el.locator('#problem');
+    await expect(field).not.toHaveAttribute('aria-invalid');
+    await el.evaluate(t => t.setAttribute('invalid', 'Enter a <b>schedule</b>.'));
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await expect(field).toHaveAttribute('aria-describedby', 'problem');
+    await expect(problem).toHaveText('Enter a <b>schedule</b>.');
+    await el.evaluate(t => t.setAttribute('invalid', ''));
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await expect(field).not.toHaveAttribute('aria-describedby');
+    await el.evaluate(t => t.removeAttribute('invalid'));
+    await expect(field).not.toHaveAttribute('aria-invalid');
+    await expect(problem).toHaveText('');
+});

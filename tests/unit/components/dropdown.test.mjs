@@ -52,3 +52,18 @@ test('two dropdowns on one key with no option in common settle, each on its own 
     await expect.poll(() => root.locator('#b').evaluate(d => d.value)).toBe('Red');
     await expect.poll(() => page.evaluate(() => ['One', 'Red'].includes(webui.getData('dd-shared')))).toBe(true);
 });
+test('invalid says what is wrong under the field, and clears it', async ({ page }) => {
+    const el = (await mount(page, '<webui-dropdown label="Schedule" options="Days|d, Nights|n"></webui-dropdown>')).locator('webui-dropdown');
+    const field = el.locator('select'), problem = el.locator('#problem');
+    await expect(field).not.toHaveAttribute('aria-invalid');
+    await el.evaluate(t => t.setAttribute('invalid', 'Enter a <b>schedule</b>.'));
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await expect(field).toHaveAttribute('aria-describedby', 'problem');
+    await expect(problem).toHaveText('Enter a <b>schedule</b>.');
+    await el.evaluate(t => t.setAttribute('invalid', ''));
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await expect(field).not.toHaveAttribute('aria-describedby');
+    await el.evaluate(t => t.removeAttribute('invalid'));
+    await expect(field).not.toHaveAttribute('aria-invalid');
+    await expect(problem).toHaveText('');
+});

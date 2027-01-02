@@ -98,3 +98,18 @@ test('a tab typed with Shift+Tab is reported as input', async ({ page }) => {
     await page.keyboard.press('Shift+Tab');
     await expect.poll(() => page.evaluate(() => webui.getData('im-tab')?.replace('abc', '').length)).toBeGreaterThan(0);
 });
+test('invalid says what is wrong under the field, and clears it', async ({ page }) => {
+    const el = (await mount(page, '<webui-input-message label="Schedule"></webui-input-message>')).locator('webui-input-message');
+    const field = el.locator('textarea'), problem = el.locator('#problem');
+    await expect(field).not.toHaveAttribute('aria-invalid');
+    await el.evaluate(t => t.setAttribute('invalid', 'Enter a <b>schedule</b>.'));
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await expect(field).toHaveAttribute('aria-describedby', 'problem');
+    await expect(problem).toHaveText('Enter a <b>schedule</b>.');
+    await el.evaluate(t => t.setAttribute('invalid', ''));
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await expect(field).not.toHaveAttribute('aria-describedby');
+    await el.evaluate(t => t.removeAttribute('invalid'));
+    await expect(field).not.toHaveAttribute('aria-invalid');
+    await expect(problem).toHaveText('');
+});
