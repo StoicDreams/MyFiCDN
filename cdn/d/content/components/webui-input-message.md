@@ -10,7 +10,7 @@
 - **`sanitize`:** cleans markup out of the text as it is typed.
 - **`readonly`:** shows the text but keeps it from being changed.
 - **`title`:** names the box for screen readers when it has no `label`.
-- **`name`**, **`autofocus`**, and **`disabled`:** as on `<webui-input-text>`.
+- **`name`**, **`autofocus`**, **`invalid`**, and **`disabled`:** as on `<webui-input-text>`.
 
 
 <webui-side-by-side>

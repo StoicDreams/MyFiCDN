@@ -63,6 +63,15 @@
         }
         return options;
     }
+    // Outlines the field and says what's wrong under it, to screen readers too. An empty value outlines it without words.
+    function showInvalid(t, value, ...fields) {
+        const on = value !== null && value !== undefined;
+        t._problem.textContent = on ? value : '';
+        fields.forEach(field => {
+            webui.setOrRemoveAttribute(field, 'aria-invalid', on ? 'true' : null);
+            webui.setOrRemoveAttribute(field, 'aria-describedby', on && value ? 'problem' : null);
+        });
+    }
     webui.define("webui-dropdown", {
         preload: 'icon',
         apiMethod: 'GET',
@@ -79,6 +88,7 @@
             t._forLabel = t.template.querySelector('label');
             t._label = t.template.querySelector('slot[name="label"]');
             t._select = t.template.querySelector('select');
+            t._problem = t.template.querySelector('#problem');
             t._startIcon = t.template.querySelector('webui-icon.start');
             t._midIcon = t.template.querySelector('webui-icon.mid');
             t._endIcon = t.template.querySelector('webui-icon.end');
@@ -119,7 +129,7 @@
             t.updateMode();
         },
         flags: ['multiple', 'html-options', 'disabled'],
-        attr: ['icon', 'start-icon', 'mid-icon', 'end-icon', 'label', 'stack', 'value', 'newid', 'newlabel', 'options', 'api'],
+        attr: ['icon', 'start-icon', 'mid-icon', 'end-icon', 'label', 'stack', 'value', 'newid', 'newlabel', 'options', 'api', 'invalid'],
         attrChanged(property, value) {
             const t = this;
             switch (property) {
@@ -140,6 +150,9 @@
                         t.apiUrl = api;
                     }
                     t.loadData();
+                    break;
+                case 'invalid':
+                    showInvalid(t, value, t._select, t._picker);
                     break;
                 case 'options':
                     t.setOptions(value);
@@ -660,6 +673,7 @@
 <div role="listbox" popover="manual"></div>
 <webui-icon class="end"></webui-icon>
 </div>
+<small id="problem"></small>
 <slot name="template"></slot>
 <style type="text/css">
 :host {
@@ -717,6 +731,21 @@ border:1px solid var(--color-line-strong, transparent);
 background-color:var(--theme-color);
 color:var(--theme-color-offset);
 border-radius:var(--corners-small, 4px);
+}
+:host([invalid]) {
+flex-wrap:wrap;
+}
+:host([invalid]) :is(select, button) {
+border-color:var(--color-invalid, var(--color-danger, #b70505));
+box-shadow:0 0 0 1px var(--color-invalid, var(--color-danger, #b70505));
+}
+small {
+flex-basis:100%;
+padding-left:var(--padding, 8px);
+font-size:var(--font-size-small, 0.8em);
+}
+small:empty {
+display:none;
 }
 .list > select {display:none;}
 .list > button {display:flex;}

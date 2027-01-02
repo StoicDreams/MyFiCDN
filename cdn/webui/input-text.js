@@ -28,12 +28,22 @@
         t._field.dispatchEvent(new Event('change', { bubbles: true }));
         form.requestSubmit();
     }
+    // Outlines the field and says what's wrong under it, to screen readers too. An empty value outlines it without words.
+    function showInvalid(t, value, ...fields) {
+        const on = value !== null && value !== undefined;
+        t._problem.textContent = on ? value : '';
+        fields.forEach(field => {
+            webui.setOrRemoveAttribute(field, 'aria-invalid', on ? 'true' : null);
+            webui.setOrRemoveAttribute(field, 'aria-describedby', on && value ? 'problem' : null);
+        });
+    }
 webui.define('webui-input-text', {
     constructor() {
         const t = this;
         t._field = t.template.querySelector('input');
         t._field.setAttribute('name', 'text');
         t._label = t.template.querySelector('label');
+        t._problem = t.template.querySelector('#problem');
         // The label names the field, and clicking it focuses the field.
         t._field.id = t._id;
         t._label.htmlFor = t._id;
@@ -80,7 +90,7 @@ webui.define('webui-input-text', {
             t.setAttribute('value', t._field.value);
         });
     },
-    attr: ['id', 'label', 'title', 'name', 'autofocus', 'value', 'type', 'placeholder', 'maxlength', 'minlength', 'min', 'max', 'readonly'],
+    attr: ['id', 'label', 'title', 'name', 'autofocus', 'value', 'type', 'placeholder', 'maxlength', 'minlength', 'min', 'max', 'readonly', 'invalid'],
     attrChanged(property, value) {
         const t = this;
         switch (property) {
@@ -126,6 +136,9 @@ webui.define('webui-input-text', {
             case 'max':
                 webui.setOrRemoveAttribute(t._field, 'max', value);
                 break;
+            case 'invalid':
+                showInvalid(t, value, t._field);
+                break;
             case 'readonly':
                 // Shown but not changed, as a native field's readonly.
                 t._field.readOnly = value !== null && value !== undefined;
@@ -169,6 +182,7 @@ webui.define('webui-input-text', {
     shadowTemplate: `
 <label></label>
 <input></input>
+<small id="problem"></small>
 <style type="text/css">
 :host {
 display:flex;
@@ -234,7 +248,17 @@ border-color:var(--color-info, Highlight);
 outline:2px solid color-mix(in srgb, var(--color-info, Highlight) 55%, transparent);
 outline-offset:1px;
 }
-label:empty {
+:host([invalid])>input {
+border-color:var(--color-invalid, var(--color-danger, #b70505));
+box-shadow:0 0 0 1px var(--color-invalid, var(--color-danger, #b70505));
+}
+small {
+flex-basis:100%;
+padding-left:var(--padding);
+font-size:var(--font-size-small, 0.8em);
+}
+label:empty,
+small:empty {
 display:none;
 }
 @container container (max-width:400px) {

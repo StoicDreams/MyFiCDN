@@ -34,12 +34,22 @@
             // As typing does, so a bound value and the field's height follow.
             el.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
   }
+    // Outlines the field and says what's wrong under it, to screen readers too. An empty value outlines it without words.
+    function showInvalid(t, value, ...fields) {
+        const on = value !== null && value !== undefined;
+        t._problem.textContent = on ? value : '';
+        fields.forEach(field => {
+            webui.setOrRemoveAttribute(field, 'aria-invalid', on ? 'true' : null);
+            webui.setOrRemoveAttribute(field, 'aria-describedby', on && value ? 'problem' : null);
+        });
+    }
   webui.define("webui-input-message", {
     constructor() {
       const t = this;
       t.addEventListener("click", () => t._field.focus());
       t.addEventListener("focus", () => t._field.focus());
       t._label = t.template.querySelector("label");
+      t._problem = t.template.querySelector("#problem");
       t._field = t.template.querySelector("textarea");
       t._wrap = t.template.querySelector(".grow-wrap");
       t._field.setAttribute("name", "message");
@@ -65,7 +75,8 @@
       "tab",
       "height",
       "max-height",
-      "readonly"
+      "readonly",
+      "invalid"
     ],
     attrChanged(property, value) {
       const t = this;
@@ -99,6 +110,9 @@
         case "tab":
           // An empty tab attribute indents with two spaces; a removed one goes back to a tab character.
           webui.setOrRemoveAttribute(t._field, "tab", value === "" ? "  " : value);
+          break;
+        case "invalid":
+          showInvalid(t, value, t._field);
           break;
         case "readonly":
           t._field.readOnly = value !== null && value !== undefined;
@@ -159,7 +173,17 @@ label {
     background-color: var(--theme-color);
     color: var(--theme-color-offset);
 }
-label:empty {
+:host([invalid]) {
+    border-color: var(--color-invalid, var(--color-danger, #b70505));
+    box-shadow: 0 0 0 1px var(--color-invalid, var(--color-danger, #b70505));
+}
+small {
+    display: block;
+    padding: 0 var(--padding) calc(0.5 * var(--padding));
+    font-size: var(--font-size-small, 0.8em);
+}
+label:empty,
+small:empty {
     display: none;
 }
 .grow-wrap {
@@ -194,6 +218,7 @@ textarea {
 <div class="grow-wrap">
     <textarea spellcheck="true" autocomplete="off" autocorrect="off"></textarea>
 </div>
+<small id="problem"></small>
 `,
   });
 }

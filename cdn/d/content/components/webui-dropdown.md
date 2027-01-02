@@ -12,6 +12,7 @@
 - **`stack`:** puts the label above the field rather than beside it.
 - **`multiple`:** lets several options be chosen.
 - **`html-options`:** shows options as HTML, as described below.
+- **`invalid`:** as on `<webui-input-text>`.
 - **`disabled`:** shows the choice, but it can't be changed or focused.
 - **`newid`** and **`newlabel`:** add an option at the top, such as "Add new", with that id and name.
 - **`api`:** loads the options from an API, with its method in front, such as `get|/api/teams`. `data-api` names a data key whose value is sent with the request (as the query for `get`), and `data-fields`, separated by `|`, the fields it must have before the request is sent.

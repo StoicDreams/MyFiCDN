@@ -136,6 +136,7 @@ The `linkCss` option, which added the whole stylesheet to every instance, is dep
 | `--color-heading` | Page heading text, the title color adjusted to read on the background. |
 | `--color-surface`, `--color-surface-raised`, `--color-surface-offset` | Panels a shade off the page, such as cards, quotes, and table headers. |
 | `--color-field`, `--color-field-offset` | Where visitors type. |
+| `--color-invalid` | The outline of a field that is missing or has something wrong. |
 | `--color-line`, `--color-line-strong` | Borders and dividers. |
 | `--color-muted`, `--color-link`, `--color-hover` | Secondary text, links in running text, and the highlight behind hovered items. |
 | `--color-highlight` | Behind matched words in search results. |

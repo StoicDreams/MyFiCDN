@@ -9,6 +9,7 @@
 - **`minlength`** and **`maxlength`:** the shortest and longest the text can be.
 - **`min`** and **`max`:** the lowest and highest number a `number` field takes. A number past them is brought back within them.
 - **`readonly`:** shows the value but keeps it from being changed.
+- **`invalid`:** outlines the field as missing or wrong. Its value, such as `invalid="Enter a schedule."`, is shown under the field and read to screen readers. The form sets it, and removes it once the field is right.
 - **`label`:** the field's name, shown beside it. Without one, its `aria-label`, `title`, or `placeholder` names it for screen readers.
 - **`name`:** the name the value is sent under in a form.
 - **`id`:** moves to the field itself, so a `<label for>` elsewhere on the page names it.
@@ -48,6 +49,7 @@ Enter submits the form the field is in when the form has a submit button that is
             <webui-input-text title="Search the docs" type="search" placeholder="Search"></webui-input-text>
             <webui-input-text label="Account" value="AC-1234" readonly></webui-input-text>
             <webui-input-text label="Turned off" disabled></webui-input-text>
+            <webui-input-text label="Schedule" invalid="Enter a schedule." compact></webui-input-text>
         </webui-flex>
     ```
     <webui-page-segment elevation="10">
@@ -56,6 +58,7 @@ Enter submits the form the field is in when the form has a submit button that is
             <webui-input-text title="Search the docs" type="search" placeholder="Search"></webui-input-text>
             <webui-input-text label="Account" value="AC-1234" readonly></webui-input-text>
             <webui-input-text label="Turned off" disabled></webui-input-text>
+            <webui-input-text label="Schedule" invalid="Enter a schedule." compact></webui-input-text>
         </webui-flex>
     </webui-page-segment>
 </webui-side-by-side>
